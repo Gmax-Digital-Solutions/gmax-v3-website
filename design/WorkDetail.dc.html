@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GMAX Digital · Demo website</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Geist:wght@400;500&amp;family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#090A13}
+a{color:#8391FF;text-decoration:none}a:hover{color:#B0BEFF}
+.mono{font-family:'Geist Mono',monospace;font-size:12px;line-height:18px;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.04em;margin:0}
+.ph{border:1px dashed;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:32px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 24px;border-radius:999px;font:500 16px/24px 'Geist',sans-serif;cursor:pointer;border:1px solid transparent}
+.navlink{color:#F8F9FF;opacity:.78;font:400 14px/22px 'Geist',sans-serif}
+.navlink:hover{opacity:1;color:#F8F9FF}
+.roll{position:relative;display:inline-block;height:22px;perspective:600px}
+.roll .ra,.roll .rb{display:block;transition:transform 550ms cubic-bezier(.22,1,.36,1),opacity 550ms;transform-origin:50% 50% -11px;backface-visibility:hidden}
+.roll .rb{position:absolute;left:0;top:0;white-space:nowrap;transform:rotateX(-90deg);opacity:0;color:#2ED8C3}
+.roll:hover .ra,.roll:focus-visible .ra{transform:rotateX(90deg);opacity:0}
+.roll:hover .rb,.roll:focus-visible .rb{transform:rotateX(0);opacity:1}
+.gx-lit{-webkit-mask-image:linear-gradient(90deg,#000 46%,transparent 54%);mask-image:linear-gradient(90deg,#000 46%,transparent 54%);-webkit-mask-size:200% 100%;mask-size:200% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0}
+@keyframes gx-reveal{to{-webkit-mask-position:0 0;mask-position:0 0}}
+.gx-glint{opacity:0;filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 16px rgba(46,216,195,.6))}
+@keyframes gx-glide{0%{background-position:-20% 6%;opacity:0}10%{opacity:1}88%{opacity:1}100%{background-position:120% 6%;opacity:0}}
+.gx-beam-on .gx-lit{animation:gx-reveal 1.8s cubic-bezier(.45,0,.25,1) forwards}
+.gx-beam-on .gx-glint{animation:gx-glide 1.8s cubic-bezier(.45,0,.25,1) forwards}
+@media (prefers-reduced-motion: reduce){.roll .ra,.roll .rb{transition:none}.gx-lit{-webkit-mask-image:none;mask-image:none}.gx-glint{display:none}}
+.sub{color:#B0BEFF;font:400 14px/22px 'Geist',sans-serif;white-space:nowrap}
+.sub:hover{color:#F8F9FF}
+/* ===== Immersive image sections (shared module) ===== */
+.im-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:32px;box-sizing:border-box;color:#B0BEFF}
+.im-ph::after{content:"";position:absolute;inset:20px;border:1px dashed rgba(176,190,255,.3);border-radius:20px;pointer-events:none}
+.im-ph small{font-size:13px;line-height:20px;opacity:.75;max-width:420px}
+/* zoom */
+.im-zoom{position:relative;height:clamp(640px,100vh,900px);overflow:hidden;background:#090A13;isolation:isolate}
+.im-win{position:absolute;inset:0;overflow:hidden;clip-path:inset(18% 22% round 40px);will-change:clip-path}
+.im-img{position:absolute;inset:-8%;will-change:transform}
+.im-shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(9,10,19,0) 30%,rgba(9,10,19,.55) 100%);pointer-events:none}
+.im-words{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.25em;pointer-events:none;z-index:2}
+.im-words span{font-size:clamp(72px,13vw,200px);line-height:.9;color:#F8F9FF;text-shadow:0 10px 60px rgba(9,10,19,.5);will-change:transform}
+.im-cap{position:absolute;left:0;right:0;bottom:clamp(28px,4vw,56px);z-index:2;text-align:center;color:#F8F9FF;transition:opacity .6s,transform .9s cubic-bezier(.16,1,.3,1)}
+/* depth */
+.im-stage{position:relative;height:clamp(520px,46vw,680px);border-radius:32px;overflow:hidden;isolation:isolate;background:#12131D;border:1px solid #25276E}
+.im-layer{position:absolute;will-change:transform}
+.im-chip{display:inline-flex;align-items:center;gap:10px;padding:14px 18px;border-radius:16px;background:rgba(18,19,29,.72);border:1px solid rgba(176,190,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#F8F9FF;font:500 15px/20px 'Geist',sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.35);white-space:nowrap}
+.im-chip i{width:10px;height:10px;border-radius:50%;background:#2ED8C3;flex:none}
+.im-chip em{font:500 11px/1 'Geist Mono',monospace;letter-spacing:.06em;text-transform:uppercase;font-style:normal;color:#B0BEFF;margin-left:6px}
+@keyframes im-bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+/* drift */
+.im-drift{display:flex;flex-direction:column;gap:24px;overflow:hidden}
+.im-row{display:flex;gap:24px;width:max-content;will-change:transform}
+.im-tile{position:relative;height:clamp(220px,22vw,320px);border-radius:24px;overflow:hidden;background:radial-gradient(100% 100% at 30% 20%,rgba(88,93,225,.32),#12131D 75%);flex:none;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.im-tile:hover{transform:scale(1.03)}
+.im-tile .im-ph::after{inset:14px;border-radius:14px}
+/* iris */
+.im-iris{position:relative;height:clamp(640px,100vh,900px);overflow:hidden;background:#090A13;isolation:isolate}
+.im-iris-win{position:absolute;inset:0;clip-path:circle(12% at 50% 50%);will-change:clip-path}
+.im-iris-txt{position:absolute;left:clamp(20px,5.5vw,80px);right:clamp(20px,5.5vw,80px);bottom:clamp(32px,5vw,72px);z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px}
+/* pan */
+.im-pan{position:relative;height:clamp(520px,60vh,680px);overflow:hidden;background:#090A13;isolation:isolate}
+.im-pan-track{position:absolute;top:0;bottom:0;left:0;width:200%;will-change:transform;background:linear-gradient(100deg,#12131D 0%,rgba(37,39,110,.9) 25%,rgba(0,132,121,.55) 50%,rgba(37,39,110,.9) 75%,#12131D 100%)}
+.im-pan-txt{position:absolute;left:clamp(20px,5.5vw,80px);right:clamp(20px,5.5vw,80px);bottom:clamp(32px,5vw,72px);z-index:2;display:flex;flex-direction:column;gap:16px;pointer-events:none}
+.im-pan-txt .disp{font-size:clamp(64px,10vw,168px);line-height:.9;letter-spacing:-.05em;color:#F8F9FF;text-shadow:0 10px 60px rgba(9,10,19,.55)}
+@media (prefers-reduced-motion: no-preference){.im-bob{animation:im-bob 5s ease-in-out infinite}}
+@media (prefers-reduced-motion: reduce){.im-win{clip-path:none}.im-iris-win{clip-path:none}.im-tile{transition:none}}
+/* ===== Site-wide UX (mini nav, page curtain, sound switch) ===== */
+.gx-mn{position:fixed;left:50%;top:14px;z-index:90;display:flex;align-items:center;gap:20px;padding:8px 8px 8px 22px;border-radius:999px;background:rgba(18,19,29,.82);border:1px solid #25276E;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.35);transform:translate(-50%,-140%);transition:transform .7s cubic-bezier(.16,1,.3,1);overflow:hidden;font-family:'Geist',sans-serif}
+.gx-mn.on{transform:translate(-50%,0)}
+.gx-mn a{color:#F8F9FF}
+.gx-mn .gx-mn-links{display:flex;gap:20px}
+.gx-mn .gx-mn-links a{font:400 13px/20px 'Geist',sans-serif;opacity:.75;transition:opacity .3s,color .3s}
+.gx-mn .gx-mn-links a:hover{opacity:1;color:#2ED8C3}
+.gx-mn-cta{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;background:#2ED8C3;color:#090A13 !important;font:500 14px/20px 'Geist',sans-serif;white-space:nowrap}
+.gx-mn-prog{position:absolute;left:0;bottom:0;height:2px;width:100%;background:#2ED8C3;transform-origin:0 50%;transform:scaleX(0)}
+.gx-curtain{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;gap:8px;background:#25276E;pointer-events:none;transform:translateY(-100%)}
+.gx-curtain span{font:700 clamp(40px,6vw,88px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.05em;color:#F8F9FF}
+.gx-curtain i{width:14px;height:14px;border-radius:50%;background:#2ED8C3;align-self:flex-end;margin-bottom:.4em}
+@keyframes gx-lift{0%{transform:translateY(0)}35%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+@keyframes gx-word{0%{opacity:0;transform:translateY(20px)}30%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+.gx-snd{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid #25276E;border-radius:999px;padding:6px 12px;color:#B0BEFF;cursor:pointer;transition:border-color .3s,color .3s}
+.gx-snd:hover{border-color:#2ED8C3;color:#F8F9FF}
+.gx-snd b{display:inline-flex;align-items:flex-end;gap:2px;height:10px}
+.gx-snd b i{display:block;width:2px;background:currentColor;border-radius:1px;height:4px}
+@keyframes gx-eq{0%,100%{height:3px}50%{height:10px}}
+.gx-snd[aria-pressed="true"] b i{animation:gx-eq .9s ease-in-out infinite}
+.gx-snd[aria-pressed="true"] b i:nth-child(2){animation-delay:-.3s}.gx-snd[aria-pressed="true"] b i:nth-child(3){animation-delay:-.6s}
+@media (prefers-reduced-motion: no-preference){
+.gx-curtain{transform:none;animation:gx-lift 1.1s cubic-bezier(.76,0,.24,1) forwards}
+.gx-curtain span,.gx-curtain i{animation:gx-word 1s cubic-bezier(.16,1,.3,1) forwards}
+}
+@media (max-width:900px){.gx-mn .gx-mn-links{display:none}}
+
+/* ===== Responsive: mobile menu + phone fixes ===== */
+.gx-burger,.gx-mn-burger{display:none;position:relative;flex:none;width:48px;height:48px;border-radius:50%;border:1px solid #25276E;background:#12131D;cursor:pointer;align-items:center;justify-content:center;transition:background .3s,border-color .3s}
+.gx-burger:hover,.gx-mn-burger:hover{border-color:#2ED8C3}
+.gx-burger i,.gx-mn-burger i{position:absolute;left:15px;right:15px;height:2px;border-radius:2px;background:#F8F9FF;transition:transform .5s cubic-bezier(.16,1,.3,1),top .5s cubic-bezier(.16,1,.3,1),background .3s}
+.gx-burger i:first-child,.gx-mn-burger i:first-child{top:19px}
+.gx-burger i:last-child,.gx-mn-burger i:last-child{top:27px}
+.gx-mn-burger{width:40px;height:40px}
+.gx-mn-burger i{left:12px;right:12px}.gx-mn-burger i:first-child{top:15px}.gx-mn-burger i:last-child{top:23px}
+.gx-menu{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;background:radial-gradient(ellipse 80% 50% at 85% 0%,rgba(88,93,225,.28) 0%,rgba(9,10,19,0) 70%),#090A13;color:#F8F9FF;padding:16px clamp(20px,5.5vw,80px) 28px;box-sizing:border-box;overflow-y:auto;visibility:hidden;clip-path:circle(0% at calc(100% - 52px) 46px);transition:clip-path .7s cubic-bezier(.76,0,.24,1),visibility 0s linear .7s;font-family:'Geist',sans-serif}
+.gx-menu.open{visibility:visible;clip-path:circle(150% at calc(100% - 52px) 46px);transition:clip-path .8s cubic-bezier(.76,0,.24,1),visibility 0s}
+.gx-menu-top{display:flex;align-items:center;justify-content:space-between;padding:10px 0 10px 12px}
+.gx-menu-close{position:relative;width:48px;height:48px;border-radius:50%;border:1px solid #25276E;background:#12131D;cursor:pointer;transition:transform .6s cubic-bezier(.16,1,.3,1),border-color .3s}
+.gx-menu-close:hover{border-color:#2ED8C3;transform:rotate(90deg)}
+.gx-menu-close::before,.gx-menu-close::after{content:"";position:absolute;left:14px;right:14px;top:23px;height:2px;border-radius:2px;background:#F8F9FF;transform:rotate(45deg)}
+.gx-menu-close::after{transform:rotate(-45deg)}
+.gx-menu-links{list-style:none;margin:clamp(24px,6vh,56px) 0 0;padding:0;display:flex;flex-direction:column}
+.gx-menu-links li{border-top:1px solid #25276E;overflow:hidden}
+.gx-menu-links li:last-child{border-bottom:1px solid #25276E}
+.gx-menu-links a{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 4px;color:#F8F9FF;transform:translateY(105%);transition:transform .7s cubic-bezier(.16,1,.3,1),color .3s}
+.gx-menu.open .gx-menu-links a{transform:none;transition-delay:calc(var(--i) * 55ms + 260ms)}
+.gx-menu-links a b{font:500 12px/1 'Geist Mono',monospace;letter-spacing:.06em;color:#585DE1;width:28px}
+.gx-menu-links a span{flex:1;font:600 clamp(34px,9vw,52px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em}
+.gx-menu-links a svg{opacity:0;transform:translateX(-10px);transition:opacity .3s,transform .5s cubic-bezier(.16,1,.3,1);color:#2ED8C3}
+.gx-menu-links a:hover,.gx-menu-links a:focus-visible{color:#2ED8C3}
+.gx-menu-links a:hover svg,.gx-menu-links a:focus-visible svg{opacity:1;transform:none}
+.gx-menu-foot{margin-top:auto;padding-top:32px;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .7s cubic-bezier(.16,1,.3,1)}
+.gx-menu.open .gx-menu-foot{opacity:1;transform:none;transition-delay:.6s}
+.gx-menu-foot a.gx-mbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:999px;font:500 16px/24px 'Geist',sans-serif}
+html.gx-lock,html.gx-lock body,html.gx-lock .phone-scroll{overflow:hidden !important}
+.fx-root{overflow-x:clip}
+@media (max-width:900px){
+  nav[aria-label="Main"]{flex-wrap:nowrap !important;padding:8px 8px 8px 22px !important}
+  nav[aria-label="Main"] > div,nav[aria-label="Main"] > a.btn{display:none !important}
+  .gx-burger,.gx-mn-burger{display:inline-flex}
+  /* pinned side headings stop pinning once the layout stacks */
+  [style*="top:96px"][style*="sticky"],[style*="top: 96px"][style*="sticky"]{position:static !important}
+  /* comfortable tap targets for small text links */
+  a.mono,a.back,a.sub{display:inline-flex;align-items:center;min-height:44px}
+}
+@media (max-width:600px){
+  .im-words{flex-direction:column;gap:0}
+  .im-words span{font-size:clamp(56px,17vw,96px)}
+  .im-stage{height:clamp(460px,120vw,560px)}
+  .im-stage .im-layer[data-d="0.6"],.im-stage .im-layer[data-d="0.55"]{left:8% !important;right:auto !important;top:20% !important;width:72% !important;margin:0 !important}
+  .im-stage .im-layer[data-d="1"]{right:6% !important;bottom:8% !important;width:30% !important}
+  .im-chip{font-size:12px;line-height:16px;padding:9px 12px;gap:8px}
+  .im-chip em{display:none}
+  .im-stage .im-ph small,.im-stage .im-layer[data-d="0.25"] .im-ph{display:none}
+}
+@media (prefers-reduced-motion: reduce){.gx-menu,.gx-menu.open{transition:none}.gx-menu-links a,.gx-menu-foot{transform:none;opacity:1;transition:none}}
+</style>
+</helmet>
+<div style="font-family:'Geist',sans-serif;color:#F8F9FF;background:#090A13;min-width:0">
+
+<section id="overview" style="padding:24px clamp(20px,5.5vw,80px) 64px;display:flex;flex-direction:column;gap:clamp(48px,6vw,88px)">
+  <nav aria-label="Main" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:10px 10px 10px 28px;border-radius:999px;background:rgba(32,33,43,.6);border:1px solid #25276E">
+    <a href="Main.dc.html" style="display:flex;align-items:center;gap:6px;color:#F8F9FF"><span class="disp" style="font-size:26px;letter-spacing:-.03em">GMAX</span><span style="width:8px;height:8px;border-radius:50%;background:#2ED8C3"></span></a>
+    <div style="display:flex;flex-wrap:wrap;gap:32px"><a class="navlink" href="Work.dc.html" style="opacity:1;color:#2ED8C3">Work</a><a class="navlink" href="CaseStudies.dc.html">Case studies</a><a class="navlink" href="Services.dc.html">Services</a><a class="navlink" href="Main.dc.html#process">Process</a><a class="navlink" href="About.dc.html">About</a></div>
+    <a class="btn" href="Contact.dc.html" style="background:#2ED8C3;color:#090A13">Book a call</a>
+  <button type="button" class="gx-burger" data-gx-burger="" aria-expanded="false" aria-controls="gx-menu" aria-label="Open menu"><i></i><i></i></button>
+  </nav>
+  <div style="display:flex;flex-direction:column;gap:32px">
+    <a href="Work.dc.html" class="mono" style="color:#B0BEFF">← All websites</a>
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:48px">
+      <div style="flex:1 1 640px;min-width:0;display:flex;flex-direction:column;gap:24px">
+        <span class="mono" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid #25276E"><span style="width:8px;height:8px;border-radius:50%;background:#2ED8C3"></span>Available · Business website</span>
+        <h1 class="disp" style="font-size:clamp(52px,7vw,104px);line-height:.95">[Demo name]</h1>
+        <p style="margin:0;max-width:620px;font-size:20px;line-height:32px;color:#B0BEFF">[One line on who this website is for and what it’s built to do, e.g. turn local visitors into booked appointments.]</p>
+      </div>
+      <div style="flex:0 1 360px;display:flex;flex-direction:column;gap:20px;padding:28px;border-radius:24px;background:#20212B;border:1px solid #25276E">
+        <span class="mono" style="color:#B0BEFF">Make it yours from</span>
+        <span class="disp" style="font-size:44px;line-height:46px;font-weight:600;letter-spacing:-.03em">[YOUR PRICE]</span>
+        <span style="font-size:14px;line-height:22px;color:#B0BEFF">Your brand, content and domain · Live in [timeframe]</span>
+        <a class="btn" href="Contact.dc.html" style="background:#2ED8C3;color:#090A13">Make it yours</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="position:sticky;top:0;z-index:5;background:rgba(9,10,19,.92);border-top:1px solid #25276E;border-bottom:1px solid #25276E;padding:0 clamp(20px,5.5vw,80px);overflow-x:auto;scrollbar-width:none">
+  <div style="display:flex;gap:32px;min-height:56px;align-items:center">
+    <a class="sub" href="#preview">Live preview</a><a class="sub" href="#marketing">Marketing</a><a class="sub" href="#technology">Technology</a><a class="sub" href="#hosting">Hosting</a><a class="sub" href="#security">Security</a>
+  </div>
+</div>
+
+<!-- LIVE PREVIEW -->
+<section id="preview" style="padding:clamp(64px,8vw,112px) clamp(20px,5.5vw,80px);display:flex;flex-direction:column;gap:32px;align-items:center">
+  <div style="width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+    <div style="display:flex;flex-direction:column;gap:8px"><span class="mono" style="color:#2ED8C3">Live preview</span><span style="color:#B0BEFF">Scroll and click around the real website.</span></div>
+    <div role="group" aria-label="Preview size" style="display:flex;gap:4px;padding:4px;border-radius:999px;border:1px solid #25276E">
+      <sc-for list="{{ devices }}" as="d" hint-placeholder-count="3">
+        <button type="button" aria-pressed="{{ d.active }}" onClick="{{ d.pick }}" class="mono" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;cursor:pointer;{{ d.style }}">{{ d.label }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="width:100%;max-width:{{ frameW }};transition:max-width 600ms cubic-bezier(.22,1,.36,1);border-radius:20px;border:1px solid #25276E;background:#12131D;overflow:hidden">
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:#20212B;border-bottom:1px solid #25276E">
+      <span style="display:flex;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#56575F"></span><span style="width:10px;height:10px;border-radius:50%;background:#56575F"></span><span style="width:10px;height:10px;border-radius:50%;background:#56575F"></span></span>
+      <span class="mono" style="flex:1;min-width:0;text-align:center;color:#B0BEFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">[demo-name].gmaxdigital.com</span>
+      <a href="WorkDetail.dc.html" class="mono" style="color:#2ED8C3;white-space:nowrap">Open ↗</a>
+    </div>
+    <div class="ph" style="height:{{ frameH }};border:none;border-radius:0;background:#12131D;color:#B0BEFF;transition:height 600ms cubic-bezier(.22,1,.36,1)">
+      <span class="mono">Live website embed · {{ deviceName }}</span>
+      <span style="max-width:420px;font-size:14px;line-height:22px;opacity:.8">The real demo site loads here so visitors can browse it before they buy.</span>
+    </div>
+  </div>
+</section>
+
+<!-- IMMERSIVE: a wide strip pans sideways as you scroll past -->
+<section class="im-pan" data-im-pan="" aria-label="Every page, side by side.">
+  <div class="im-pan-track"><div class="im-ph"><span class="mono">Site strip · every page of this demo laid out side by side</span><small>Extra wide, about 4800 × 1200. Pans slowly sideways as you scroll past.</small></div></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,10,19,.2) 0%,rgba(9,10,19,0) 40%,rgba(9,10,19,.75) 100%);pointer-events:none"></div>
+  <div class="im-pan-txt"><span class="mono" style="color:#2ED8C3">The full site</span><span class="disp">Every page, side by side.</span></div>
+</section>
+
+<!-- MARKETING -->
+<section id="marketing" style="background:#F8F9FF;color:#12131D;padding:clamp(96px,11vw,160px) clamp(20px,5.5vw,80px);display:flex;flex-direction:column;gap:64px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:32px">
+    <div style="flex:1 1 560px;display:flex;flex-direction:column;gap:24px"><span class="mono" style="color:#4748C5">01 · Marketing</span><h2 class="disp" style="font-size:clamp(34px,3.9vw,56px);line-height:1.02;font-weight:600;letter-spacing:-.03em;max-width:760px">Built to bring in leads, not just look good.</h2></div>
+    <p style="flex:0 1 400px;margin:0;font-size:18px;line-height:28px;color:#56575F">The marketing strategies this website is ready for from day one.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px">
+    <article style="background:#F0F1FA;border:1px solid #E3E4ED;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:12px"><span class="mono" style="color:#4748C5">SEO</span><h3 class="disp" style="font-size:24px;line-height:28px;font-weight:500;letter-spacing:-.02em">Found on search</h3><p style="margin:0;line-height:24px;color:#56575F">[Page structure, local SEO and content set up so customers find you.]</p></article>
+    <article style="background:#F0F1FA;border:1px solid #E3E4ED;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:12px"><span class="mono" style="color:#4748C5">Paid ads</span><h3 class="disp" style="font-size:24px;line-height:28px;font-weight:500;letter-spacing:-.02em">Ready for campaigns</h3><p style="margin:0;line-height:24px;color:#56575F">[Landing pages and tracking ready for Google and Meta ads.]</p></article>
+    <article style="background:#F0F1FA;border:1px solid #E3E4ED;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:12px"><span class="mono" style="color:#4748C5">Lead capture</span><h3 class="disp" style="font-size:24px;line-height:28px;font-weight:500;letter-spacing:-.02em">Every visitor counts</h3><p style="margin:0;line-height:24px;color:#56575F">[Forms, booking and calls to action placed where people decide.]</p></article>
+    <article style="background:#F0F1FA;border:1px solid #E3E4ED;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:12px"><span class="mono" style="color:#4748C5">Email &amp; follow-up</span><h3 class="disp" style="font-size:24px;line-height:28px;font-weight:500;letter-spacing:-.02em">No lead goes cold</h3><p style="margin:0;line-height:24px;color:#56575F">[Automatic replies and nurture emails connected to every form.]</p></article>
+  </div>
+</section>
+
+<!-- TECHNOLOGY -->
+<section id="technology" style="padding:clamp(96px,11vw,160px) clamp(20px,5.5vw,80px);display:flex;flex-wrap:wrap;gap:clamp(48px,6vw,96px)">
+  <div style="flex:1 1 320px;max-width:400px;display:flex;flex-direction:column;gap:24px"><span class="mono" style="color:#2ED8C3">02 · Technology</span><h2 class="disp" style="font-size:clamp(34px,3.9vw,56px);line-height:1.02;font-weight:600;letter-spacing:-.03em">What it’s built with.</h2><p style="margin:0;line-height:24px;color:#B0BEFF">Modern, fast and easy for you to update.</p></div>
+  <div style="flex:999 1 560px;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 48px">
+    <div style="padding:24px 0;border-top:1px solid #25276E;display:flex;flex-direction:column;gap:6px"><span class="mono" style="color:#B0BEFF">Framework</span><span style="font-size:20px;line-height:28px">[e.g. Next.js]</span></div>
+    <div style="padding:24px 0;border-top:1px solid #25276E;display:flex;flex-direction:column;gap:6px"><span class="mono" style="color:#B0BEFF">Content editing</span><span style="font-size:20px;line-height:28px">[e.g. CMS name]</span></div>
+    <div style="padding:24px 0;border-top:1px solid #25276E;display:flex;flex-direction:column;gap:6px"><span class="mono" style="color:#B0BEFF">Analytics</span><span style="font-size:20px;line-height:28px">[e.g. Google Analytics 4]</span></div>
+    <div style="padding:24px 0;border-top:1px solid #25276E;display:flex;flex-direction:column;gap:6px"><span class="mono" style="color:#B0BEFF">Forms &amp; CRM</span><span style="font-size:20px;line-height:28px">[e.g. CRM integration]</span></div>
+    <div style="padding:24px 0;border-top:1px solid #25276E;display:flex;flex-direction:column;gap:6px"><span class="mono" style="color:#B0BEFF">Performance</span><span style="font-size:20px;line-height:28px">[Page speed score]</span></div>
+    <div style="padding:24px 0;border-top:1px solid #25276E;display:flex;flex-direction:column;gap:6px"><span class="mono" style="color:#B0BEFF">Accessibility</span><span style="font-size:20px;line-height:28px">[Standard met, e.g. WCAG 2.2 AA]</span></div>
+  </div>
+</section>
+
+<!-- HOSTING + SECURITY -->
+<section style="background:#F8F9FF;color:#12131D;padding:clamp(96px,11vw,160px) clamp(20px,5.5vw,80px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px">
+  <article id="hosting" style="background:#F0F1FA;border:1px solid #E3E4ED;border-radius:24px;padding:clamp(28px,3.4vw,48px);display:flex;flex-direction:column;gap:28px">
+    <div style="display:flex;flex-direction:column;gap:16px"><span class="mono" style="color:#4748C5">03 · Hosting</span><h2 class="disp" style="font-size:clamp(30px,3vw,44px);line-height:1.05;font-weight:600;letter-spacing:-.03em">Fast, reliable and looked after.</h2></div>
+    <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column">
+      <li style="display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid #E3E4ED"><span style="color:#56575F">Host</span><span>[Hosting provider]</span></li>
+      <li style="display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid #E3E4ED"><span style="color:#56575F">Global delivery</span><span>[CDN]</span></li>
+      <li style="display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid #E3E4ED"><span style="color:#56575F">Uptime target</span><span>[X%]</span></li>
+      <li style="display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid #E3E4ED"><span style="color:#56575F">Domain &amp; email</span><span>[What’s included]</span></li>
+      <li style="display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid #E3E4ED;border-bottom:1px solid #E3E4ED"><span style="color:#56575F">Maintenance</span><span>[Monthly plan or included]</span></li>
+    </ul>
+  </article>
+  <article id="security" style="background:#090A13;color:#F8F9FF;border-radius:24px;padding:clamp(28px,3.4vw,48px);display:flex;flex-direction:column;gap:28px">
+    <div style="display:flex;flex-direction:column;gap:16px"><span class="mono" style="color:#2ED8C3">04 · Security</span><h2 class="disp" style="font-size:clamp(30px,3vw,44px);line-height:1.05;font-weight:600;letter-spacing:-.03em">Protected from day one.</h2></div>
+    <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px">
+      <li style="display:flex;gap:12px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 9.5l3 3 7-7" stroke="#2ED8C3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>SSL certificate (HTTPS) on every page</span></li>
+      <li style="display:flex;gap:12px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 9.5l3 3 7-7" stroke="#2ED8C3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Automatic backups · [how often]</span></li>
+      <li style="display:flex;gap:12px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 9.5l3 3 7-7" stroke="#2ED8C3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Spam and bot protection on forms</span></li>
+      <li style="display:flex;gap:12px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 9.5l3 3 7-7" stroke="#2ED8C3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Software and security updates · [who handles them]</span></li>
+      <li style="display:flex;gap:12px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 9.5l3 3 7-7" stroke="#2ED8C3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Privacy policy and cookie consent · [regions covered]</span></li>
+    </ul>
+  </article>
+</section>
+
+<!-- CTA + NEXT -->
+<section style="padding:clamp(96px,11vw,160px) clamp(20px,5.5vw,80px) 64px;display:flex;flex-direction:column;gap:64px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:32px">
+    <h2 class="disp" style="flex:1 1 560px;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.03em;max-width:820px">Like this one? Let’s make it yours.</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:16px"><a class="btn" href="Contact.dc.html" style="background:#2ED8C3;color:#090A13">Make it yours</a><a class="btn" href="Contact.dc.html" style="border-color:#25276E;color:#F8F9FF">Book a call</a></div>
+  </div>
+  <a href="WorkDetail.dc.html" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px;padding:40px;border-radius:24px;background:#20212B;border:1px solid #25276E;color:#F8F9FF">
+    <div style="display:flex;flex-direction:column;gap:12px"><span class="mono" style="color:#2ED8C3">Next website</span><span class="disp" style="font-size:clamp(32px,3.6vw,52px);line-height:1;font-weight:600;letter-spacing:-.03em">[Next demo name]</span></div>
+    <span aria-hidden="true" style="width:64px;height:64px;border-radius:50%;background:#2ED8C3;color:#090A13;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 20 20" fill="none"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+  </a>
+</section>
+
+<footer style="padding:64px clamp(20px,5.5vw,80px) 40px;display:flex;flex-direction:column;gap:64px;border-top:1px solid #25276E">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:48px">
+    <a href="Main.dc.html" style="display:flex;align-items:center;gap:6px;color:#F8F9FF;align-self:flex-start"><span class="disp" style="font-size:26px;letter-spacing:-.03em">GMAX</span><span style="width:8px;height:8px;border-radius:50%;background:#2ED8C3"></span></a>
+    <div style="display:flex;gap:80px">
+      <div style="display:flex;flex-direction:column;gap:12px"><span class="mono" style="color:#B0BEFF">Site</span><a class="navlink roll" href="Work.dc.html" onMouseEnter="{{ tick }}" onFocus="{{ tick }}"><span class="ra">Work</span><span class="rb" aria-hidden="true">Work</span></a><a class="navlink roll" href="CaseStudies.dc.html" onMouseEnter="{{ tick }}" onFocus="{{ tick }}"><span class="ra">Case studies</span><span class="rb" aria-hidden="true">Case studies</span></a><a class="navlink roll" href="Services.dc.html" onMouseEnter="{{ tick }}" onFocus="{{ tick }}"><span class="ra">Services</span><span class="rb" aria-hidden="true">Services</span></a><a class="navlink roll" href="Main.dc.html#process" onMouseEnter="{{ tick }}" onFocus="{{ tick }}"><span class="ra">Process</span><span class="rb" aria-hidden="true">Process</span></a><a class="navlink roll" href="About.dc.html" onMouseEnter="{{ tick }}" onFocus="{{ tick }}"><span class="ra">About</span><span class="rb" aria-hidden="true">About</span></a></div>
+      <div style="display:flex;flex-direction:column;gap:12px"><span class="mono" style="color:#B0BEFF">Connect</span><a class="navlink roll" href="Contact.dc.html" onMouseEnter="{{ tick }}" onFocus="{{ tick }}"><span class="ra">Contact</span><span class="rb" aria-hidden="true">Contact</span></a><a class="navlink roll" href="https://www.linkedin.com" onMouseEnter="{{ tick }}" onFocus="{{ tick }}"><span class="ra">LinkedIn</span><span class="rb" aria-hidden="true">LinkedIn</span></a><a class="navlink roll" href="https://www.instagram.com" onMouseEnter="{{ tick }}" onFocus="{{ tick }}"><span class="ra">Instagram</span><span class="rb" aria-hidden="true">Instagram</span></a></div>
+    </div>
+  </div>
+  <div class="gx-wm {{ beamClass }}" aria-hidden="true" style="position:relative">
+    <div class="disp" style="font-size:clamp(120px,28vw,420px);line-height:.82;letter-spacing:-.06em;text-align:center;color:#20212B">GMAX</div>
+    <div class="disp gx-lit" style="position:absolute;inset:0;font-size:clamp(120px,28vw,420px);line-height:.82;letter-spacing:-.06em;text-align:center;background:linear-gradient(180deg,#F8F9FF 0%,rgba(248,249,255,.06) 100%);-webkit-background-clip:text;background-clip:text;color:transparent">GMAX</div>
+    <div class="disp gx-glint" style="position:absolute;inset:0;font-size:clamp(120px,28vw,420px);line-height:.82;letter-spacing:-.06em;text-align:center;background:radial-gradient(ellipse 50% 40% at 50% 35%,#FFFFFF 0%,rgba(176,190,255,.85) 30%,rgba(46,216,195,.35) 55%,transparent 75%);background-size:220px 32%;background-repeat:no-repeat;background-position:-20% 6%;-webkit-background-clip:text;background-clip:text;color:transparent">GMAX</div>
+  </div><div ref="{{ endRef }}" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;color:#B0BEFF"><span class="mono">© 2026 Gmax Digital Solutions</span><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:20px"><span class="mono">Privacy · Terms · Accessibility</span><button type="button" class="gx-snd mono" data-gx-snd="" aria-pressed="true" title="Turn link sounds on or off"><b aria-hidden="true"><i></i><i></i><i></i></b><span data-gx-snd-label="">Sound on</span></button></span></div>
+</footer>
+<!-- MOBILE MENU (below 900px): full-screen panel that opens from the menu button -->
+<div class="gx-menu" id="gx-menu" data-gx-menu="" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="gx-menu-top">
+    <a href="Main.dc.html" style="display:flex;align-items:center;gap:6px;color:#F8F9FF"><span style="font:700 26px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">GMAX</span><span style="width:8px;height:8px;border-radius:50%;background:#2ED8C3"></span></a>
+    <button type="button" class="gx-menu-close" data-gx-close="" aria-label="Close menu"></button>
+  </div>
+  <ul class="gx-menu-links"><li><a href="Work.dc.html" style="--i:0"><b>01</b><span>Work</span><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></li><li><a href="CaseStudies.dc.html" style="--i:1"><b>02</b><span>Case studies</span><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></li><li><a href="Services.dc.html" style="--i:2"><b>03</b><span>Services</span><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></li><li><a href="Main.dc.html#process" style="--i:3"><b>04</b><span>Process</span><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></li><li><a href="About.dc.html" style="--i:4"><b>05</b><span>About</span><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></li><li><a href="Contact.dc.html" style="--i:5"><b>06</b><span>Contact</span><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></li></ul>
+  <div class="gx-menu-foot">
+    <a class="gx-mbtn" href="Main.dc.html#preview" style="background:#2ED8C3;color:#090A13">Get my free site preview <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+    <a class="gx-mbtn" href="Contact.dc.html" style="border:1px solid #25276E;color:#F8F9FF">Book a call</a>
+    <span class="mono" style="text-align:center;color:#56575F;padding-top:8px">[hello@yourdomain.com]</span>
+  </div>
+</div>
+<!-- SITE-WIDE: page-open curtain + mini nav (appears when scrolling back up) -->
+<div class="gx-curtain" aria-hidden="true"><span>GMAX</span><i></i></div>
+<nav class="gx-mn" data-gx-mn="" aria-label="Quick navigation">
+  <a href="Main.dc.html" style="display:flex;align-items:center;gap:5px"><span style="font:700 18px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">GMAX</span><span style="width:6px;height:6px;border-radius:50%;background:#2ED8C3"></span></a>
+  <div class="gx-mn-links"><a href="Work.dc.html">Work</a><a href="CaseStudies.dc.html">Case studies</a><a href="Services.dc.html">Services</a><a href="About.dc.html">About</a><a href="Contact.dc.html">Contact</a></div>
+  <a class="gx-mn-cta" href="Main.dc.html#preview">Free site preview <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+  <button type="button" class="gx-mn-burger" data-gx-burger="" aria-expanded="false" aria-controls="gx-menu" aria-label="Open menu"><i></i><i></i></button>
+  <span class="gx-mn-prog" data-gx-prog="" aria-hidden="true"></span>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5939}}'>
+class Component extends DCLogic {
+
+  // ===== Mobile menu: open/close, Escape, focus, scroll lock =====
+  menuMount(){
+    const root = this.rootEl || document;
+    const m = this._menu = { panel: root.querySelector('[data-gx-menu]'), burgers: Array.prototype.slice.call(root.querySelectorAll('[data-gx-burger]')), last: null };
+    if (!m.panel) return;
+    const close = root.querySelector('[data-gx-close]');
+    m.set = (open, from) => {
+      m.panel.classList.toggle('open', open);
+      document.documentElement.classList.toggle('gx-lock', open);
+      m.burgers.forEach((b) => { b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); });
+      if (open) { m.last = from || null; setTimeout(() => { const a = m.panel.querySelector('.gx-menu-links a'); if (a) a.focus({ preventScroll: true }); }, 350); }
+      else if (m.last) { m.last.focus({ preventScroll: true }); }
+    };
+    m.open = (e) => { m.set(true, e && e.currentTarget); if (this.tick) this.tick(); };
+    m.close = () => m.set(false);
+    m.key = (e) => {
+      if (!m.panel.classList.contains('open')) return;
+      if (e.key === 'Escape') { m.close(); return; }
+      if (e.key === 'Tab') { // keep focus inside the panel
+        const f = Array.prototype.slice.call(m.panel.querySelectorAll('a,button'));
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    m.linkClick = (e) => { if (e.target && e.target.closest && e.target.closest('a')) m.close(); };
+    m.burgers.forEach((b) => b.addEventListener('click', m.open));
+    if (close) { m.closeBtn = close; close.addEventListener('click', m.close); }
+    m.panel.addEventListener('click', m.linkClick);
+    document.addEventListener('keydown', m.key);
+  }
+  menuUnmount(){
+    const m = this._menu; if (!m || !m.panel) return;
+    m.burgers.forEach((b) => b.removeEventListener('click', m.open));
+    if (m.closeBtn) m.closeBtn.removeEventListener('click', m.close);
+    m.panel.removeEventListener('click', m.linkClick);
+    document.removeEventListener('keydown', m.key);
+    document.documentElement.classList.remove('gx-lock');
+  }
+
+  // ===== Site-wide UX: mini nav, sound switch =====
+  isMuted(){ try { return window.localStorage && localStorage.getItem('gx-sound') === 'off'; } catch (e) { return false; } }
+  uxMount(){
+    const root = this.rootEl || document;
+    const ux = this._ux = { mn: root.querySelector('[data-gx-mn]'), prog: root.querySelector('[data-gx-prog]'), snd: root.querySelector('[data-gx-snd]'), last: null };
+    const page = this.rootEl || document.body;
+    // sound switch
+    if (ux.snd) {
+      const paint = () => { const on = !this.isMuted(); ux.snd.setAttribute('aria-pressed', on ? 'true' : 'false'); const l = ux.snd.querySelector('[data-gx-snd-label]'); if (l) l.textContent = on ? 'Sound on' : 'Sound off'; };
+      ux.sndClick = () => { try { localStorage.setItem('gx-sound', this.isMuted() ? 'on' : 'off'); } catch (e) {} paint(); if (!this.isMuted() && this.tick) this.tick(); };
+      ux.snd.addEventListener('click', ux.sndClick); paint();
+    }
+    // mini nav: show after the first screen when scrolling up, hide when scrolling down
+    ux.scroll = () => {
+      const vh = window.innerHeight, r = page.getBoundingClientRect();
+      const y = -r.top, max = Math.max(1, r.height - vh);
+      if (ux.prog) ux.prog.style.transform = 'scaleX(' + Math.min(1, Math.max(0, y / max)).toFixed(4) + ')';
+      if (ux.mn) {
+        const dy = ux.last == null ? 0 : y - ux.last;
+        if (y < vh * 0.85) ux.mn.classList.remove('on');
+        else if (dy < -4 || y > max - 40) ux.mn.classList.add('on');
+        else if (dy > 4) ux.mn.classList.remove('on');
+      }
+      ux.last = y;
+    };
+    document.addEventListener('scroll', ux.scroll, { capture: true, passive: true });
+    ux.scroll();
+  }
+  uxUnmount(){
+    const ux = this._ux; if (!ux) return;
+    document.removeEventListener('scroll', ux.scroll, { capture: true });
+    if (ux.snd && ux.sndClick) ux.snd.removeEventListener('click', ux.sndClick);
+  }
+
+  // ===== Immersive image sections (shared module) =====
+  immMount(){
+    const root = this.rootEl || document;
+    const q = (s) => Array.prototype.slice.call(root.querySelectorAll(s));
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const fine = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+    const im = this._im = {
+      zooms: q('[data-im-zoom]').map((el) => ({ el, win: el.querySelector('.im-win'), img: el.querySelector('.im-img'), l: el.querySelector('[data-im-l]'), r: el.querySelector('[data-im-r]'), cap: el.querySelector('.im-cap'), t: 0, c: 0 })),
+      depths: q('[data-im-depth]').map((el) => ({ el, layers: Array.prototype.slice.call(el.querySelectorAll('[data-d]')).map((l) => ({ l, d: +l.getAttribute('data-d') || 0 })), tx: 0, ty: 0, cx: 0, cy: 0, s: 0 })),
+      drifts: q('[data-im-drift]').map((el) => ({ el, rows: Array.prototype.slice.call(el.querySelectorAll('[data-k]')).map((r) => ({ r, k: +r.getAttribute('data-k') || 0 })), t: 0, c: 0 })),
+      irises: q('[data-im-iris]').map((el) => ({ el, win: el.querySelector('.im-iris-win'), img: el.querySelector('.im-img'), t: 0, c: 0 })),
+      pans: q('[data-im-pan]').map((el) => ({ el, track: el.querySelector('.im-pan-track'), t: 0, c: 0 }))
+    };
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    im.scroll = () => {
+      const vh = window.innerHeight;
+      im.zooms.forEach((z) => { const r = z.el.getBoundingClientRect(); z.t = clamp((vh - r.top) / (vh * 0.95), 0, 1); });
+      im.irises.forEach((z) => { const r = z.el.getBoundingClientRect(); z.t = clamp((vh - r.top) / (vh * 1.0), 0, 1); });
+      im.pans.forEach((z) => { const r = z.el.getBoundingClientRect(); z.t = clamp((vh - r.top) / (vh + r.height), 0, 1); });
+      im.drifts.forEach((z) => { const r = z.el.getBoundingClientRect(); z.t = clamp(((r.top + r.height / 2) - vh / 2) / vh, -1, 1); });
+      im.depths.forEach((z) => { const r = z.el.getBoundingClientRect(); z.s = clamp(((r.top + r.height / 2) - vh / 2) / vh, -1, 1); });
+    };
+    if (reduce) { im.zooms.concat(im.irises, im.pans).forEach((z) => { z.t = z.c = 1; }); this.immPaint(true); return; }
+    document.addEventListener('scroll', im.scroll, { capture: true, passive: true });
+    window.addEventListener('resize', im.scroll);
+    if (fine) im.depths.forEach((z) => {
+      z.mv = (e) => { const r = z.el.getBoundingClientRect(); z.tx = (e.clientX - r.left) / r.width - 0.5; z.ty = (e.clientY - r.top) / r.height - 0.5; };
+      z.lv = () => { z.tx = 0; z.ty = 0; };
+      z.el.addEventListener('pointermove', z.mv, { passive: true }); z.el.addEventListener('pointerleave', z.lv);
+    });
+    im.scroll();
+    const loop = () => { this.immPaint(false); im.raf = requestAnimationFrame(loop); };
+    im.raf = requestAnimationFrame(loop);
+  }
+  immPaint(snap){
+    const im = this._im; if (!im) return;
+    const e = (z) => { z.c = snap ? z.t : z.c + (z.t - z.c) * 0.09; return z.c; };
+    im.zooms.forEach((z) => {
+      const p = e(z), k = 1 - p;
+      if (z.win) z.win.style.clipPath = 'inset(' + (k * 18).toFixed(2) + '% ' + (k * 22).toFixed(2) + '% round ' + (k * 40).toFixed(1) + 'px)';
+      if (z.img) z.img.style.transform = 'scale(' + (1.25 - 0.25 * p).toFixed(4) + ')';
+      if (z.l) z.l.style.transform = 'translateX(' + (-p * 42).toFixed(2) + 'vw)';
+      if (z.r) z.r.style.transform = 'translateX(' + (p * 42).toFixed(2) + 'vw)';
+      if (z.cap) { z.cap.style.opacity = p > 0.82 ? '1' : '0'; z.cap.style.transform = p > 0.82 ? 'none' : 'translateY(16px)'; }
+    });
+    im.irises.forEach((z) => {
+      const p = e(z);
+      if (z.win) z.win.style.clipPath = 'circle(' + (12 + 66 * p).toFixed(2) + '% at 50% 50%)';
+      if (z.img) z.img.style.transform = 'scale(' + (1.2 - 0.2 * p).toFixed(4) + ')';
+    });
+    im.pans.forEach((z) => { const p = e(z); if (z.track) z.track.style.transform = 'translate3d(' + (-p * 50).toFixed(3) + '%,0,0)'; });
+    im.drifts.forEach((z) => { const p = e(z); z.rows.forEach((r) => { r.r.style.transform = 'translate3d(' + (p * r.k).toFixed(1) + 'px,0,0)'; }); });
+    im.depths.forEach((z) => {
+      z.cx += (z.tx - z.cx) * (snap ? 1 : 0.08); z.cy += (z.ty - z.cy) * (snap ? 1 : 0.08);
+      z.layers.forEach((L) => { L.l.style.transform = 'translate3d(' + (z.cx * L.d * -48).toFixed(2) + 'px,' + (z.cy * L.d * -36 + z.s * L.d * -60).toFixed(2) + 'px,0)'; });
+    });
+  }
+  immUnmount(){
+    const im = this._im; if (!im) return;
+    if (im.raf) cancelAnimationFrame(im.raf);
+    document.removeEventListener('scroll', im.scroll, { capture: true });
+    window.removeEventListener('resize', im.scroll);
+    im.depths.forEach((z) => { if (z.mv) { z.el.removeEventListener('pointermove', z.mv); z.el.removeEventListener('pointerleave', z.lv); } });
+  }
+  fxSetup(){
+    if (this._fxReady) return; this._fxReady = true;
+    this.endRef = (el) => { this.endEl = el; };
+    this.tick = () => {
+      try {
+        if (this.isMuted && this.isMuted()) return;
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+        this.ac = this.ac || new C();
+        const ac = this.ac; if (ac.state === 'suspended') ac.resume();
+        const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(2400, t);
+        o.frequency.exponentialRampToValueAtTime(1200, t + 0.03);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.06, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t); o.stop(t + 0.06);
+      } catch (e) {}
+    };
+  }
+  componentDidMount(){
+    if (this.immMount) this.immMount();
+    if (this.uxMount) this.uxMount();
+    if (this.menuMount) this.menuMount();
+    if (this.baseDidMount) this.baseDidMount();
+    if (!this.endEl || !window.IntersectionObserver) { this.setState({ lit: true }); return; }
+    this._io = new IntersectionObserver((entries) => {
+      if (entries.some(e => e.isIntersecting)) { this.setState({ lit: true }); this._io.disconnect(); }
+    }, { threshold: 1 });
+    this._io.observe(this.endEl);
+  }
+  componentWillUnmount(){ if (this.immUnmount) this.immUnmount(); if (this.uxUnmount) this.uxUnmount(); if (this.menuUnmount) this.menuUnmount(); if (this.baseWillUnmount) this.baseWillUnmount(); if (this._io) this._io.disconnect(); }
+  renderVals(){
+    this.fxSetup();
+    const lit = !!(this.state && this.state.lit);
+    return Object.assign({}, this.baseVals(), { tick: this.tick, endRef: this.endRef, beamClass: lit ? 'gx-beam-on' : '' });
+  }
+
+  constructor(p){ super(p); this.state = { d: 'Desktop' }; }
+  baseVals() {
+    const cur = this.state.d;
+    const sizes = { Desktop: ['100%', '720px'], Tablet: ['800px', '820px'], Mobile: ['400px', '760px'] };
+    return {
+      devices: ['Desktop', 'Tablet', 'Mobile'].map(label => ({
+        label, active: label === cur,
+        style: label === cur ? 'background:#F8F9FF;color:#090A13' : 'background:transparent;color:#B0BEFF',
+        pick: () => this.setState({ d: label })
+      })),
+      frameW: sizes[cur][0],
+      frameH: sizes[cur][1],
+      deviceName: cur
+    };
+  }
+}
+</script>
+</body>
+</html>

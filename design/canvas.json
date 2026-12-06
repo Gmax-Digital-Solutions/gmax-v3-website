@@ -1,0 +1,215 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "About.dc.html": {
+      "expand": "fill",
+      "h": 8000,
+      "is_interactive": true,
+      "title": "About · Desktop",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "CaseStudies.dc.html": {
+      "expand": "fill",
+      "h": 5900,
+      "is_interactive": true,
+      "title": "Case studies · Desktop",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "CaseStudy.dc.html": {
+      "expand": "fill",
+      "h": 7420,
+      "is_interactive": true,
+      "title": "Case study · Desktop",
+      "w": 1440,
+      "x": 10640,
+      "y": 0
+    },
+    "Contact.dc.html": {
+      "expand": "fill",
+      "h": 4110,
+      "is_interactive": true,
+      "title": "Contact · Desktop",
+      "w": 1440,
+      "x": 12160,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 8000,
+      "is_interactive": true,
+      "title": "Home · Desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "ServiceDetail.dc.html": {
+      "expand": "fill",
+      "h": 6390,
+      "is_interactive": true,
+      "title": "Service detail · Desktop",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "Services.dc.html": {
+      "expand": "fill",
+      "h": 4860,
+      "is_interactive": true,
+      "title": "Services · Desktop",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Work.dc.html": {
+      "expand": "fill",
+      "h": 6100,
+      "is_interactive": true,
+      "title": "Our work · Desktop",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "WorkDetail.dc.html": {
+      "expand": "fill",
+      "h": 5939,
+      "is_interactive": true,
+      "title": "Work · single website",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "PhoneMain.dc.html": {
+      "w": 390,
+      "h": 844,
+      "x": 0,
+      "y": 8380,
+      "title": "Home · Phone",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "PhoneAbout.dc.html": {
+      "w": 390,
+      "h": 844,
+      "x": 1520,
+      "y": 8380,
+      "title": "About · Phone",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "PhoneServices.dc.html": {
+      "w": 390,
+      "h": 844,
+      "x": 3040,
+      "y": 8380,
+      "title": "Services · Phone",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "PhoneServiceDetail.dc.html": {
+      "w": 390,
+      "h": 844,
+      "x": 4560,
+      "y": 8380,
+      "title": "Service detail · Phone",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "PhoneWork.dc.html": {
+      "w": 390,
+      "h": 844,
+      "x": 6080,
+      "y": 8380,
+      "title": "Work · Phone",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "PhoneWorkDetail.dc.html": {
+      "w": 390,
+      "h": 844,
+      "x": 7600,
+      "y": 8380,
+      "title": "Work detail · Phone",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "PhoneCaseStudies.dc.html": {
+      "w": 390,
+      "h": 844,
+      "x": 9120,
+      "y": 8380,
+      "title": "Case studies · Phone",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "PhoneCaseStudy.dc.html": {
+      "w": 390,
+      "h": 844,
+      "x": 10640,
+      "y": 8380,
+      "title": "Case study · Phone",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "PhoneContact.dc.html": {
+      "w": 390,
+      "h": 844,
+      "x": 12160,
+      "y": 8380,
+      "title": "Contact · Phone",
+      "is_interactive": true,
+      "radius": 44
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-03T08:50:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "site-title": {
+      "kind": "title1",
+      "maxW": 8000,
+      "text": "GMAX Digital · Website · 9 pages",
+      "w": 240,
+      "x": 0,
+      "y": -320
+    },
+    "phone-title": {
+      "kind": "title1",
+      "text": "Mobile · 390 × 844 · scroll inside each phone",
+      "x": 0,
+      "y": 8120,
+      "maxW": 13600
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "About.dc.html",
+    "Services.dc.html",
+    "ServiceDetail.dc.html",
+    "Work.dc.html",
+    "WorkDetail.dc.html",
+    "CaseStudies.dc.html",
+    "CaseStudy.dc.html",
+    "Contact.dc.html",
+    "PhoneMain.dc.html",
+    "PhoneAbout.dc.html",
+    "PhoneServices.dc.html",
+    "PhoneServiceDetail.dc.html",
+    "PhoneWork.dc.html",
+    "PhoneWorkDetail.dc.html",
+    "PhoneCaseStudies.dc.html",
+    "PhoneCaseStudy.dc.html",
+    "PhoneContact.dc.html"
+  ],
+  "pages": [],
+  "title": "GMAX Digital · Home"
+}
