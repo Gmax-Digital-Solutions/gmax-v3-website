@@ -1,5 +1,5 @@
-import { PageFx } from "@/components/site/PageFx";
+import { RouteFx } from "@/components/site/RouteFx";
 
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <PageFx>{children}</PageFx>;
+  return <RouteFx>{children}</RouteFx>;
 }

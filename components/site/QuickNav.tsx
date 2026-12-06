@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { routes } from "@/lib/links";
 import { Arrow } from "./Arrow";
+import { MenuButton } from "./MenuButton";
 
 /** Mini nav: shows after the first screen when scrolling up (or at the very end), with a reading-progress line. */
 export function QuickNav() {
@@ -59,6 +60,7 @@ export function QuickNav() {
       <Link className="gx-mn-cta" href={routes.preview}>
         Free site preview <Arrow />
       </Link>
+      <MenuButton variant="quick" />
       <span ref={prog} className="gx-mn-prog" aria-hidden="true" />
     </nav>
   );

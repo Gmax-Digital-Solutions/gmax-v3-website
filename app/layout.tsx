@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Cursor } from "@/components/site/Cursor";
+import { MobileMenu } from "@/components/site/MobileMenu";
 import { QuickNav } from "@/components/site/QuickNav";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SmoothScroll />
         {children}
         <QuickNav />
+        <MobileMenu />
         <Cursor />
       </body>
     </html>

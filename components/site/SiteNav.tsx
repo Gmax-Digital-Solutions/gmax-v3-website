@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { routes, type NavKey } from "@/lib/links";
 import { Btn } from "./Btn";
+import { MenuButton } from "./MenuButton";
 
 const LINKS: { key: NavKey | "process"; href: string; label: string }[] = [
   { key: "work", href: routes.work, label: "Work" },
@@ -25,23 +26,24 @@ export function SiteNav({ current, delay = 0, style }: Props) {
     <nav
       data-load=""
       aria-label="Main"
-      className="flex flex-wrap items-center justify-between gap-4 rounded-full border border-indigo-800 bg-[rgba(32,33,43,.6)] py-2.5 pr-2.5 pl-7"
+      className="gx-nav flex flex-wrap items-center justify-between gap-4 rounded-full border border-indigo-800 bg-[rgba(32,33,43,.6)] py-2.5 pr-2.5 pl-7"
       style={{ ["--d" as string]: `${delay}ms`, ...style }}
     >
       <Link href={routes.home} className="flex items-center gap-1.5 text-canvas hover:text-canvas" aria-label="GMAX home">
         <span className="disp text-[26px] tracking-[-.03em]">GMAX</span>
         <span className="h-2 w-2 rounded-full bg-teal" />
       </Link>
-      <div className="flex flex-wrap gap-8">
+      <div className="gx-nav-links flex flex-wrap gap-8">
         {LINKS.map((l) => (
           <Link key={l.key} className="navlink" href={l.href} aria-current={l.key === current ? "page" : undefined}>
             {l.label}
           </Link>
         ))}
       </div>
-      <Btn href={routes.contact} arrow>
+      <Btn href={routes.contact} arrow className="gx-nav-cta">
         Book a call
       </Btn>
+      <MenuButton variant="header" />
     </nav>
   );
 }

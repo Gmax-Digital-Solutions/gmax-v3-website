@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { setLenis } from "@/lib/lenis";
 import { prefersReducedMotion } from "@/lib/motion";
 import { armAudioUnlock } from "@/lib/sound";
 
@@ -16,6 +17,7 @@ export function SmoothScroll() {
     if (prefersReducedMotion()) return disarm;
 
     const lenis = new Lenis({ anchors: true, autoRaf: false });
+    setLenis(lenis);
     lenis.on("scroll", ScrollTrigger.update);
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
@@ -24,6 +26,7 @@ export function SmoothScroll() {
     return () => {
       disarm();
       gsap.ticker.remove(raf);
+      setLenis(null);
       lenis.destroy();
     };
   }, []);
