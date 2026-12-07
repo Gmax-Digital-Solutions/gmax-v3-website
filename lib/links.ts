@@ -8,6 +8,8 @@ export const routes = {
   process: "/#process",
   about: "/about",
   contact: "/contact",
+  /** "Book a 20-minute call": replace with the real scheduling link (e.g. Calendly) when it exists. */
+  booking: "/contact",
   preview: "/#preview",
 } as const;
 

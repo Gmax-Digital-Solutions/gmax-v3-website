@@ -148,11 +148,11 @@ export default function CaseStudies() {
             </>
           )}
 
-          <div className="slot" data-reveal="">
-            <svg className="slot-dash" aria-hidden="true">
+          <div className="cs-slot" data-reveal="">
+            <svg className="cs-slot-dash" aria-hidden="true">
               <rect x="0.6" y="0.6" width="99.2%" height="98.8%" rx="22" ry="22" />
             </svg>
-            <div className="slot-glow" aria-hidden="true" />
+            <div className="cs-slot-glow" aria-hidden="true" />
             <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-4">
               <span className="mono inline-flex items-center gap-2.5 text-teal">
                 <span className="live-dot" />

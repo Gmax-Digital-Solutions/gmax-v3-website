@@ -43,7 +43,7 @@ export function SitePreview() {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-4" data-reveal="" style={{ ["--d" as string]: "300ms" }}>
-          <Btn href={routes.contact} arrow>
+          <Btn href={`${routes.contact}?source=Free%20site%20preview${name ? `&company=${encodeURIComponent(name)}` : ""}`} arrow>
             Get my free site preview
           </Btn>
           <span className="slot mono">[No obligation · Preview ready in X days]</span>

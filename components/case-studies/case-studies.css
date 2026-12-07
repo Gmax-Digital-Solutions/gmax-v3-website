@@ -37,12 +37,12 @@
 .cs:hover .cs-read { background-size: 100% 1px; gap: 16px; }
 
 /* the open slot: an empty case study waiting for the next client */
-.slot { position: relative; border-radius: 32px; background: #090a13; color: #f8f9ff; padding: clamp(40px, 5vw, 72px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 40px; overflow: hidden; isolation: isolate; }
-.slot-dash { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); z-index: -1; pointer-events: none; overflow: visible; }
-.slot-dash rect { fill: none; stroke: #2ed8c3; stroke-opacity: .55; stroke-width: 1.2; stroke-dasharray: 8 10; }
+.cs-slot { position: relative; border-radius: 32px; background: #090a13; color: #f8f9ff; padding: clamp(40px, 5vw, 72px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 40px; overflow: hidden; isolation: isolate; }
+.cs-slot-dash { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); z-index: -1; pointer-events: none; overflow: visible; }
+.cs-slot-dash rect { fill: none; stroke: #2ed8c3; stroke-opacity: .55; stroke-width: 1.2; stroke-dasharray: 8 10; }
 @keyframes ants { to { stroke-dashoffset: -180; } }
-.slot-glow { position: absolute; right: -10%; top: -60%; width: 55%; aspect-ratio: 1; border-radius: 50%; z-index: -2; background: radial-gradient(circle, rgba(46, 216, 195, .18) 0%, rgba(46, 216, 195, 0) 65%); }
-.slot .live-dot { --pulse: 14px; }
+.cs-slot-glow { position: absolute; right: -10%; top: -60%; width: 55%; aspect-ratio: 1; border-radius: 50%; z-index: -2; background: radial-gradient(circle, rgba(46, 216, 195, .18) 0%, rgba(46, 216, 195, 0) 65%); }
+.cs-slot .live-dot { --pulse: 14px; }
 
 /* how we tell the story */
 .st-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; position: relative; }
@@ -123,7 +123,7 @@ html:has(.gx-mn.on) .rail, html:has(.gx-mn:focus-within) .rail { transform: tran
 .nx:hover .nx-ar { background: #090a13; color: #2ed8c3; transform: rotate(-45deg) scale(1.08); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .slot-dash rect { animation: ants 9s linear infinite; }
+  .cs-slot-dash rect { animation: ants 9s linear infinite; }
   .fx-root .cst-quote .mw { opacity: .16; transition: opacity .2s linear; }
   .fx-root .ap[data-reveal].is-in:hover { transform: translateY(-6px); }
 }
