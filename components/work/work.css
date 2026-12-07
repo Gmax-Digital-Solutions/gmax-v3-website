@@ -1,0 +1,61 @@
+/* ===== Work (design/Work.dc.html) ===== */
+
+/* filter with a sliding pill */
+.flt { position: relative; display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-radius: 999px; border: 1px solid #25276e; background: rgba(18, 19, 29, .6); align-self: flex-start; }
+.flt-pill { position: absolute; top: 6px; height: 44px; border-radius: 999px; background: #f8f9ff; transition: left .6s var(--eo), width .6s var(--eo), top .6s var(--eo); }
+.flt button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: #b0beff; cursor: pointer; transition: color .4s; }
+.flt button[aria-pressed="true"] { color: #090a13; }
+.flt button:hover { color: #f8f9ff; }
+.flt button[aria-pressed="true"]:hover { color: #090a13; }
+.flt sup { font: 500 10px/1 var(--font-geist-mono), monospace; opacity: .6; vertical-align: top; }
+
+/* demo cards */
+.wk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 72px 24px; }
+.wk { display: flex; flex-direction: column; gap: 20px; }
+.wk-frame { position: relative; display: block; border-radius: 20px; background: #12131d; border: 1px solid #25276e; overflow: hidden; transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--eo), border-color .4s, box-shadow .6s var(--eo); }
+.wk-frame:hover { border-color: #585de1; box-shadow: 0 40px 80px rgba(0, 0, 0, .45); }
+.wk-bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-bottom: 1px solid #25276e; background: #20212b; }
+.wk-bar i { width: 9px; height: 9px; border-radius: 50%; background: #56575f; }
+.wk-url { flex: 1; margin-left: 12px; height: 22px; border-radius: 999px; background: #12131d; display: flex; align-items: center; padding: 0 12px; color: #56575f; font: 500 11px/1 var(--font-geist-mono), monospace; letter-spacing: .04em; }
+.wk-view { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+.wk-shot { position: absolute; left: 0; right: 0; top: 0; height: 300%; display: flex; flex-direction: column; gap: 14px; padding: 20px; box-sizing: border-box; transition: transform 1.4s var(--eo); background: linear-gradient(180deg, #12131d 0%, #171933 100%); }
+.wk-frame:hover .wk-shot { transform: translateY(-66.667%); transition: transform 6s cubic-bezier(.45, 0, .3, 1); }
+.wk-shot b { display: block; border-radius: 10px; background: rgba(176, 190, 255, .07); border: 1px dashed rgba(176, 190, 255, .16); }
+.wk-label { position: absolute; inset: auto 16px 16px auto; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; color: #b0beff; }
+.wk-badge { position: absolute; top: 16px; left: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(9, 10, 19, .8); border: 1px solid #25276e; color: #f8f9ff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.wk-name { font-size: clamp(28px, 2.6vw, 36px); line-height: 1.05; font-weight: 600; letter-spacing: -.025em; }
+.wk-name a { color: #f8f9ff; background: linear-gradient(#2ed8c3, #2ed8c3) 0 100% / 0 2px no-repeat; transition: background-size .6s var(--eo), color .4s; }
+.wk-name a:hover { color: #f8f9ff; background-size: 100% 2px; }
+.wk-price { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid #25276e; color: #2ed8c3; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(46, 216, 195, .6); } 100% { box-shadow: 0 0 0 10px rgba(46, 216, 195, 0); } }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #2ed8c3; flex: none; }
+
+/* how it works: a line draws across and lights each step */
+.hw { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; padding-top: 40px; }
+.hw-line { position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 2px; background: #e3e4ed; overflow: hidden; }
+.hw-line i { display: block; height: 100%; background: #2ed8c3; transform-origin: 0 50%; transform: scaleX(0); }
+.hw-step { position: relative; display: flex; flex-direction: column; gap: 12px; }
+.hw-dot { position: absolute; left: 0; top: -46px; width: 14px; height: 14px; border-radius: 50%; background: #f8f9ff; border: 2px solid #e3e4ed; transition: background .4s, border-color .4s, transform .6s var(--eo); }
+.hw-n { font-size: clamp(72px, 7vw, 104px); line-height: .9; font-weight: 600; color: transparent; -webkit-text-stroke: 1px #b0beff; transition: color .6s, -webkit-text-stroke-color .6s; }
+.hw-step.lit .hw-dot { background: #2ed8c3; border-color: #2ed8c3; transform: scale(1.25); }
+.hw-step.lit .hw-n { color: #12131d; -webkit-text-stroke-color: #12131d; }
+.cust { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 24px; padding: 36px 40px; border-radius: 28px; background: #f0f1fa; border: 1px solid #e3e4ed; overflow: hidden; isolation: isolate; color: #12131d; }
+.cust::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #090a13; transform: translateY(101%); transition: transform .8s var(--eo); }
+.cust:hover::before, .cust:focus-visible::before { transform: none; }
+.cust p { transition: color .4s; }
+.cust:hover p, .cust:focus-visible p { color: #f8f9ff; }
+
+@media (max-width: 900px) { .hw-dot { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the grid itself doesn't move: its cards rise in one by one, and again after a filter change */
+  .fx-root .wk-grid[data-reveal] { opacity: 1; transform: none; }
+  .wk { transition: opacity .8s var(--eo) calc(var(--i, 0) * 90ms), transform .9s var(--eo) calc(var(--i, 0) * 90ms); }
+  .fx-root .wk-grid:not(.is-in) .wk, .fx-root .wk-grid.out .wk { opacity: 0; transform: translateY(40px); }
+  .fx-root .wk-grid.out .wk { transition: opacity .25s, transform .25s; }
+  .live-dot { animation: pulse 1.8s var(--eo) infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-shot, .wk-frame, .cust::before, .hw-dot, .hw-n, .flt-pill { transition: none; }
+  .wk-frame:hover .wk-shot { transform: none; }
+}
