@@ -59,3 +59,16 @@
   .wk-shot, .wk-frame, .cust::before, .hw-dot, .hw-n, .flt-pill { transition: none; }
   .wk-frame:hover .wk-shot { transform: none; }
 }
+
+/* ===== Work detail (design/WorkDetail.dc.html) ===== */
+/* section sub-nav: sticks to the top, scrolls sideways on small screens with no visible scrollbar */
+.wd-sub { position: sticky; top: 0; z-index: 5; background: rgba(9, 10, 19, .92); border-block: 1px solid #25276e; padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.wd-sub::-webkit-scrollbar { display: none; }
+.sub { color: #b0beff; font: 400 14px/22px var(--font-geist), sans-serif; white-space: nowrap; }
+.sub:hover { color: #f8f9ff; }
+/* anchored sections land below the sticky sub-nav */
+.wd-anchor { scroll-margin-top: 72px; }
+/* while the floating quick nav is showing, the stuck sub-nav slides down below it instead of hiding under it */
+.wd-sub { transition: transform .7s var(--eo); }
+html:has(.gx-mn.on) .wd-sub, html:has(.gx-mn:focus-within) .wd-sub { transform: translateY(80px); }
+@media (prefers-reduced-motion: reduce) { .wd-sub { transition: none; } }

@@ -12,6 +12,6 @@ Format: `YYYY-MM-DD · Page · What changed · Status`
 - [x] Home, Service detail, Contact · "Zoom" immersive words stack vertically below 600px. *Done in the shared `ImZoom` module + `app/immersive.css`; checked on Home at 390. Service detail and Contact get it when they use `ImZoom`.*
 - [x] Home, Work · Layered depth scene re-laid out for phones below 600px. *Done in the shared `ImDepth` module + `app/immersive.css` (incl. Work's phone layer rule `[data-d="1"]`); checked on Home at 390. Work gets it when it uses `ImDepth`.*
 - [x] Home · Checklist headline is now "Tick a few to see where we’d start." (was "…on the left…"). *Done in `PainChecklist`.*
-- [ ] Work detail · Section sub-nav hides its horizontal scrollbar. *Pending: Work detail isn't built yet.*
+- [x] Work detail · Section sub-nav hides its horizontal scrollbar. *Done in `.wd-sub` (`scrollbar-width:none` + `::-webkit-scrollbar`); checked at 390: it scrolls sideways with no bar.*
 
 Already built in code before this export (from `DESIGN-CHANGES.md`): sound waits for a first gesture, quick nav on `:focus-within`, skip link, cursor `type` mode at 88px, footer social links in a new tab. These will be mirrored on the canvas; no code change needed.

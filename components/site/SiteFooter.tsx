@@ -65,10 +65,12 @@ type Props = {
   /** Closing block above the link columns (headline + buttons). Differs per page. */
   closing?: ReactNode;
   id?: string;
+  /** Compact footer (Work detail): hairline on top, the GMAX logo instead of a closing block, tighter spacing. */
+  compact?: boolean;
 };
 
 /** Footer on every page: closing CTA, link columns with roll + tick, GMAX wordmark lit by a glint at the very bottom. */
-export function SiteFooter({ closing, id }: Props) {
+export function SiteFooter({ closing, id, compact = false }: Props) {
   const end = useRef<HTMLDivElement>(null);
   const [lit, setLit] = useState(false);
 
@@ -90,9 +92,19 @@ export function SiteFooter({ closing, id }: Props) {
 
   const wm = "disp gx-wm-txt";
   return (
-    <footer id={id} className="flex flex-col gap-24 px-gutter pt-section pb-10">
-      <div className="flex flex-wrap items-end justify-between gap-12">
-        <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-8">{closing}</div>
+    <footer
+      id={id}
+      className={`flex flex-col px-gutter pb-10 ${compact ? "gap-16 border-t border-indigo-800 pt-16" : "gap-24 pt-section"}`}
+    >
+      <div className={`flex flex-wrap justify-between gap-12 ${compact ? "" : "items-end"}`}>
+        {compact ? (
+          <Link href={routes.home} className="flex items-center gap-1.5 self-start text-canvas">
+            <span className="disp text-[26px] tracking-[-.03em]">GMAX</span>
+            <span className="h-2 w-2 rounded-full bg-teal" />
+          </Link>
+        ) : (
+          <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-8">{closing}</div>
+        )}
         <div className="flex gap-20">
           <div className="flex flex-col gap-3">
             <span className="mono text-indigo-300">Site</span>
