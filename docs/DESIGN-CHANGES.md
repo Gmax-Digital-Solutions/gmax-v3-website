@@ -13,3 +13,6 @@ Format: `YYYY-MM-DD · Page · What changed · Why`
 2026-12-06 · All pages · Mobile menu email placeholder uses Indigo 300 (#B0BEFF) instead of Body text (#56575F) · #56575F on Ink is about 2.7:1, below WCAG AA 4.5:1.
 2026-12-06 · All pages · Mobile menu highlights the current page's link in Teal (`aria-current="page"`) · Orientation; matches the header nav's active state.
 2026-12-06 · All pages · Mobile menu closes itself if the window grows past 900px while it is open · Otherwise a hidden dialog would keep the page scroll-locked on desktop.
+2026-12-06 · Home · Pinned process: once the two columns stack (below ~1050px wide) the 4-step list is hidden and the card area is clamp(360px,52vh,520px) instead of clamp(440px,62vh,640px). Above 1050px it is unchanged · In the design the stacked panel is taller than the screen, so each card's text was cut off (390×844, 375×667, 768×1024, 1024×768 all clipped). Each card still shows "0X / 04" and the counter stays.
+2026-12-06 · All pages · Quick nav casts no shadow while hidden · Its 50px drop shadow showed as a grey smudge at the top of light sections.
+2026-12-06 · Home · Why Gmax slider track is keyboard-focusable and moves with the Left/Right arrow keys; announced as "Reasons to choose Gmax, N of 8" · Keyboard access (WCAG 2.2 AA). Buttons and drag work as designed.
