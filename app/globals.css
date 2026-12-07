@@ -84,7 +84,7 @@ html.lenis, html.lenis body { height: auto; }
 
 /* ===== Load + reveal choreography ===== */
 @media (prefers-reduced-motion: no-preference) {
-  .fx-root .w > span { transform: translateY(112%); transition: transform 1s var(--eo) calc(var(--i) * 60ms + var(--w0, 250ms)); }
+  .fx-root .w > span { transform: translateY(112%); transition: transform 1s var(--eo) calc(var(--i) * var(--ws, 60ms) + var(--w0, 250ms)); }
   .fx-root.is-loaded .w > span { transform: none; }
   .fx-root [data-load] { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--eo) var(--d, 0ms), transform .8s var(--eo) var(--d, 0ms); }
   .fx-root.is-loaded [data-load] { opacity: 1; transform: none; }

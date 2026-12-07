@@ -17,3 +17,4 @@ Format: `YYYY-MM-DD · Page · What changed · Why`
 2026-12-06 · All pages · Quick nav casts no shadow while hidden · Its 50px drop shadow showed as a grey smudge at the top of light sections.
 2026-12-06 · Home · Why Gmax slider track is keyboard-focusable and moves with the Left/Right arrow keys; announced as "Reasons to choose Gmax, N of 8" · Keyboard access (WCAG 2.2 AA). Buttons and drag work as designed.
 2026-12-06 · Services · The floating service preview also re-checks which row is under the pointer on scroll, not only on pointer move · With a mouse wheel the rows slide away under a still pointer, and the card stayed up over the iris section.
+2026-12-06 · Service detail · FAQ questions are wrapped in h3 headings, and each answer panel has an id, `aria-controls` and is `inert` while closed · Screen-reader heading navigation, and closed answers can't be reached by keyboard or read out. Looks the same.
