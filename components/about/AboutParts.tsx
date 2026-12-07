@@ -7,6 +7,7 @@ import { routes } from "@/lib/links";
 import { hasFinePointer, prefersReducedMotion } from "@/lib/motion";
 import { approach, scrollLoop } from "@/lib/scroll";
 import { tick } from "@/lib/sound";
+import { useWordFill } from "@/components/site/useWordFill";
 
 /** Hero media: scales 0.92 → 1 as it scrolls into view (its placeholder opens out on load via .hero-clip). */
 export function AboutHeroMedia({ children }: { children: ReactNode }) {
@@ -47,33 +48,7 @@ const PROMISE = "If we don’t deliver, we keep working for free until we do.";
 /** "Our mission": the words light up one by one as the section scrolls through. */
 export function Mission({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const el = root.current;
-    if (!el || prefersReducedMotion()) return;
-    const words = Array.from(el.querySelectorAll<HTMLElement>(".mw"));
-    let p = 0, painted = -1;
-    const loop = scrollLoop(
-      el,
-      () => {
-        const r = el.getBoundingClientRect();
-        const vh = window.innerHeight;
-        p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.15)));
-      },
-      () => {
-        if (p !== painted) {
-          const n = words.length;
-          words.forEach((w, i) => {
-            const v = Math.min(1, Math.max(0, p * n * 1.2 - i));
-            w.style.opacity = (0.16 + 0.84 * v).toFixed(3);
-          });
-          painted = p;
-        }
-        return false;
-      },
-    );
-    return loop.stop;
-  }, []);
+  useWordFill(root, { tail: 0.15, k: 1.2, min: 0.16 });
 
   const words = [...MISSION.split(" ").map((w) => ({ w, t: false })), ...PROMISE.split(" ").map((w) => ({ w, t: true }))];
 

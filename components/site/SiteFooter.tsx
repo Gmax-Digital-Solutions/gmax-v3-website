@@ -67,10 +67,12 @@ type Props = {
   id?: string;
   /** Compact footer (Work detail): hairline on top, the GMAX logo instead of a closing block, tighter spacing. */
   compact?: boolean;
+  /** Hairline above the footer (Case studies). */
+  rule?: boolean;
 };
 
 /** Footer on every page: closing CTA, link columns with roll + tick, GMAX wordmark lit by a glint at the very bottom. */
-export function SiteFooter({ closing, id, compact = false }: Props) {
+export function SiteFooter({ closing, id, compact = false, rule = false }: Props) {
   const end = useRef<HTMLDivElement>(null);
   const [lit, setLit] = useState(false);
 
@@ -94,7 +96,7 @@ export function SiteFooter({ closing, id, compact = false }: Props) {
   return (
     <footer
       id={id}
-      className={`flex flex-col px-gutter pb-10 ${compact ? "gap-16 border-t border-indigo-800 pt-16" : "gap-24 pt-section"}`}
+      className={`flex flex-col px-gutter pb-10 ${compact ? "gap-16 border-t border-indigo-800 pt-16" : "gap-24 pt-section"} ${rule ? "border-t border-indigo-800" : ""}`}
     >
       <div className={`flex flex-wrap justify-between gap-12 ${compact ? "" : "items-end"}`}>
         {compact ? (
