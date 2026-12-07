@@ -8,7 +8,7 @@ import { Faq } from "@/components/home/Faq";
 import { Guarantee } from "@/components/home/Guarantee";
 import { LeadCalculator } from "@/components/home/LeadCalculator";
 import { Manifesto } from "@/components/home/Manifesto";
-import { Marquee } from "@/components/home/Marquee";
+import { Marquee } from "@/components/site/Marquee";
 import { PainChecklist } from "@/components/home/PainChecklist";
 import { Process } from "@/components/home/Process";
 import { SitePreview } from "@/components/home/SitePreview";
@@ -108,7 +108,7 @@ export default function Home() {
           </HeroMedia>
         </section>
 
-        <Marquee />
+        <Marquee words={["Diagnose", "Build", "Market", "Analyse & iterate"]} />
         <Manifesto />
 
         {/* SOUND FAMILIAR? */}

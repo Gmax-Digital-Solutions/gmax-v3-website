@@ -2,10 +2,11 @@
 
 import { Fragment, useEffect, useRef } from "react";
 
-const WORDS = ["Diagnose", "Build", "Market", "Analyse & iterate"];
-
-/** Outlined word marquee. Runs right-to-left while scrolling down, reverses when scrolling up. Paused off-screen. */
-export function Marquee() {
+/**
+ * Outlined word marquee. Runs right-to-left while scrolling down, reverses when scrolling up. Paused off-screen.
+ * `size="sm"` is the smaller variant used on Services (84px max, 36s loop).
+ */
+export function Marquee({ words, size = "lg" }: { words: string[]; size?: "lg" | "sm" }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export function Marquee() {
 
   const set = (
     <span className="inline-flex">
-      {WORDS.map((w) => (
+      {words.map((w) => (
         <Fragment key={w}>
           <span className="disp mq-word">{w}</span>
           <span className="mq-dot" />
@@ -38,7 +39,7 @@ export function Marquee() {
     </span>
   );
   return (
-    <div ref={ref} className="mq border-y border-indigo-800 py-10" aria-hidden="true">
+    <div ref={ref} className={`mq border-y border-indigo-800 ${size === "sm" ? "mq-sm py-9" : "py-10"}`} aria-hidden="true">
       <div className="mq-track">
         {set}
         {set}

@@ -1,15 +1,7 @@
 /* ===== Home (design/Main.dc.html) ===== */
-.mq { overflow: hidden; white-space: nowrap; }
-.mq-track { display: inline-flex; }
-@keyframes mq { to { transform: translateX(-50%); } }
-.mq-word { font-size: clamp(48px, 7vw, 104px); line-height: 1; letter-spacing: -.04em; padding: 0 32px; color: transparent; -webkit-text-stroke: 1px #585de1; }
-.mq-dot { align-self: center; width: 14px; height: 14px; border-radius: 50%; background: #2ed8c3; flex: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .fx-root .mw { opacity: .18; }
-  .mq-track { animation: mq 38s linear infinite; }
-  .mq.rev .mq-track { animation-direction: reverse; }
-  .mq.off .mq-track { animation-play-state: paused; }
   .slide { transition: transform .5s var(--eo), opacity .5s; }
   .slide:hover { transform: translateY(-10px); }
 }
