@@ -10,6 +10,22 @@
 .faq-body { overflow: hidden; min-height: 0; }
 .g-fill { transform-origin: 0 50%; transform: scaleX(1); }
 .pcard { transition: transform 900ms cubic-bezier(.16, 1, .3, 1), opacity 700ms cubic-bezier(.16, 1, .3, 1); }
+/* process card: full-bleed illustration, Ink overlay, text bottom-left (docs/reference/process-cards-preview.html) */
+.pcard { border-radius: 24px; overflow: hidden; isolation: isolate; background: #12131d; }
+.pcard::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px #25276e; pointer-events: none; }
+.pcard-img { position: absolute; inset: 0; z-index: 0; object-fit: cover; }
+.pcard-ph { position: absolute; inset: 0; z-index: 0; background: radial-gradient(90% 80% at 75% 20%, #1c1e52, #12131d 70%); }
+.pcard-ph span { position: absolute; top: 22px; right: 24px; max-width: 60%; text-align: right; }
+.pcard-shade { position: absolute; inset: 0; z-index: 1; background:
+  linear-gradient(to top, rgba(9,10,19,.95) 0%, rgba(9,10,19,.82) 24%, rgba(9,10,19,.42) 50%, rgba(9,10,19,0) 74%),
+  radial-gradient(80% 70% at 0% 100%, rgba(9,10,19,.55), rgba(9,10,19,0) 70%); }
+.pcard-text { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: clamp(24px, 3vw, 40px); }
+.pcard-text h3 { margin: 0; font-size: 32px; line-height: 34px; letter-spacing: -.02em; font-weight: 500; }
+.pcard-text p { margin: 0; max-width: 560px; font-size: 18px; line-height: 28px; }
+@media (max-width: 600px) {
+  .pcard-text h3 { font-size: 26px; line-height: 30px; }
+  .pcard-text p { font-size: 16px; line-height: 24px; }
+}
 
 /* Checklist */
 .pn-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }

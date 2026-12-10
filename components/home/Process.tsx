@@ -1,8 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-const STEPS = [
+type Step = { title: string; body: string; image?: { src: string; alt: string } };
+
+const STEPS: Step[] = [
   { title: "Diagnose", body: "We research your business, your target customer and how we can best serve you to meet your goals." },
   { title: "Build", body: "We design and build high-converting websites that work as your online store and revenue engine." },
   { title: "Market", body: "We create marketing strategies across email, ads and retention, with one goal: high-quality leads." },
@@ -76,18 +79,23 @@ export function Process() {
         </div>
         <div data-cursor="view" className="proc-cards relative h-[clamp(440px,62vh,640px)] min-w-0 flex-[999_1_560px] perspective-[1400px]">
           {STEPS.map((s, k) => (
-            <article
-              key={s.title}
-              className="pcard absolute inset-0 box-border flex origin-top flex-col gap-6 rounded-3xl border border-indigo-800 bg-panel px-3 pt-3 pb-8"
-              style={card(k, step)}
-            >
-              <div className="ph min-h-0 flex-1 rounded-2xl border-indigo-800 bg-deep">
-                <span className="mono text-indigo-300">Illustration 0{k + 1}</span>
-              </div>
-              <div className="flex flex-col gap-2 px-4">
+            <article key={s.title} className="pcard absolute inset-0 origin-top" style={card(k, step)} aria-hidden={k !== step}>
+              {s.image ? (
+                <Image className="pcard-img" src={s.image.src} alt={s.image.alt} fill sizes="(max-width: 1050px) 90vw, 60vw" />
+              ) : (
+                <div className="pcard-ph">
+                  <span className="mono text-indigo-300">
+                    Illustration 0{k + 1} · full-bleed, about 1600 × 1000.
+                    <br />
+                    Keep the subject top-right; text sits bottom-left.
+                  </span>
+                </div>
+              )}
+              <div className="pcard-shade" />
+              <div className="pcard-text">
                 <span className="mono text-teal">0{k + 1} / 04</span>
-                <h3 className={`disp text-[32px] leading-[34px] tracking-[-.02em] ${k === 3 ? "font-normal" : "font-medium"}`}>{s.title}</h3>
-                <p className="m-0 max-w-[560px] text-[18px] leading-7 text-indigo-300">{s.body}</p>
+                <h3 className="disp">{s.title}</h3>
+                <p className="text-indigo-300">{s.body}</p>
               </div>
             </article>
           ))}
