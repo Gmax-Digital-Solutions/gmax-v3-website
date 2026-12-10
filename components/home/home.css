@@ -144,13 +144,22 @@
   .eng-c { right: auto; left: 0; top: auto; bottom: 56px; }
 }
 
-/* Engine overlay image: above the G (z 1), below the Intro and chips (z 3). .eng-stage stays un-stacked so its
-   children sit either side of it. Screen blend only adds light. Mask = radial pool around the G (vars set by
-   EngineOverlay.tsx) x cut-off below the Intro x fade at the bottom edge. */
-.eng-overlay { --engine-overlay-opacity: .32; position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: screen; opacity: var(--engine-overlay-opacity);
-  --m-pool: radial-gradient(circle at var(--eng-x, 50%) var(--eng-y, 65%), #000 var(--eng-r, 35vw), transparent calc(var(--eng-r, 35vw) * 1.7));
-  --m-top: linear-gradient(to bottom, transparent var(--eng-top, 40%), #000 calc(var(--eng-top, 40%) + 120px));
-  --m-bottom: linear-gradient(to top, transparent 0%, #000 22%);
-  -webkit-mask-image: var(--m-pool), var(--m-top), var(--m-bottom); mask-image: var(--m-pool), var(--m-top), var(--m-bottom);
-  -webkit-mask-composite: source-in, source-in; mask-composite: intersect; }
-.eng-overlay img { object-fit: cover; object-position: 100% 0%; } /* the section is taller than 2400×1400, so cover only slides sideways; right edge puts the screen glow just above-right of the G */
+/* Engine image panel: 80% wide, centred on the G (top set by EngineOverlay.tsx), above the G (z 1), below the
+   Intro and chips (z 3). .eng-stage stays un-stacked so its children sit either side of it. */
+.eng-overlay { position: absolute; z-index: 2; left: 10%; right: 10%; top: 30%; aspect-ratio: 16 / 9; max-height: 78%; border-radius: 28px; overflow: hidden;
+  pointer-events: none; opacity: .74; box-shadow: 0 40px 120px -20px rgba(9, 10, 19, .9); }
+.eng-overlay img { object-fit: cover; }
+.eng-overlay::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(176, 190, 255, .18);
+  background: linear-gradient(to top, rgba(9, 10, 19, .35), transparent 40%); }
+@media (max-width: 900px) { .eng-overlay { left: var(--gutter); right: var(--gutter); } }
+
+/* Engine -> Guarantee seam: the lines fade out over the last --seam px, and ONE Indigo glow straddles the boundary
+   (the Engine's ::after reaches --seam below the section, centred on the edge). Two glows meeting at the edge left a
+   1px line (the boundary falls on a fractional pixel, so both drew into the same row). The Guarantee is transparent
+   (the page behind is Ink) so the lower half shows through; its own ::before keeps the glow at 80% 35%. */
+.eng-sec { --seam: clamp(160px, 18vw, 260px); }
+.eng-sec > .fx-canvas { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--seam)), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - var(--seam)), transparent); }
+.eng-sec::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--seam)); height: calc(2 * var(--seam)); z-index: 0; pointer-events: none;
+  background: radial-gradient(55% 50% at 50% 50%, rgba(88, 93, 225, .16) 0%, rgba(88, 93, 225, .155) 10%, rgba(88, 93, 225, .14) 20%, rgba(88, 93, 225, .11) 32%, rgba(88, 93, 225, .07) 45%, rgba(88, 93, 225, .03) 58%, rgba(9, 10, 19, 0) 70%); }
+.guar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 50% at 80% 35%, rgba(88, 93, 225, .18), rgba(9, 10, 19, 0) 70%); }

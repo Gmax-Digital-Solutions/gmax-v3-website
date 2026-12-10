@@ -7,10 +7,9 @@ import { useEffect, useRef } from "react";
 export const ENGINE_OVERLAY = { src: "/images/engine-overlay.jpg", width: 2400, height: 1400 } as const;
 
 /*
- * Translucent image above the G node and below the Intro and chips (screen blend, so it only adds light:
- * the lines, dots and G stay visible through it). Masked to a radial pool around the G, cut off above the
- * Intro's bottom edge and faded at the section's bottom. Centre and cut-off are re-measured on resize.
- * Ported from docs/reference/engine-overlay-preview.html.
+ * The engine image as a large panel (80% of the section) stacked above the G node and below the Intro and chips,
+ * at .74 opacity so the G and lines still show through at lower contrast. Its top is set so the panel is centred
+ * on the G, clamped inside the section, and re-measured on resize.
  */
 export function EngineOverlay() {
   const ref = useRef<HTMLDivElement>(null);
@@ -22,13 +21,10 @@ export function EngineOverlay() {
     const measure = () => {
       const sr = sec.getBoundingClientRect();
       const node = sec.querySelector<HTMLElement>(".eng-node")?.getBoundingClientRect();
-      const intro = sec.querySelector<HTMLElement>("[data-eng-intro]")?.getBoundingClientRect();
-      if (node) {
-        el.style.setProperty("--eng-x", `${(node.left - sr.left + node.width / 2).toFixed(0)}px`);
-        el.style.setProperty("--eng-y", `${(node.top - sr.top + node.height / 2).toFixed(0)}px`);
-      }
-      el.style.setProperty("--eng-r", `${(sr.width * 0.35).toFixed(0)}px`);
-      if (intro) el.style.setProperty("--eng-top", `${(intro.bottom - sr.top).toFixed(0)}px`);
+      if (!node) return;
+      const cy = node.top - sr.top + node.height / 2;
+      const h = el.offsetHeight;
+      el.style.top = `${Math.max(0, Math.min(sr.height - h, cy - h / 2)).toFixed(0)}px`;
     };
     const ro = new ResizeObserver(measure);
     ro.observe(sec);
@@ -38,7 +34,7 @@ export function EngineOverlay() {
 
   return (
     <div ref={ref} className="eng-overlay" aria-hidden="true">
-      <Image src={ENGINE_OVERLAY.src} alt="" fill sizes="100vw" loading="lazy" />
+      <Image src={ENGINE_OVERLAY.src} alt="" fill sizes="80vw" loading="lazy" />
     </div>
   );
 }

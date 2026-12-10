@@ -136,7 +136,7 @@ export default function Home() {
         <WhyGmax />
 
         {/* THE ENGINE AT WORK (lead engine lines into the G) */}
-        <section className="relative isolate flex flex-col gap-14 px-gutter py-section">
+        <section className="eng-sec relative isolate flex flex-col gap-14 px-gutter py-section">
           <EngineLinesBg target=".eng-node" />
           <EngineOverlay />
           <div data-eng-intro="" className="relative z-[3]">
