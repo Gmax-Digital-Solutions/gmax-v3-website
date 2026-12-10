@@ -78,6 +78,24 @@ Motion:
 - Radii: 999px pills, 18–32px cards/panels
 - Page gutters: `clamp(20px, 5.5vw, 80px)`; section padding `clamp(96px, 11vw, 160px)`
 
+## Logo system (Dec 7, 2026)
+
+Master: Figma file **GMAX — Logo System** (https://www.figma.com/design/4FGElpw7lkNR1Jo785PZWB). Production SVGs are in `public/brand/`. They're outlined paths with the slice boolean-cut (transparent), so they sit on any background. **Never rebuild the logo from live text + a CSS bar.**
+
+| File | Use |
+|---|---|
+| `gmax-wordmark-{light,dark}.svg` | Everyday logo, ~80–240px wide: site header, mobile menu, compact footers, email signature, invoices |
+| `gmax-lockup-{light,dark}.svg` | Wordmark + DIGITAL SOLUTIONS in the slice. Only when ≥240px wide: site footer, proposal covers, OG images |
+| `gmax-icon-{light,dark}.svg` | Sliced G + dot, square, for spaces <80px: quick nav, avatars |
+| `gmax-favicon.svg` | G on an Ink rounded square: `app/icon.svg` |
+| `gmax-footer-mask.svg` + `gmax-footer-tagline.svg` | Footer lit wordmark: mask for the 3 light layers + tagline overlay (same viewBox 400.65×103.15) |
+
+Rules:
+- Light version on Canvas/white, dark version on Ink/dark photos. The "light leak" (Indigo 300 line on the cut edges) is dark-only and only on large uses (curtain, footer); drop it at nav sizes.
+- On the site, inline the wordmark/icon with `fill="currentColor"` for the letters (dot stays Teal `#2ED8C3`) so it inherits the link colour.
+- Tagline once per piece; clear space ≥ the dot's height; never recolour the dot, stretch, outline or shadow the logo.
+- Geometry (if you ever regenerate): Bricolage Grotesque Bold at **opsz 96**; slice centred on cap middle = 13% of cap height (2× tagline cap height on the lockup); tagline Geist Mono 500 tracked to span G→X exactly; dot Ø = stem width, gap 0.38×Ø, on the baseline.
+
 ## Content rules (non-negotiable)
 
 - **No industry/niche language on the site except About → "Who we help".** Home, Services, etc. speak to businesses in general.

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { hasFinePointer, prefersReducedMotion } from "@/lib/motion";
+import { Logo } from "@/components/site/Logo";
 
 /**
  * Per-page motion root (mounted by app/template.tsx, so it replays on every navigation):
@@ -81,8 +82,9 @@ export function PageFx({ children }: { children: ReactNode }) {
   return (
     <>
       <div className="gx-curtain" aria-hidden="true">
-        <span>GMAX</span>
-        <i />
+        <span>
+          <Logo leak className="gx-logo-curtain" />
+        </span>
       </div>
       <div ref={root} className={`fx-root min-w-0 bg-ink font-sans text-canvas${loaded ? " is-loaded" : ""}`}>
         {children}

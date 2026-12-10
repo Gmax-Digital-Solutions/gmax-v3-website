@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { routes } from "@/lib/links";
+import { Logo } from "@/components/site/Logo";
+import { socialLinks } from "@/lib/socials";
 import { isMuted, setMuted, subscribeSound, tick } from "@/lib/sound";
 
 const SITE = [
@@ -12,13 +14,9 @@ const SITE = [
   { href: routes.process, label: "Process" },
   { href: routes.about, label: "About" },
 ];
-const CONNECT = [
-  { href: routes.contact, label: "Contact" },
-  { href: "https://www.linkedin.com", label: "LinkedIn" },
-  { href: "https://www.instagram.com", label: "Instagram" },
-];
+const CONNECT = [{ href: routes.contact, label: "Contact" }, ...socialLinks()];
 
-function FootLink({ href, label }: { href: string; label: string }) {
+function FootLink({ href, label, placeholder = false }: { href: string; label: string; placeholder?: boolean }) {
   const external = href.startsWith("http");
   const Tag = external ? "a" : Link;
   return (
@@ -28,6 +26,7 @@ function FootLink({ href, label }: { href: string; label: string }) {
       onMouseEnter={tick}
       onFocus={tick}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...(placeholder ? { title: "URL not set yet (lib/socials.ts). Hidden in production." } : {})}
     >
       <span className="ra">{label}</span>
       <span className="rb" aria-hidden="true">
@@ -92,7 +91,6 @@ export function SiteFooter({ closing, id, compact = false, rule = false }: Props
     return () => io.disconnect();
   }, []);
 
-  const wm = "disp gx-wm-txt";
   return (
     <footer
       id={id}
@@ -100,9 +98,8 @@ export function SiteFooter({ closing, id, compact = false, rule = false }: Props
     >
       <div className={`flex flex-wrap justify-between gap-12 ${compact ? "" : "items-end"}`}>
         {compact ? (
-          <Link href={routes.home} className="flex items-center gap-1.5 self-start text-canvas">
-            <span className="disp text-[26px] tracking-[-.03em]">GMAX</span>
-            <span className="h-2 w-2 rounded-full bg-teal" />
+          <Link href={routes.home} className="flex items-center self-start text-canvas" aria-label="GMAX home">
+            <Logo className="gx-logo" />
           </Link>
         ) : (
           <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-8">{closing}</div>
@@ -122,36 +119,23 @@ export function SiteFooter({ closing, id, compact = false, rule = false }: Props
           </div>
         </div>
       </div>
-      <div className={`relative ${lit ? "gx-beam-on" : ""}`} aria-hidden="true">
-        <div className={wm} style={{ color: "#20212B" }}>
-          GMAX
+      {/* Lit lockup: 3 layers clipped to the logo by the footer mask, tagline on top (public/brand/gmax-footer-*.svg). */}
+      <div className={`gx-wm ${lit ? "gx-beam-on" : ""}`} aria-hidden="true">
+        <div className="gx-wm-shape">
+          <div style={{ background: "#20212B" }} />
+          <div className="gx-lit" style={{ background: "linear-gradient(180deg,#F8F9FF 0%,rgba(248,249,255,.06) 100%)" }} />
+          <div
+            className="gx-glint"
+            style={{
+              background:
+                "radial-gradient(ellipse 50% 40% at 50% 35%,#FFFFFF 0%,rgba(176,190,255,.85) 30%,rgba(46,216,195,.35) 55%,transparent 75%)",
+              backgroundSize: "220px 40%",
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "-20% 6%",
+            }}
+          />
         </div>
-        <div
-          className={`${wm} gx-lit absolute inset-0`}
-          style={{
-            background: "linear-gradient(180deg,#F8F9FF 0%,rgba(248,249,255,.06) 100%)",
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            color: "transparent",
-          }}
-        >
-          GMAX
-        </div>
-        <div
-          className={`${wm} gx-glint absolute inset-0`}
-          style={{
-            background:
-              "radial-gradient(ellipse 50% 40% at 50% 35%,#FFFFFF 0%,rgba(176,190,255,.85) 30%,rgba(46,216,195,.35) 55%,transparent 75%)",
-            backgroundSize: "220px 32%",
-            backgroundRepeat: "no-repeat",
-            backgroundPosition: "-20% 6%",
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            color: "transparent",
-          }}
-        >
-          GMAX
-        </div>
+        <div className="gx-wm-tag" />
       </div>
       <div ref={end} className="flex flex-wrap justify-between gap-4 text-indigo-300">
         <span className="mono">© 2026 Gmax Digital Solutions</span>

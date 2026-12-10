@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { getLenis } from "@/lib/lenis";
 import { routes } from "@/lib/links";
+import { Logo } from "@/components/site/Logo";
 import { isMenuOpen, menuOpener, setMenuOpen, subscribeMenu } from "@/lib/menu";
 import { Arrow } from "./Arrow";
 
@@ -98,9 +99,8 @@ export function MobileMenu() {
       inert={!open}
     >
       <div className="gx-menu-top">
-        <Link href={routes.home} onClick={close} className="flex items-center gap-1.5 text-canvas hover:text-canvas" aria-label="GMAX home">
-          <span className="font-display text-[26px] leading-none font-bold tracking-[-.03em]">GMAX</span>
-          <span className="h-2 w-2 rounded-full bg-teal" />
+        <Link href={routes.home} onClick={close} className="flex items-center text-canvas hover:text-canvas" aria-label="GMAX home">
+          <Logo className="gx-logo" />
         </Link>
         <button type="button" className="gx-menu-close" aria-label="Close menu" onClick={close} />
       </div>

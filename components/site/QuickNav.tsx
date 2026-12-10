@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { routes } from "@/lib/links";
+import { Logo } from "@/components/site/Logo";
 import { Arrow } from "./Arrow";
 import { MenuButton } from "./MenuButton";
 
@@ -46,9 +47,8 @@ export function QuickNav() {
 
   return (
     <nav ref={nav} className="gx-mn" aria-label="Quick navigation">
-      <Link href={routes.home} className="flex items-center gap-[5px]" aria-label="GMAX home">
-        <span className="font-display text-[18px] leading-none font-bold tracking-[-.03em]">GMAX</span>
-        <span className="h-1.5 w-1.5 rounded-full bg-teal" />
+      <Link href={routes.home} className="flex items-center" aria-label="GMAX home">
+        <Logo variant="icon" className="gx-logo" />
       </Link>
       <div className="gx-mn-links">
         <Link href={routes.work}>Work</Link>
