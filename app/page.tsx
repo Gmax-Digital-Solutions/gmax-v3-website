@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Btn } from "@/components/site/Btn";
 import { MaskedHeadline } from "@/components/site/MaskedHeadline";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { Logo } from "@/components/site/Logo";
 import { SiteNav } from "@/components/site/SiteNav";
 import { HeroMedia } from "@/components/home/HeroMedia";
+import { EngineLinesBg, HeroRibbonBg } from "@/components/home/BackgroundFx";
 import { Faq } from "@/components/home/Faq";
 import { Guarantee } from "@/components/home/Guarantee";
 import { LeadCalculator } from "@/components/home/LeadCalculator";
@@ -13,7 +15,6 @@ import { PainChecklist } from "@/components/home/PainChecklist";
 import { Process } from "@/components/home/Process";
 import { SitePreview } from "@/components/home/SitePreview";
 import { WhyGmax } from "@/components/home/WhyGmax";
-import { ImDepth } from "@/components/immersive/ImDepth";
 import { ImDrift } from "@/components/immersive/ImDrift";
 import { ImPh } from "@/components/immersive/ImPh";
 import { ImZoom } from "@/components/immersive/ImZoom";
@@ -65,7 +66,8 @@ export default function Home() {
     <>
       <main id="main">
         {/* HERO */}
-        <section className="flex flex-col gap-[clamp(48px,6vw,88px)] px-gutter pt-6 pb-24">
+        <section className="relative isolate flex flex-col gap-[clamp(48px,6vw,88px)] px-gutter pt-6 pb-24">
+          <HeroRibbonBg />
           <SiteNav />
 
           <div className="flex flex-wrap items-end justify-between gap-12">
@@ -132,54 +134,33 @@ export default function Home() {
         <Process />
         <WhyGmax />
 
-        {/* THE ENGINE AT WORK (depth scene) */}
-        <section className="flex flex-col gap-14 px-gutter py-section">
+        {/* THE ENGINE AT WORK (lead engine lines into the G) */}
+        <section className="relative isolate flex flex-col gap-14 px-gutter py-section">
+          <EngineLinesBg target=".eng-node" />
           <Intro
             tone="dark"
             eyebrow="The engine at work"
             title="While you run your business, your website runs the engine."
             line="New enquiries come in, follow-up goes out, and calls land in your calendar."
           />
-          <ImDepth>
-            <div className="im-layer" data-d="0.25" style={{ inset: "-8%", background: "radial-gradient(80% 90% at 30% 20%,rgba(46,216,195,.18) 0%,rgba(37,39,110,.55) 45%,#12131D 85%)" }}>
-              <ImPh label="Background layer · soft-focus scene, 2400 × 1400" note="Moves slowest. A blurred office, street or interior." />
+          {/* G node and chips: the lead engine lines stream into the G (option B, replaces the depth scene) */}
+          <div className="eng-stage" aria-hidden="true">
+            <div className="eng-node">
+              <Logo variant="icon" />
             </div>
-            <div
-              className="im-layer"
-              data-d="0.6"
-              style={{
-                left: "50%",
-                top: "50%",
-                width: "min(56%,640px)",
-                aspectRatio: "16/10",
-                margin: "calc(min(56%,640px) * -.3125) 0 0 calc(min(56%,640px) * -.5)",
-                borderRadius: 20,
-                overflow: "hidden",
-                background: "rgba(18,19,29,.85)",
-                boxShadow: "0 40px 100px rgba(0,0,0,.5)",
-              }}
-            >
-              <ImPh label="Hero layer · a client website on a laptop or phone" note="Transparent PNG, about 1600 × 1000. Moves at middle depth." />
-            </div>
-            <div className="im-layer" data-d="1.1" style={{ left: "9%", top: "16%" }}>
-              <span className="im-chip im-bob">
-                <i />
-                New enquiry<em>Just now</em>
-              </span>
-            </div>
-            <div className="im-layer" data-d="1.4" style={{ right: "8%", top: "38%" }}>
-              <span className="im-chip im-bob" style={{ animationDelay: "-1.6s" }}>
-                <i style={{ background: "#585DE1" }} />
-                Follow-up sent<em>Automatic</em>
-              </span>
-            </div>
-            <div className="im-layer" data-d="0.9" style={{ left: "16%", bottom: "14%" }}>
-              <span className="im-chip im-bob" style={{ animationDelay: "-3.2s" }}>
-                <i style={{ background: "#B0BEFF" }} />
-                Call booked<em>Your calendar</em>
-              </span>
-            </div>
-          </ImDepth>
+            <span className="im-chip im-bob eng-chip eng-a">
+              <i />
+              New enquiry<em>Just now</em>
+            </span>
+            <span className="im-chip im-bob eng-chip eng-b" style={{ animationDelay: "-1.6s" }}>
+              <i style={{ background: "#585DE1" }} />
+              Follow-up sent<em>Automatic</em>
+            </span>
+            <span className="im-chip im-bob eng-chip eng-c" style={{ animationDelay: "-3.2s" }}>
+              <i style={{ background: "#B0BEFF" }} />
+              Call booked<em>Your calendar</em>
+            </span>
+          </div>
         </section>
 
         <Guarantee />
