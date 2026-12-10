@@ -42,10 +42,14 @@ export function Faq() {
       f.num.style.color = t > 0.6 ? "#2ED8C3" : "";
       f.g.style.opacity = (Math.max(0, (t - 0.55) / 0.45) * 0.85).toFixed(3); // printed only once the card is mostly dark
     };
-    /** Printed G: held still in the viewport (vertically centred), bleeding off the cards' left edge. */
-    const placeG = (f: (typeof cards)[number], gs: number, vh: number, top: number) => {
-      const x = -gs * (window.innerWidth < 600 ? 0.3 : 0.16);
-      f.g.style.transform = `translate3d(${x.toFixed(1)}px,${((vh - gs) / 2 - top).toFixed(1)}px,0)`;
+    /**
+     * Printed G: held still in the viewport (vertically centred). Above 900px it bleeds 16% off the cards'
+     * right edge, beside the answers; at 900px and below it is centred on the card.
+     */
+    const narrow = window.matchMedia("(max-width: 900px)");
+    const placeG = (f: (typeof cards)[number], gs: number, vh: number, r: DOMRect) => {
+      const x = narrow.matches ? (r.width - gs) / 2 : r.width - 0.84 * gs;
+      f.g.style.transform = `translate3d(${x.toFixed(1)}px,${((vh - gs) / 2 - r.top).toFixed(1)}px,0)`;
     };
     if (prefersReducedMotion()) {
       cards.forEach((f) => {
@@ -62,7 +66,7 @@ export function Faq() {
         cards.forEach((f) => {
           const r = f.c.getBoundingClientRect();
           f.tgt = Math.min(1, Math.max(0, (vh * 0.9 - r.top) / (vh * 0.45)));
-          placeG(f, gs, vh, r.top);
+          placeG(f, gs, vh, r);
         });
       },
       () => {
@@ -79,8 +83,8 @@ export function Faq() {
         if (moving) {
           const vh = window.innerHeight;
           const gs = cards[0]?.g.offsetHeight ?? 0;
-          const tops = cards.map((f) => f.c.getBoundingClientRect().top);
-          cards.forEach((f, i) => placeG(f, gs, vh, tops[i]));
+          const rects = cards.map((f) => f.c.getBoundingClientRect());
+          cards.forEach((f, i) => placeG(f, gs, vh, rects[i]));
         }
         return moving;
       },
