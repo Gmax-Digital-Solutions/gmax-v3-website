@@ -130,10 +130,10 @@
 
 /* ===== The engine at work: G node + chips (replaces the depth scene; lines from EngineLines stream into the node) ===== */
 .eng-stage { position: relative; height: clamp(420px, 40vw, 560px); }
-.eng-node { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; display: grid; place-items: center; color: #f8f9ff;
+.eng-node { position: absolute; z-index: 1; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; display: grid; place-items: center; color: #f8f9ff;
   background: radial-gradient(circle at 50% 40%, #2a2d7a, #12131d 70%); box-shadow: 0 0 0 1px rgba(176, 190, 255, .25), 0 0 60px 10px rgba(88, 93, 225, .35); }
 .eng-node svg { width: 40px; height: auto; display: block; }
-.eng-chip { position: absolute; }
+.eng-chip { position: absolute; z-index: 3; }
 .eng-a { left: calc(50% + 70px); top: calc(50% - 130px); }
 .eng-b { left: calc(50% + 50px); top: calc(50% + 70px); }
 .eng-c { right: calc(50% + 80px); top: calc(50% - 30px); }
@@ -143,3 +143,14 @@
   .eng-b { left: auto; right: 0; top: auto; bottom: 0; }
   .eng-c { right: auto; left: 0; top: auto; bottom: 56px; }
 }
+
+/* Engine overlay image: above the G (z 1), below the Intro and chips (z 3). .eng-stage stays un-stacked so its
+   children sit either side of it. Screen blend only adds light. Mask = radial pool around the G (vars set by
+   EngineOverlay.tsx) x cut-off below the Intro x fade at the bottom edge. */
+.eng-overlay { --engine-overlay-opacity: .32; position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: screen; opacity: var(--engine-overlay-opacity);
+  --m-pool: radial-gradient(circle at var(--eng-x, 50%) var(--eng-y, 65%), #000 var(--eng-r, 35vw), transparent calc(var(--eng-r, 35vw) * 1.7));
+  --m-top: linear-gradient(to bottom, transparent var(--eng-top, 40%), #000 calc(var(--eng-top, 40%) + 120px));
+  --m-bottom: linear-gradient(to top, transparent 0%, #000 22%);
+  -webkit-mask-image: var(--m-pool), var(--m-top), var(--m-bottom); mask-image: var(--m-pool), var(--m-top), var(--m-bottom);
+  -webkit-mask-composite: source-in, source-in; mask-composite: intersect; }
+.eng-overlay img { object-fit: cover; object-position: 100% 0%; } /* the section is taller than 2400×1400, so cover only slides sideways; right edge puts the screen glow just above-right of the G */

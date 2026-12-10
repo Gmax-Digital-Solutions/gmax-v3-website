@@ -6,6 +6,7 @@ import { Logo } from "@/components/site/Logo";
 import { SiteNav } from "@/components/site/SiteNav";
 import { HeroMedia } from "@/components/home/HeroMedia";
 import { EngineLinesBg, HeroRibbonBg } from "@/components/home/BackgroundFx";
+import { EngineOverlay } from "@/components/home/EngineOverlay";
 import { Faq } from "@/components/home/Faq";
 import { Guarantee } from "@/components/home/Guarantee";
 import { LeadCalculator } from "@/components/home/LeadCalculator";
@@ -137,12 +138,15 @@ export default function Home() {
         {/* THE ENGINE AT WORK (lead engine lines into the G) */}
         <section className="relative isolate flex flex-col gap-14 px-gutter py-section">
           <EngineLinesBg target=".eng-node" />
-          <Intro
-            tone="dark"
-            eyebrow="The engine at work"
-            title="While you run your business, your website runs the engine."
-            line="New enquiries come in, follow-up goes out, and calls land in your calendar."
-          />
+          <EngineOverlay />
+          <div data-eng-intro="" className="relative z-[3]">
+            <Intro
+              tone="dark"
+              eyebrow="The engine at work"
+              title="While you run your business, your website runs the engine."
+              line="New enquiries come in, follow-up goes out, and calls land in your calendar."
+            />
+          </div>
           {/* G node and chips: the lead engine lines stream into the G (option B, replaces the depth scene) */}
           <div className="eng-stage" aria-hidden="true">
             <div className="eng-node">
