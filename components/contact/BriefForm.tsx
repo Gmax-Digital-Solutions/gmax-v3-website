@@ -37,10 +37,10 @@ function Turnstile() {
   );
 }
 
-/** Reads ?company= and ?source= (e.g. from Home's free site preview) and prefills the brief. */
+/** Reads ?business= (or ?company=) and ?source= (e.g. from Home's free site preview) and prefills the brief. */
 export function BriefFromLink() {
   const q = useSearchParams();
-  const company = (q.get("company") ?? "").slice(0, LIMITS.company);
+  const company = (q.get("business") ?? q.get("company") ?? "").slice(0, LIMITS.company);
   const source = (q.get("source") ?? "").slice(0, LIMITS.source);
   return <BriefForm key={`${company}|${source}`} company={company} source={source} />;
 }

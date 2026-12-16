@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Arrow } from "@/components/site/Arrow";
@@ -6,7 +7,6 @@ import { MaskedHeadline } from "@/components/site/MaskedHeadline";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
 import { ImZoom } from "@/components/immersive/ImZoom";
-import { ImPh } from "@/components/immersive/ImPh";
 import { BriefForm, BriefFromLink } from "@/components/contact/BriefForm";
 import { ContactHeader, CopyEmail } from "@/components/contact/ContactParts";
 import { routes } from "@/lib/links";
@@ -14,11 +14,11 @@ import "@/components/contact/contact.css";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Tell us about your business in one sentence. We’ll turn your answers into a project brief and reply within one working day.",
+  description: "Tell us about your business in one sentence. We’ll turn your answers into a project brief and reply within 24 hours.",
 };
 
 const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
-const EMAIL = "[hello@yourdomain.com]";
+const EMAIL = "hello@gmaxdigitals.com";
 
 export default function Contact() {
   return (
@@ -59,14 +59,14 @@ export default function Contact() {
           </Suspense>
         </section>
 
-        {/* REPLY-TIME PROMISE (slot: confirm the wording before launch) */}
+        {/* REPLY-TIME PROMISE */}
         <div className="px-gutter">
           <div
             className="flex flex-wrap items-center justify-center gap-3.5 rounded-full border border-dashed border-indigo px-6 py-5 text-indigo-300"
             data-reveal=""
           >
             <span className="live-dot" />
-            <span className="mono">[We reply within X business day(s), every time]</span>
+            <span className="mono">We typically reply within 24 hours</span>
           </div>
         </div>
 
@@ -104,10 +104,7 @@ export default function Contact() {
           caption="Every project starts with a conversation."
           background="radial-gradient(80% 90% at 50% 40%,rgba(46,216,195,.3) 0%,rgba(37,39,110,.55) 45%,#12131D 85%)"
         >
-          <ImPh
-            label="Warm scene · a first call over coffee, laptop open"
-            note="Full-bleed, about 2400 × 1350. Opens from a small window to the full screen as you scroll."
-          />
+          <Image src="/images/photos/scene-coffee-call.jpg" alt="Latte beside an open laptop on a wooden table" fill quality={90} sizes="100vw" className="object-cover" />
         </ImZoom>
       </main>
 

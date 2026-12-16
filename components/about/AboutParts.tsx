@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent as RMouseEvent, type ReactNode } from "react";
 import { Arrow } from "@/components/site/Arrow";
@@ -76,13 +77,14 @@ export function Mission({ children }: { children: ReactNode }) {
 }
 
 /* "Who we help" is the only place on the site where industry language is allowed. */
-const NICHES = [
+const NICHES: { short: string; title: string; tags: string; blurb: string; shot: string; image?: { src: string; alt: string }; bg: string }[] = [
   {
     short: "Real estate",
     title: "Luxury Real Estate & New Developments",
     tags: "Luxury · Commercial · Business brokers",
     blurb: "Striking agent websites and property microsites with listing videos and lead funnels that win listings and fill showings.",
     shot: "Image · Florida waterfront home at dusk, interior lights on",
+    image: { src: "/images/photos/niche-real-estate.jpg", alt: "Large stone house with its lights on at dusk" },
     bg: "radial-gradient(90% 70% at 70% 20%,rgba(88,93,225,.55) 0%,rgba(37,39,110,.5) 40%,#12131D 80%)",
   },
   {
@@ -92,6 +94,7 @@ const NICHES = [
     blurb:
       "Premium, booking-focused websites with treatment pages, consultation funnels and instant AI follow-up, so every enquiry becomes a booked visit.",
     shot: "Image · Calm treatment room in soft daylight",
+    image: { src: "/images/photos/niche-med-spa.jpg", alt: "Softly lit spa treatment room with massage tables and pendant lights" },
     bg: "radial-gradient(90% 70% at 30% 25%,rgba(46,216,195,.42) 0%,rgba(0,132,121,.35) 38%,#12131D 82%)",
   },
   {
@@ -100,6 +103,7 @@ const NICHES = [
     tags: "Portfolio sites · Project enquiries",
     blurb: "Portfolio-led websites that show your craftsmanship, attract serious homeowners, and turn project enquiries into signed builds.",
     shot: "Image · Finished custom kitchen, or a build at golden hour",
+    image: { src: "/images/photos/niche-builders.jpg", alt: "Aerial view of a custom home's timber frame under construction" },
     bg: "radial-gradient(90% 70% at 60% 30%,rgba(176,190,255,.38) 0%,rgba(71,72,197,.38) 40%,#12131D 82%)",
   },
   {
@@ -108,6 +112,7 @@ const NICHES = [
     tags: "Roofing · HVAC · Solar · Pools",
     blurb: "Fast, conversion-built websites and lead campaigns that keep your calendar full of qualified jobs.",
     shot: "Image · Crew on a roof, or a finished pool at sunset",
+    image: { src: "/images/photos/niche-home-services-pool.jpg", alt: "Modern home with a lit pool and covered patio at dusk" },
     bg: "radial-gradient(90% 70% at 40% 20%,rgba(46,216,195,.3) 0%,rgba(88,93,225,.4) 45%,#12131D 85%)",
   },
 ];
@@ -176,9 +181,13 @@ export function Niches() {
               onClick={() => setActive(i)}
             >
               <div className="nz-img" style={{ background: n.bg }}>
-                <div className="nz-frame">
-                  <span className="mono">{n.shot}</span>
-                </div>
+                {n.image ? (
+                  <Image src={n.image.src} alt={n.image.alt} fill quality={90} sizes="(max-width: 900px) 100vw, 85vw" className="object-cover" />
+                ) : (
+                  <div className="nz-frame">
+                    <span className="mono">{n.shot}</span>
+                  </div>
+                )}
               </div>
               <div className="nz-scrim" />
               <div className="nz-top">

@@ -129,7 +129,7 @@ export function MobileMenu() {
         <Link className="gx-mbtn border border-indigo-800 text-canvas hover:text-canvas" href={routes.contact} onClick={close}>
           Book a call
         </Link>
-        <span className="mono pt-2 text-center text-indigo-300">[hello@yourdomain.com]</span>
+        <span className="mono pt-2 text-center text-indigo-300">hello@gmaxdigitals.com</span>
       </div>
     </div>
   );

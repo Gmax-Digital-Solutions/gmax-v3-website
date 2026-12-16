@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Btn } from "@/components/site/Btn";
 import { MaskedHeadline } from "@/components/site/MaskedHeadline";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { Logo } from "@/components/site/Logo";
 import { SiteNav } from "@/components/site/SiteNav";
+import { AlwaysOpenVideo } from "@/components/home/AlwaysOpenVideo";
 import { HeroMedia } from "@/components/home/HeroMedia";
+import { HeroScene } from "@/components/home/HeroScene";
 import { EngineLinesBg, HeroRibbonBg } from "@/components/home/BackgroundFx";
 import { EngineOverlay } from "@/components/home/EngineOverlay";
 import { Faq } from "@/components/home/Faq";
@@ -17,7 +18,6 @@ import { Process } from "@/components/home/Process";
 import { SitePreview } from "@/components/home/SitePreview";
 import { WhyGmax } from "@/components/home/WhyGmax";
 import { ImDrift } from "@/components/immersive/ImDrift";
-import { ImPh } from "@/components/immersive/ImPh";
 import { ImZoom } from "@/components/immersive/ImZoom";
 import { routes } from "@/lib/links";
 import "@/components/home/home.css";
@@ -26,12 +26,12 @@ const indigo = (text: string) => ({ text, color: "#585DE1" });
 const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
 
 /** Section intro used by several Home sections: eyebrow + heading on the left, a short line on the right. */
-function Intro({ eyebrow, title, line, tone }: { eyebrow: string; title: string; line: React.ReactNode; tone: "light" | "dark" }) {
+function Intro({ eyebrow, title, line, tone, calm = false }: { eyebrow: string; title: string; line: React.ReactNode; tone: "light" | "dark"; /** Dark sections that keep Teal for their CTA: Indigo 300 eyebrow. */ calm?: boolean }) {
   const light = tone === "light";
   return (
     <div className="flex flex-wrap items-end justify-between gap-8">
       <div className="flex flex-col gap-6">
-        <span className={`mono ${light ? "text-indigo-600" : "text-teal"}`} data-reveal="">
+        <span className={`mono ${light ? "text-indigo-600" : calm ? "text-indigo-300" : "text-teal"}`} data-reveal="">
           {eyebrow}
         </span>
         <h2 className="disp max-w-[820px] text-[clamp(40px,4.6vw,68px)] leading-[.98] font-semibold tracking-[-.035em]" data-reveal="" style={d(100)}>
@@ -45,22 +45,27 @@ function Intro({ eyebrow, title, line, tone }: { eyebrow: string; title: string;
   );
 }
 
+/** Photos for the drift tiles, by tile label. Every label in DRIFT needs an entry here, or its tile shows a placeholder. */
+const DRIFT_PHOTOS: Record<string, { src: string; alt: string }> = {
+  "Morning coffee": { src: "/images/photos/gmax-moment-01.jpg", alt: "Woman holding a mug of coffee and smiling as she looks out of a bright window" },
+  "House tour": { src: "/images/photos/gmax-moment-02.jpg", alt: "Couple smiling as an agent with a clipboard shows them around a bright living room" },
+  "Feeling good after a visit": { src: "/images/photos/gmax-moment-04.jpg", alt: "Smiling woman resting her chin on her hand in soft window light" },
+  "Handshake on site": { src: "/images/photos/gmax-moment-05.jpg", alt: "Two contractors in hard hats and hi-vis vests shaking hands on site" },
+  "Cooking together": { src: "/images/photos/gmax-moment-06.jpg", alt: "Couple laughing while cooking together in their kitchen" },
+  "Kids in the pool": { src: "/images/photos/gmax-moment-07.jpg", alt: "Two young children holding hands and playing in a sunny pool" },
+};
+
+// One row. The last two tiles repeat the first two so the strip stays full while it drifts.
 const DRIFT = [
   {
     k: -220,
     tiles: [
-      ["Business owner with a customer", 420], ["Website on a phone, in hand", 300], ["Team planning session", 480], ["Storefront at golden hour", 360],
-      ["Laptop showing new leads", 440], ["Handshake after a sale", 320], ["Business owner with a customer", 420], ["Website on a phone, in hand", 300],
+      ["Morning coffee", 340], ["House tour", 480], ["Feeling good after a visit", 320],
+      ["Handshake on site", 460], ["Cooking together", 440], ["Kids in the pool", 420],
+      ["Morning coffee", 340], ["House tour", 480],
     ],
   },
-  {
-    k: 220,
-    tiles: [
-      ["Phone call with a new client", 360], ["Street at dusk", 480], ["Calendar filling up", 300], ["Owner reviewing results", 420],
-      ["Early morning, coffee and a laptop", 380], ["Happy customer at the door", 440], ["Phone call with a new client", 360], ["Street at dusk", 480],
-    ],
-  },
-].map((r) => ({ k: r.k, tiles: r.tiles.map(([label, width]) => ({ label: `Photo · ${label}`, width: width as number })) }));
+].map((r) => ({ k: r.k, tiles: r.tiles.map(([label, width]) => ({ label: `Photo · ${label}`, width: width as number, image: DRIFT_PHOTOS[label as string] })) }));
 
 export default function Home() {
   return (
@@ -103,11 +108,7 @@ export default function Home() {
           </div>
 
           <HeroMedia className="h-[clamp(360px,44vw,640px)] border-indigo-800 bg-[rgba(32,33,43,.4)]">
-            <span className="mono text-indigo-300">Hero visual · made in your external tool</span>
-            <span className="max-w-[460px] text-[14px] leading-[22px] text-indigo-300 opacity-80">
-              Immersive image tied to the core offer, with a flow animation that reacts as the cursor moves over it. Static
-              poster on mobile and slow connections.
-            </span>
+            <HeroScene />
           </HeroMedia>
         </section>
 
@@ -126,19 +127,15 @@ export default function Home() {
           caption="Your website, bringing in customers around the clock."
           background="radial-gradient(90% 80% at 60% 30%,rgba(88,93,225,.55) 0%,rgba(37,39,110,.5) 40%,#12131D 85%)"
         >
-          <ImPh
-            label="Immersive scene · a business lit up at night, a customer walking in"
-            note="Full-bleed, about 2400 × 1350. A slow video loop works well here. Starts as a small window and opens to fill the screen as you scroll."
-          />
+          <AlwaysOpenVideo />
         </ImZoom>
 
         <Process />
         <WhyGmax />
 
-        {/* THE ENGINE AT WORK (lead engine lines into the G) */}
+        {/* THE ENGINE AT WORK (lead engine lines into the image) */}
         <section className="eng-sec relative isolate flex flex-col gap-14 px-gutter py-section">
-          <EngineLinesBg target=".eng-node" />
-          <EngineOverlay />
+          <EngineLinesBg target=".eng-overlay" />
           <div data-eng-intro="" className="relative z-[3]">
             <Intro
               tone="dark"
@@ -147,23 +144,23 @@ export default function Home() {
               line="New enquiries come in, follow-up goes out, and calls land in your calendar."
             />
           </div>
-          {/* G node and chips: the lead engine lines stream into the G (option B, replaces the depth scene) */}
-          <div className="eng-stage" aria-hidden="true">
-            <div className="eng-node">
-              <Logo variant="icon" />
+          {/* Image with the chips on its dark right half (below it under 768px) */}
+          <div className="eng-stage">
+            <EngineOverlay />
+            <div className="eng-chips" aria-hidden="true">
+              <span className="im-chip im-bob eng-chip eng-a">
+                <i />
+                New enquiry<em>Just now</em>
+              </span>
+              <span className="im-chip im-bob eng-chip eng-b" style={{ animationDelay: "-1.6s" }}>
+                <i style={{ background: "#585DE1" }} />
+                Follow-up sent<em>Automatic</em>
+              </span>
+              <span className="im-chip im-bob eng-chip eng-c" style={{ animationDelay: "-3.2s" }}>
+                <i style={{ background: "#B0BEFF" }} />
+                Call booked<em>Your calendar</em>
+              </span>
             </div>
-            <span className="im-chip im-bob eng-chip eng-a">
-              <i />
-              New enquiry<em>Just now</em>
-            </span>
-            <span className="im-chip im-bob eng-chip eng-b" style={{ animationDelay: "-1.6s" }}>
-              <i style={{ background: "#585DE1" }} />
-              Follow-up sent<em>Automatic</em>
-            </span>
-            <span className="im-chip im-bob eng-chip eng-c" style={{ animationDelay: "-3.2s" }}>
-              <i style={{ background: "#B0BEFF" }} />
-              Call booked<em>Your calendar</em>
-            </span>
           </div>
         </section>
 
@@ -173,6 +170,7 @@ export default function Home() {
         <section className="flex flex-col gap-14 px-gutter py-section">
           <Intro
             tone="dark"
+            calm
             eyebrow="What’s a lead worth to you?"
             title="Put your numbers in. See what more leads could mean."
             line="Move the sliders to match your business. Nothing is saved or sent."
@@ -181,7 +179,7 @@ export default function Home() {
         </section>
 
         {/* DRIFT */}
-        <section className="flex flex-col gap-12 bg-ink py-[clamp(96px,11vw,144px)]" aria-label="The moments a working website creates">
+        <section className="flex flex-col gap-12 bg-ink py-[clamp(72px,8vw,112px)]" aria-label="The moments a working website creates">
           <p className="mono m-0 text-center text-indigo-300" data-reveal="">
             The moments a working website creates
           </p>
@@ -211,11 +209,7 @@ export default function Home() {
         </section>
 
         {/* FREE SITE PREVIEW */}
-        <section
-          id="preview"
-          className="relative overflow-hidden px-gutter py-section"
-          style={{ background: "radial-gradient(ellipse 60% 60% at 85% 30%,rgba(88,93,225,.22) 0%,rgba(9,10,19,0) 70%),#090A13" }}
-        >
+        <section id="preview" className="relative overflow-hidden bg-ink px-gutter py-section">
           <SitePreview />
         </section>
       </main>

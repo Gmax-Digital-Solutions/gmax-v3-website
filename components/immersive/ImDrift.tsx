@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "@/lib/motion";
 import { approach, scrollLoop } from "@/lib/scroll";
 import { ImPh } from "./ImPh";
 
-type Tile = { label: string; width: number };
+type Tile = { label: string; width: number; image?: { src: string; alt: string } };
 
 /** Immersive "drift": two rows of tiles drift in opposite directions as the section scrolls past. */
 export function ImDrift({ rows, style }: { rows: { k: number; tiles: Tile[] }[]; style?: React.CSSProperties }) {
@@ -39,7 +40,11 @@ export function ImDrift({ rows, style }: { rows: { k: number; tiles: Tile[] }[];
         <div key={i} className="im-row" data-k={row.k} style={{ marginLeft: -260 }}>
           {row.tiles.map((tile, j) => (
             <div key={j} className="im-tile" style={{ width: tile.width }}>
-              <ImPh label={tile.label} note="" />
+              {tile.image ? (
+                <Image src={tile.image.src} alt={tile.image.alt} fill quality={90} sizes={`(max-width: 768px) 70vw, ${tile.width}px`} className="object-cover" />
+              ) : (
+                <ImPh label={tile.label} note="" />
+              )}
             </div>
           ))}
         </div>

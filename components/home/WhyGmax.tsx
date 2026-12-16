@@ -1,8 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { WHY_ILLUSTRATIONS, type WhyIllustrationKey } from "./WhyIllustrations";
 
-const N = 8;
+const REASONS: { title: string; line: string; illustration: WhyIllustrationKey }[] = [
+  { title: "We diagnose before we take your money", line: "We research your market and your customers first, and only take you on if we're confident we can grow your revenue.", illustration: "diagnose" },
+  { title: "A website built to sell, not just to look good", line: "Every page is designed around one job: turning visitors into calls, bookings and enquiries.", illustration: "sell" },
+  { title: "We build it and we fill it", line: "One team designs your website and runs the marketing that brings people to it, so nothing falls between two agencies.", illustration: "fill" },
+  { title: "No lead goes cold", line: "Every enquiry is followed up fast, so the people your website brings in actually turn into customers.", illustration: "followUp" },
+  { title: "See it before you commit", line: "Get a free preview of your new site within 5 days, before you pay for the build.", illustration: "preview" },
+  { title: "Numbers you can see", line: "We track every campaign and show you what's working, then use it to make the next one better.", illustration: "numbers" },
+  { title: "Real people, real answers", line: "Message us and you'll hear back within 24 hours, from the people actually working on your business.", illustration: "reply" },
+  { title: "Only five founding clients in 2027", line: "We're keeping our first year small, so every client gets our full attention.", illustration: "founding" },
+];
+const N = REASONS.length;
 
 /** "Why Gmax": eight reason cards. Arrow buttons, swipe/drag, or arrow keys on the track. */
 export function WhyGmax() {
@@ -84,7 +95,8 @@ export function WhyGmax() {
         style={{ ["--d" as string]: "200ms" }}
       >
         <div className="flex gap-6 transition-transform duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)]" style={{ transform: `translateX(-${i * 404}px)` }}>
-          {Array.from({ length: N }, (_, idx) => {
+          {REASONS.map(({ title, line, illustration }, idx) => {
+            const Illustration = WHY_ILLUSTRATIONS[illustration];
             const n = String(idx + 1).padStart(2, "0");
             const active = idx === i;
             return (
@@ -98,18 +110,15 @@ export function WhyGmax() {
                     : { background: "#F0F1FA", color: "#12131D", opacity: idx < i || idx > i + 2 ? 0.45 : 1 }
                 }
               >
-                <div
-                  className="ph flex-1 rounded-2xl"
-                  style={active ? { borderColor: "#25276E", background: "#20212B", color: "#B0BEFF" } : { borderColor: "#E3E4ED", background: "#F8F9FF", color: "#4748C5" }}
-                >
-                  <span className="mono">Animated illustration {n}</span>
+                <div className="wi relative flex-1 overflow-hidden rounded-2xl" data-dark={active || undefined}>
+                  <Illustration />
                 </div>
                 <div className="flex flex-col gap-2 px-4">
                   <span className="mono" style={{ color: active ? "#2ED8C3" : "#4748C5" }}>
                     {n} / 08
                   </span>
-                  <h3 className="disp text-[26px] leading-[30px] font-medium tracking-[-.02em]">[Reason {n} title]</h3>
-                  <p className="m-0 text-[14px] leading-[22px] opacity-75">[One line on why customers can trust us]</p>
+                  <h3 className="disp text-[26px] leading-[30px] font-medium tracking-[-.02em]">{title}</h3>
+                  <p className="m-0 text-[14px] leading-[22px] opacity-75">{line}</p>
                 </div>
               </article>
             );

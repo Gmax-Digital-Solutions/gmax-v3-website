@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/site/Arrow";
 import { Btn } from "@/components/site/Btn";
@@ -75,7 +76,7 @@ export default function Work() {
           </div>
           <ImDepth>
             <div className="im-layer" data-d="0.25" style={{ inset: "-8%", background: "radial-gradient(80% 90% at 70% 20%,rgba(88,93,225,.3) 0%,rgba(37,39,110,.5) 45%,#12131D 85%)" }}>
-              <ImPh label="Background layer · soft-focus desk or workspace, 2400 × 1400" note="Moves slowest." />
+              <Image src="/images/photos/work-desk-background.jpg" alt="" fill quality={90} sizes="100vw" className="object-cover" />
             </div>
             <div
               className="im-layer"

@@ -6,8 +6,8 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { scrollLoop } from "@/lib/scroll";
 
 const QA = [
-  { q: "How long does a new website take?", a: "[Your typical timeline.] We agree a launch date at the start, and you review and approve the design before we build." },
-  { q: "What does the guarantee cover?", a: "If you don’t get [X] qualified leads in your first 90 days, we keep working for free until you do. The exact target is agreed and written into your proposal before we start." },
+  { q: "How long does a new website take?", a: "Between 5 and 12 weeks from our first call, depending on the package you choose. We agree a launch date at the start, and you review and approve the design before we build." },
+  { q: "What does the guarantee cover?", a: "Before we start, we study your business and agree one target with you: the number of qualified leads, booked appointments or sales you should get in your first 90 days after launch. It’s written into your proposal. If we miss it, you stop paying our monthly fee and we keep working until we hit it." },
   { q: "How do I pay?", a: "A one-time setup fee, then a monthly retainer that covers marketing, improvements and reporting. [Your pricing details.]" },
   { q: "Do I own my website?", a: "Yes. Your domain, your content and your leads belong to you." },
   { q: "Can you work with the website I already have?", a: "Yes. Depending on what we find when we diagnose it, we either improve the site you have or rebuild it." },

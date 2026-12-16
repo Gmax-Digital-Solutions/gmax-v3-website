@@ -6,13 +6,15 @@ import { useEffect, useRef } from "react";
  * Hero light ribbon: a full-bleed WebGL fragment shader behind the Home hero content.
  * Ported unchanged from docs/reference/background-effects-preview.html (two ribbons, 34 + 18 lines,
  * one Teal edge line, dark fade behind the headline, narrow layout below aspect 0.9, dither).
- * Only BASE / LIFT (ribbon height) are tuned so the ribbon stays clear of the hero copy.
+ * The ribbon is laid out in first-screen units (VH = viewport height, capped at the canvas height), anchored to the
+ * top of the hero, so it fills the first screen whatever the section's full height (the hero also holds HeroMedia).
+ * BASE / LIFT keep it sweeping up the empty right side; a soft shade behind the headline keeps the copy readable.
  */
 
 const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 
 const FS = `precision highp float;
-uniform vec2 R;uniform float T;uniform vec2 M;uniform float MA;
+uniform vec2 R;uniform float T;uniform vec2 M;uniform float MA;uniform float VH;
 const vec3 INK=vec3(.035,.039,.075),I8=vec3(.145,.153,.431),IN=vec3(.345,.365,.882),I3=vec3(.69,.745,1.),TE=vec3(.18,.847,.765);
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec3 rib(vec2 p,float A,float t,float s,float base,float lift,float op,const int N){
@@ -22,7 +24,7 @@ vec3 rib(vec2 p,float A,float t,float s,float base,float lift,float op,const int
   yc+=(M.y-yc)*.28*g;
   float tw=cos(x*1.55-t*.42+s*1.7);
   float hw=(.15+.04*sin(x*1.2+t*.3+s))*(.12+.88*abs(tw));
-  float px=1./R.y;
+  float px=1./VH;
   float face=abs(tw);
   vec3 c=vec3(0.);
   float v=(p.y-yc)/max(hw,.002);
@@ -43,15 +45,16 @@ vec3 rib(vec2 p,float A,float t,float s,float base,float lift,float op,const int
   return c;
 }
 void main(){
-  vec2 p=gl_FragCoord.xy/R.y;float A=R.x/R.y;float t=T;
+  vec2 p=vec2(gl_FragCoord.x,gl_FragCoord.y-(R.y-VH))/VH;float A=R.x/VH;float t=T; /* first-screen units: p.y 0 = bottom of the first screen, 1 = top of the hero */
   bool narrow=A<.9;
-  float base=narrow?-.10:-.07, lift=narrow?.10:.25; /* preview: narrow .06/.22, wide -.05/.95; lowered so the ribbon stays below the hero copy (site hero also holds HeroMedia) */
+  float base=narrow?.06:-.12, lift=narrow?.22:.46; /* preview: narrow .06/.22, wide -.05/.95; wide lowered so it rises up the empty right side, under the headline */
   vec3 c=INK;
   c+=rib(p,A,t*.8,2.1,base+.08,lift*.92,.45,18);
   c+=rib(p,A,t,0.,base,lift,1.,34);
   float tx=narrow?(1.-smoothstep(.25,.75,p.y)):smoothstep(A*.62,A*.12,p.x)*smoothstep(.12,.5,p.y);
   if(narrow)tx=smoothstep(.32,.62,p.y);
   c=mix(c,INK,tx*.55);
+  if(!narrow)c=mix(c,INK,.6*smoothstep(.38,.5,p.y)*smoothstep(A*.97,A*.84,p.x)); /* headline shade: the crest dims where it passes behind the headline */
   c+=(h(gl_FragCoord.xy+t)-.5)/255.*2.;
   gl_FragColor=vec4(c,1.);
 }`;
@@ -102,12 +105,12 @@ export default function HeroRibbon() {
     const loc = gl.getAttribLocation(pr, "a");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uM = gl.getUniformLocation(pr, "M"), uMA = gl.getUniformLocation(pr, "MA");
+    const uR = gl.getUniformLocation(pr, "R"), uT = gl.getUniformLocation(pr, "T"), uM = gl.getUniformLocation(pr, "M"), uMA = gl.getUniformLocation(pr, "MA"), uVH = gl.getUniformLocation(pr, "VH");
 
     const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     const fine = window.matchMedia("(pointer: fine)").matches;
     let motion = !reduceMQ.matches;
-    let W = 0, H = 0, raf = 0, onScreen = false, lost = false, tAcc = 14, last = 0;
+    let W = 0, H = 0, VH = 1, dpr = 1, raf = 0, onScreen = false, lost = false, tAcc = 14, last = 0;
     const m = { x: 0, y: 0, tx: 0, ty: 0, a: 0, ta: 0 };
 
     const draw = () => {
@@ -116,6 +119,7 @@ export default function HeroRibbon() {
       m.y += (m.ty - m.y) * 0.06;
       m.a += (m.ta - m.a) * 0.04;
       gl.uniform2f(uR, W, H);
+      gl.uniform1f(uVH, VH);
       gl.uniform1f(uT, tAcc);
       gl.uniform2f(uM, m.x, m.y);
       gl.uniform1f(uMA, motion ? m.a : 0);
@@ -144,9 +148,10 @@ export default function HeroRibbon() {
       }
     };
     const size = () => {
-      const d = Math.min(window.devicePixelRatio || 1, 1.5);
+      const d = (dpr = Math.min(window.devicePixelRatio || 1, 1.5));
       W = Math.max(1, Math.round(cv.clientWidth * d));
       H = Math.max(1, Math.round(cv.clientHeight * d));
+      VH = Math.max(1, Math.min(H, Math.round(window.innerHeight * d)));
       cv.width = W;
       cv.height = H;
       gl.viewport(0, 0, W, H);
@@ -155,6 +160,7 @@ export default function HeroRibbon() {
 
     const ro = new ResizeObserver(size);
     ro.observe(cv);
+    window.addEventListener("resize", size, { passive: true }); // viewport height changes don't resize the canvas
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
       refresh();
@@ -176,8 +182,9 @@ export default function HeroRibbon() {
 
     const move = (e: PointerEvent) => {
       const r = cv.getBoundingClientRect();
-      m.tx = (e.clientX - r.left) / r.height;
-      m.ty = 1 - (e.clientY - r.top) / r.height;
+      const vh = VH / dpr;
+      m.tx = (e.clientX - r.left) / vh;
+      m.ty = 1 - (e.clientY - r.top) / vh;
       m.ta = 1;
     };
     const leave = () => {
@@ -191,6 +198,7 @@ export default function HeroRibbon() {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      window.removeEventListener("resize", size);
       io.disconnect();
       reduceMQ.removeEventListener("change", onMotion);
       document.removeEventListener("visibilitychange", refresh);

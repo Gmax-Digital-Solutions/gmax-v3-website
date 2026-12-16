@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Btn } from "@/components/site/Btn";
 import { MaskedHeadline } from "@/components/site/MaskedHeadline";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -58,7 +59,7 @@ const FIT_NO = [
 ];
 
 const TEAM = [
-  ["[Founder name]", "Founder · Strategy & growth"],
+  ["Nyuykisamo (Billy) Lamfih", "Founder · Strategy & growth"],
   ["[Team member]", "[Role]"],
   ["[Team member]", "[Role]"],
 ];
@@ -213,7 +214,7 @@ export default function About() {
                   <span className="mono">Signature · transparent PNG</span>
                 </span>
                 <span className="flex flex-col gap-1">
-                  <strong className="font-medium">[Founder name]</strong>
+                  <strong className="font-medium">Nyuykisamo (Billy) Lamfih</strong>
                   <span className="mono text-body">Founder, Gmax Digital</span>
                 </span>
               </div>
@@ -325,9 +326,13 @@ export default function About() {
         <ImPan
           label="Across Florida"
           strip={
-            <ImPh
-              label="Panorama · Florida coastline or skyline at golden hour"
-              note="Extra wide, about 4800 × 1200. Pans slowly sideways as you scroll past."
+            <Image
+              src="/images/photos/about-florida-panorama.jpg"
+              alt="Aerial view of Miami Beach and the city skyline at dusk"
+              fill
+              quality={90}
+              sizes="200vw"
+              className="object-cover"
             />
           }
         >

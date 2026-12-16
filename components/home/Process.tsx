@@ -6,11 +6,14 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 type Step = { title: string; body: string; image?: { src: string; alt: string } };
 
 const STEPS: Step[] = [
-  { title: "Diagnose", body: "We research your business, your target customer and how we can best serve you to meet your goals." },
-  { title: "Build", body: "We design and build high-converting websites that work as your online store and revenue engine." },
-  { title: "Market", body: "We create marketing strategies across email, ads and retention, with one goal: high-quality leads." },
-  { title: "Analytics & iteration", body: "We gather data from every campaign and use it to improve the next one, so results keep getting better." },
+  { title: "Diagnose", body: "We research your business, your target customer and how we can best serve you to meet your goals.", image: { src: "/images/photos/process-01-diagnose.jpg", alt: "Step 1 of 4, Diagnose: hands writing ideas on sticky notes" } },
+  { title: "Build", body: "We design and build high-converting websites that work as your online store and revenue engine.", image: { src: "/images/photos/process-02-build.jpg", alt: "Step 2 of 4, Build: hands coding a website on a laptop" } },
+  { title: "Market", body: "We create marketing strategies across email, ads and retention, with one goal: high-quality leads.", image: { src: "/images/photos/process-03-market.jpg", alt: "Step 3 of 4, Market: working on a campaign from a laptop" } },
+  { title: "Analytics & iteration", body: "We gather data from every campaign and use it to improve the next one, so results keep getting better.", image: { src: "/images/photos/process-04-iterate.jpg", alt: "Step 4 of 4, Analytics and iteration: pointing at a rising results chart" } },
 ];
+
+/** The images are drawn up to about 925px wide. Desktop gets 1200px or more, high-density screens about 2x. */
+const SIZES = "(min-width: 1024px) and (min-resolution: 1.5dppx) 60vw, (min-width: 1024px) 1200px, 92vw";
 
 const card = (k: number, st: number): CSSProperties =>
   k > st
@@ -52,8 +55,8 @@ export function Process() {
 
   return (
     <section ref={root} id="process" className="relative h-[calc(min(100vh,900px)+2100px)]">
-      <div className="sticky top-0 box-border flex h-[min(100vh,900px)] flex-wrap items-center gap-[clamp(32px,6vw,96px)] overflow-hidden px-gutter py-[clamp(40px,6vw,96px)]">
-        <div className="flex max-w-[400px] flex-[1_1_320px] flex-col gap-8">
+      <div className="proc-panel sticky top-0 box-border flex h-[min(100vh,900px)] flex-wrap items-center gap-[clamp(32px,6vw,96px)] overflow-hidden px-gutter py-[clamp(40px,6vw,96px)]">
+        <div className="proc-copy flex max-w-[400px] flex-[1_1_320px] flex-col gap-8">
           <span className="mono text-teal" data-reveal="">
             Our process
           </span>
@@ -77,21 +80,18 @@ export function Process() {
             0{step + 1} / 04 · Keep scrolling
           </span>
         </div>
-        <div data-cursor="view" className="proc-cards relative h-[clamp(440px,62vh,640px)] min-w-0 flex-[999_1_560px] perspective-[1400px]">
+        <div data-cursor="view" className="proc-cards relative min-w-0 flex-[999_1_560px] perspective-[1400px]">
           {STEPS.map((s, k) => (
-            <article key={s.title} className="pcard absolute inset-0 origin-top" style={card(k, step)} aria-hidden={k !== step}>
-              {s.image ? (
-                <Image className="pcard-img" src={s.image.src} alt={s.image.alt} fill sizes="(max-width: 1050px) 90vw, 60vw" />
-              ) : (
-                <div className="pcard-ph">
-                  <span className="mono text-indigo-300">
-                    Illustration 0{k + 1} · full-bleed, about 1600 × 1000.
-                    <br />
-                    Keep the subject top-right; text sits bottom-left.
-                  </span>
-                </div>
-              )}
-              <div className="pcard-shade" />
+            <article key={s.title} className="pcard relative origin-top" style={card(k, step)} aria-hidden={k !== step}>
+              <div className="pcard-media">
+                {s.image ? (
+                  <Image className="pcard-img" src={s.image.src} alt={s.image.alt} fill quality={90} sizes={SIZES} />
+                ) : (
+                  <div className="pcard-ph">
+                    <span className="mono text-indigo-300">Illustration 0{k + 1} · 2400 × 1870, shown in full.</span>
+                  </div>
+                )}
+              </div>
               <div className="pcard-text">
                 <span className="mono text-teal">0{k + 1} / 04</span>
                 <h3 className="disp">{s.title}</h3>

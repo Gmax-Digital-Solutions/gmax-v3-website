@@ -65,3 +65,22 @@
   .stp-n { color: #f8f9ff; }
   .fa, .fa p, .q-ic, .q-ic::before, .q-ic::after { transition: none; }
 }
+
+/* packages: pick one, and the staircase below shows its step times */
+.pk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.pk { display: flex; flex-direction: column; gap: 16px; padding: 32px 28px; border-radius: 24px; background: #12131d; border: 1px solid #25276e; color: #f8f9ff; text-align: left; font: inherit; cursor: pointer; transition: border-color .4s, background .4s, box-shadow .6s var(--eo), transform .7s var(--eo); }
+.pk:hover { border-color: #585de1; }
+.pk:focus-visible { outline: 2px solid #2ed8c3; outline-offset: 3px; }
+.pk[aria-pressed="true"] { background: #090a13; border-color: #2ed8c3; box-shadow: 0 0 0 1px #2ed8c3, 0 30px 70px rgba(46, 216, 195, .08); }
+.pk-tag { padding: 5px 10px; border-radius: 999px; border: 1px solid #25276e; color: #b0beff; }
+.pk-list { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid #25276e; font-size: 14px; line-height: 22px; color: #b0beff; }
+.pk-list > span { display: flex; gap: 10px; align-items: baseline; }
+.pk-list > span::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; transform: translateY(-2px); }
+.pk-pick { margin-top: auto; display: inline-flex; align-items: center; gap: 10px; color: #b0beff; }
+.pk-pick i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid #585de1; transition: border-color .3s, background .3s; }
+.pk[aria-pressed="true"] .pk-pick { color: #2ed8c3; }
+.pk[aria-pressed="true"] .pk-pick i { border-color: #2ed8c3; background: radial-gradient(circle, #2ed8c3 0 4px, transparent 5px); }
+@media (prefers-reduced-motion: no-preference) {
+  .fx-root .pk[data-reveal].is-in:hover { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) { .pk { transition: none; } }

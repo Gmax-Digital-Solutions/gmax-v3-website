@@ -7,12 +7,12 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { approach, scrollLoop } from "@/lib/scroll";
 
 const POINTS = [
-  { t: "A clear target", b: "Before we start, we agree the number of qualified leads you should get, and it goes in writing." },
-  { t: "90 days to deliver", b: "We build, launch and market your revenue engine within your first 90 days." },
-  { t: "We carry the risk", b: "Miss the target, and we keep working for free until you hit it." },
+  { t: "We set it together", b: "We study your business first, then agree one number: the qualified leads, booked appointments or sales you should get in 90 days." },
+  { t: "Defined your way", b: "“Qualified” means what counts for you, like a buyer in your price range or a booked consultation. Not clicks. Not spam." },
+  { t: "We carry the risk", b: "Miss the target, and you stop paying our monthly fee while we keep working until we hit it." },
 ];
 
-/** Guarantee: the 90-day bar fills as the section scrolls. Wording is not final (HANDOFF open decision 1). */
+/** Guarantee: the 90-day bar fills as the section scrolls. Wording confirmed Dec 10, 2026: each client's target is set after the diagnosis and written into the proposal. */
 export function Guarantee() {
   const root = useRef<HTMLElement>(null);
   const fill = useRef<HTMLSpanElement>(null);
@@ -52,7 +52,7 @@ export function Guarantee() {
         Our guarantee
       </span>
       <h2 className="disp max-w-[1200px] text-[clamp(44px,6.4vw,96px)] leading-[.98]" data-reveal="" style={{ ["--d" as string]: "100ms" }}>
-        <span className="text-teal">[X] qualified leads</span> in your first 90 days. Or we keep working for free until you get them.
+        <span className="text-teal">Your target, agreed in writing.</span> Hit in 90 days, or we keep working for free until it is.
       </h2>
       <div className="flex flex-col gap-3.5" data-reveal="" style={{ ["--d" as string]: "200ms" }}>
         <div className="relative h-1.5 overflow-hidden rounded-[3px] bg-panel">
@@ -77,7 +77,7 @@ export function Guarantee() {
         <Btn href={routes.contact} arrow>
           Book a call
         </Btn>
-        <span className="text-[14px] leading-[22px] text-indigo-300">[Which plans it applies to.] Full terms are in your proposal.</span>
+        <span className="text-[14px] leading-[22px] text-indigo-300">Applies to Growth engine plans. Ad spend is paid directly to Google or Meta. Full terms are in your proposal.</span>
       </div>
     </section>
   );

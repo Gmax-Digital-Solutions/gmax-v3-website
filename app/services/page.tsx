@@ -22,7 +22,7 @@ const MARQUEE = ["Web design & development", "Lead generation", "SEO & content",
 const PLANS = [
   {
     name: "Build",
-    price: "$3000",
+    price: "From $3,000",
     note: "One-time project",
     line: "A custom website designed and built to convert.",
     items: ["Research and strategy", "Custom design and build", "Lead capture and tracking set up"],

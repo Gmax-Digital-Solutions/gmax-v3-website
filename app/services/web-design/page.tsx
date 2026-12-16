@@ -7,7 +7,8 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
 import { ImPh } from "@/components/immersive/ImPh";
 import { ImZoom } from "@/components/immersive/ImZoom";
-import { DetailFaq, HeroVisual, RelatedServices, SpotlightGrid, Staircase } from "@/components/services/DetailParts";
+import { DetailFaq, HeroVisual, RelatedServices, SpotlightGrid } from "@/components/services/DetailParts";
+import { Packages } from "@/components/services/Packages";
 import { routes } from "@/lib/links";
 import "@/components/services/detail.css";
 
@@ -28,17 +29,18 @@ const INCLUDED = [
   { title: "Launch & support", body: "We launch it, test it and stay on hand as you grow." },
 ];
 
+/** Step times come from the chosen package (lib/packages.ts). */
 const STEPS = [
-  { title: "Diagnose", body: "Discovery call, research and a clear plan for your site.", time: "[Timeframe]" },
-  { title: "Design", body: "Page designs you review and approve before we build.", time: "[Timeframe]" },
-  { title: "Build", body: "Development, content, tracking and testing.", time: "[Timeframe]" },
-  { title: "Launch", body: "Go live, then hand over or move into marketing.", time: "[Timeframe]" },
+  { title: "Diagnose", body: "Discovery call, research and a clear plan for your site." },
+  { title: "Design", body: "Page designs you review and approve before we build." },
+  { title: "Build", body: "Development, content, tracking and testing." },
+  { title: "Launch", body: "Go live, then hand over or move into marketing." },
 ];
 
 const FAQ = [
-  { q: "How long does a website take?", a: "[Your typical timeline, from first call to launch.]" },
+  { q: "How long does a website take?", a: "It depends on the package: about 5 weeks for Essential, 8 for Professional and 12 for Signature, from our first call to launch. We take that time on purpose: research, design rounds you approve, and testing on every device before anything goes live." },
   { q: "Can I edit the site myself?", a: "Yes. We build on a platform you can update without a developer, and show you how." },
-  { q: "Do you write the content?", a: "[Whether copywriting is included, or what you need from the client.]" },
+  { q: "Do you write the content?", a: "Signature includes full copywriting. With Essential and Professional, you send us your content and we edit and shape it so it converts." },
   { q: "What happens after launch?", a: "You can take it from there, or move into our marketing services so the site keeps bringing in leads." },
   { q: "Why is there a monthly fee?", a: "[Your answer: what the monthly fee covers, and how it keeps your site bringing in leads after launch.]" },
 ];
@@ -118,22 +120,22 @@ export default function WebDesign() {
           />
         </ImZoom>
 
-        {/* HOW IT RUNS */}
-        <section className="flex flex-col gap-16 px-gutter py-section">
+        {/* HOW IT RUNS: package choice + timeline */}
+        <section className="flex flex-col gap-12 px-gutter py-section">
           <div className="flex flex-wrap items-end justify-between gap-8">
             <div className="flex max-w-[880px] flex-col gap-6">
               <span className="mono text-teal" data-reveal="">
-                How it runs
+                Packages & timeline
               </span>
               <h2 className="disp text-[clamp(40px,4.6vw,68px)] leading-[.98] font-semibold tracking-[-.035em]" data-reveal="" style={d(100)}>
-                From first call to launch.
+                Three ways to build. Pick yours.
               </h2>
             </div>
             <p className="m-0 flex-[0_1_360px] text-[18px] leading-7 text-indigo-300" data-reveal="" style={d(200)}>
-              Four clear steps, from your first call to a live website.
+              Choose a package to see its starting price and how long each step takes.
             </p>
           </div>
-          <Staircase steps={STEPS} />
+          <Packages steps={STEPS} />
         </section>
 
         {/* FAQ */}

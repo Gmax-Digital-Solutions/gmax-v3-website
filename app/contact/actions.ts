@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { listJoin, parseBrief, type BriefState } from "@/lib/brief";
 import { deliverBrief, verifyTurnstile } from "@/lib/leads";
 
-const FALLBACK = "Something went wrong sending your brief. Please try again in a moment, or email us at [hello@yourdomain.com].";
+const FALLBACK = "Something went wrong sending your brief. Please try again in a moment, or email us at hello@gmaxdigitals.com.";
 
 /** Contact brief → spam check → CRM + team email. */
 export async function sendBrief(_prev: BriefState, fd: FormData): Promise<BriefState> {

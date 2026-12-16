@@ -1,8 +1,8 @@
 /** The Contact "project brief": shared by the form (client) and the server action. */
 
 export const NEEDS = ["a new website", "more leads", "the full revenue engine", "help deciding"] as const;
-/** Budget ranges are placeholders until the real ranges are confirmed (docs/HANDOFF.md). */
-export const BUDGETS = ["[Range 1]", "[Range 2]", "[Range 3]", "let’s talk"] as const;
+/** Budget ranges in US dollars (confirmed Dec 10, 2026). */
+export const BUDGETS = ["$500–$1,000", "$1,000–$5,000", "$5,000–$10,000", "$10,000–$20,000", "$20,000+", "let’s talk"] as const;
 
 export type Brief = {
   name: string;
