@@ -69,18 +69,27 @@ async function toResend(b: Brief): Promise<boolean> {
 }
 
 /**
- * One row in the old site's contact_messages table (same database, same columns: full_name, email, company, help_with,
- * message). Insert only, through the REST endpoint, never select/update/upsert/delete. Fields with no column (budget,
- * source) stay out of the row; they still go in the email. Empty optional fields are sent as "" so NOT NULL columns accept them.
- * The service role key is server-only (no NEXT_PUBLIC_ prefix) and never reaches the browser.
+ * One row in public.project_briefs: the V3 table in the same Supabase database as the old site (whose tables,
+ * contact_messages included, are left untouched). Every brief field has its own column; empty optional fields
+ * (company, budget, goal) are sent as null. id, created_at and status ('new') are filled by the database.
+ * Insert only, through the REST endpoint, never select/update/upsert/delete. The table has RLS on with no policies,
+ * so only the service role key can write to it; that key is server-only (no NEXT_PUBLIC_ prefix) and never reaches the browser.
  */
 async function toSupabase(b: Brief): Promise<boolean> {
   const url = env("NEXT_PUBLIC_SUPABASE_URL").replace(/\/+$/, "");
   const key = env("SUPABASE_SERVICE_ROLE_KEY");
-  const res = await fetch(`${url}/rest/v1/contact_messages`, {
+  const res = await fetch(`${url}/rest/v1/project_briefs`, {
     method: "POST",
     headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-    body: JSON.stringify({ full_name: b.name, email: b.email, company: b.company, help_with: b.need, message: b.goal }),
+    body: JSON.stringify({
+      full_name: b.name,
+      email: b.email,
+      company: b.company || null,
+      need: b.need,
+      budget: b.budget || null,
+      goal: b.goal || null,
+      source: b.source || "Contact page",
+    }),
   });
   // Status only: the response body can echo the submitted values.
   if (!res.ok) console.error(`[brief] Supabase insert returned ${res.status}.`);
