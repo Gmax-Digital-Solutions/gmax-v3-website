@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "logo:paths": "node scripts/logo-paths.mjs"
+    "logo:paths": "node scripts/logo-paths.mjs",
+    "capture:demo": "node scripts/capture-demo.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "gsap": "^3.15.1",
@@ -18,12 +20,14 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^16.5.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9"
   }

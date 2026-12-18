@@ -32,6 +32,8 @@ always-open.mp4 / always-open-poster.jpg — AI-generated video (Veo 3.1 via Ele
 - process-03-market.jpg: designed by GMAX in Affinity, photo by SumUp on Unsplash (eMj7mYcZ5lI)
 - process-04-iterate.jpg: designed by GMAX in Affinity, photo by Jakub Żerdzicki on Unsplash (Pyd-_nId-cY)
 - engine-monitor.jpg: designed by GMAX in Affinity, no third-party assets
+- services-engineer.jpg: designed by GMAX in Affinity, photo by FOTOGRAFÍA EDITORIAL on Unsplash (IGsYugJSewc), cut out, flipped and laptop logo removed; stock image of a model, not a client or team member.
+- contact-hero.jpg: AI-generated with ElevenLabs (gpt-image-2.5), upscaled with Topaz; mood image, not a real person, client or team member.
 
 Home, "The moments a working website creates" (Unsplash License; stock images of models, not clients). All cropped to 3:2 by GMAX, no colour changes.
 

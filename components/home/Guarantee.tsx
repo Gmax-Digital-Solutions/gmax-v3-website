@@ -46,6 +46,7 @@ export function Guarantee() {
   return (
     <section
       ref={root}
+      id="guarantee"
       className="guar relative isolate flex flex-col gap-[clamp(48px,6vw,80px)] px-gutter py-section"
     >
       <span className="mono text-teal" data-reveal="">

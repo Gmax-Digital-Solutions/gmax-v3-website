@@ -19,10 +19,12 @@ type Props = {
   delay?: number;
   /** Extra inline style (Contact adds a backdrop blur over its immersive header). */
   style?: CSSProperties;
+  /** "Book a call" style. Ghost where the hero has its own Teal button (Services). */
+  cta?: "teal" | "ghost";
 };
 
 /** Main nav pill at the top of every page's hero. */
-export function SiteNav({ current, delay = 0, style }: Props) {
+export function SiteNav({ current, delay = 0, style, cta = "teal" }: Props) {
   return (
     <nav
       data-load=""
@@ -40,7 +42,7 @@ export function SiteNav({ current, delay = 0, style }: Props) {
           </Link>
         ))}
       </div>
-      <Btn href={routes.contact} arrow className="gx-nav-cta">
+      <Btn href={routes.contact} variant={cta} arrow className="gx-nav-cta">
         Book a call
       </Btn>
       <MenuButton variant="header" />

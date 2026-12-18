@@ -41,10 +41,33 @@ export function PageFx({ children }: { children: ReactNode }) {
             io.unobserve(e.target);
           }
         }),
-      { threshold: 0.15, rootMargin: "0px 0px -60px 0px" },
+      // threshold 0: any part of the element counts, so elements taller than the screen (the one-column Work grid) still reveal.
+      { threshold: 0, rootMargin: "0px 0px -60px 0px" },
     );
     items.forEach((i) => io.observe(i));
-    return () => io.disconnect();
+    // Elements rendered later (e.g. a Suspense boundary swapping its fallback) are picked up too. One already on screen
+    // is shown at once (before it paints), so replacing visible content never flashes; the rest reveal on scroll.
+    const mo = new MutationObserver((records) =>
+      records.forEach((r) =>
+        r.addedNodes.forEach((n) => {
+          if (!(n instanceof Element)) return;
+          const found = [...(n.matches("[data-reveal]") ? [n] : []), ...n.querySelectorAll("[data-reveal]")];
+          found.forEach((i) => {
+            if (i.classList.contains("is-in")) return;
+            const b = i.getBoundingClientRect();
+            if (b.top < window.innerHeight && b.bottom > 0) i.classList.add("is-in");
+            else io.observe(i);
+          });
+        }),
+      ),
+    );
+    mo.observe(el, { childList: true, subtree: true });
+    // Reveal styles hide content only once this runs, so a script failure never leaves the page blank (see globals.css).
+    document.documentElement.classList.add("fx-reveal");
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
   }, []);
 
   // Magnetic buttons (delegated, so content added later works too).

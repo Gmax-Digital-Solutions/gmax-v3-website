@@ -1,13 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { Btn } from "@/components/site/Btn";
 import { routes } from "@/lib/links";
 import { hasFinePointer, prefersReducedMotion } from "@/lib/motion";
-import { DEMOS, FILTERS, demoHref } from "@/lib/work";
+import { LISTED, VISIBLE_FILTERS as FILTERS, demoBestFor, demoHref, demoName } from "@/lib/work";
 
-const count = (type?: string) => (type ? DEMOS.filter((d) => d.type === type).length : DEMOS.length);
+const count = (type?: string) => (type ? LISTED.filter((d) => d.type === type).length : LISTED.length);
 
 /** Hero (passed in, server-rendered) + filter pills, then the demo grid. They share the active filter. */
 export function WorkCatalog({ hero }: { hero: ReactNode }) {
@@ -78,6 +79,8 @@ function DemoGrid({ active }: { active: number }) {
   useLayoutEffect(() => {
     const el = grid.current;
     if (!el?.classList.contains("out")) return;
+    // A filter was used, so the grid is on screen: make sure it counts as revealed even if a re-render dropped "is-in".
+    el.classList.add("is-in");
     void el.offsetWidth;
     el.classList.remove("out");
   }, [shown]);
@@ -100,7 +103,7 @@ function DemoGrid({ active }: { active: number }) {
   };
 
   const type = FILTERS[shown].type;
-  const list = DEMOS.filter((d) => !type || d.type === type);
+  const list = LISTED.filter((d) => !type || d.type === type);
 
   return (
     <>
@@ -110,45 +113,62 @@ function DemoGrid({ active }: { active: number }) {
       <div ref={grid} className="wk-grid" data-reveal="" onPointerMove={tilt} onPointerLeave={untilt}>
         {list.map((d, i) => (
           <article key={d.slug} className="wk" style={{ ["--i" as string]: i }}>
-            <Link className="wk-frame" href={demoHref(d)} data-cursor="view" data-cursor-label="Preview" aria-label={`Preview demo website ${d.n}`}>
+            <Link className="wk-frame" href={demoHref(d)} data-cursor="view" data-cursor-label="Preview" aria-label={`Preview ${d.name ?? `demo website ${d.n}`}`}>
               <span className="wk-bar" aria-hidden="true">
                 <i />
                 <i />
                 <i />
-                <span className="wk-url">[demo-{d.n} web address]</span>
+                <span className="wk-url">{d.host ?? `[demo-${d.n} web address]`}</span>
               </span>
               <span className="wk-view">
                 <span className="mono wk-badge">
                   <span className="live-dot" />
                   Available
                 </span>
-                <span className="wk-shot" aria-hidden="true">
-                  <b style={{ height: 28, width: "60%" }} />
-                  <b style={{ height: "34%" }} />
-                  <span className="grid grid-cols-3 gap-3.5">
-                    <b style={{ height: 120 }} />
-                    <b style={{ height: 120 }} />
-                    <b style={{ height: 120 }} />
+                {d.concept && <span className="mono wk-concept">Concept demo · fictional firm</span>}
+                {d.screenshot ? (
+                  <span className="wk-shot wk-shot-img" aria-hidden="true">
+                    <Image
+                      src={d.screenshot}
+                      alt=""
+                      width={1440}
+                      height={8000}
+                      quality={85}
+                      sizes="(max-width: 1100px) 100vw, 50vw"
+                      className="object-cover object-top"
+                    />
                   </span>
-                  <b style={{ height: "22%" }} />
-                  <b style={{ height: 16, width: "70%" }} />
-                  <b style={{ height: 16, width: "55%" }} />
-                  <b style={{ height: "18%" }} />
-                  <b style={{ height: 60 }} />
-                </span>
-                <span className="wk-label">
-                  <span className="mono">Full-page screenshot · demo {d.n}</span>
-                  <span className="text-[12px] opacity-75">Tall, about 1440 × 4000 · scrolls on hover</span>
-                </span>
+                ) : (
+                  <span className="wk-shot" aria-hidden="true">
+                    <b style={{ height: 28, width: "60%" }} />
+                    <b style={{ height: "34%" }} />
+                    <span className="grid grid-cols-3 gap-3.5">
+                      <b style={{ height: 120 }} />
+                      <b style={{ height: 120 }} />
+                      <b style={{ height: 120 }} />
+                    </span>
+                    <b style={{ height: "22%" }} />
+                    <b style={{ height: 16, width: "70%" }} />
+                    <b style={{ height: 16, width: "55%" }} />
+                    <b style={{ height: "18%" }} />
+                    <b style={{ height: 60 }} />
+                  </span>
+                )}
+                {!d.screenshot && (
+                  <span className="wk-label">
+                    <span className="mono">Full-page screenshot · demo {d.n}</span>
+                    <span className="text-[12px] opacity-75">Tall, about 1440 × 4000 · scrolls on hover</span>
+                  </span>
+                )}
               </span>
             </Link>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="disp wk-name">
-                <Link href={demoHref(d)}>[Demo name {d.n}]</Link>
+                <Link href={demoHref(d)}>{demoName(d)}</Link>
               </h2>
-              <span className="mono wk-price">From [YOUR PRICE]</span>
+              <span className="mono wk-price">{d.offer?.title ?? "From [YOUR PRICE]"}</span>
             </div>
-            <span className="mono text-indigo-300">{d.type} · [Best for: type of business]</span>
+            <span className="mono text-indigo-300">{d.type} · {demoBestFor(d)}</span>
             <div className="flex flex-wrap gap-3">
               <Btn href={routes.contact}>Make it yours</Btn>
               <Btn href={demoHref(d)} variant="ghost">

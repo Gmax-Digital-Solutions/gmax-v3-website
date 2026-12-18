@@ -57,7 +57,7 @@ export function ContactHeader({ media, children }: { media: ReactNode; children:
   return (
     <header ref={hdr} className="ct-hdr">
       <div className="hdr-clip" data-cursor="view">
-        <div ref={img} className="ph hdr-img">
+        <div ref={img} className="hdr-img">
           {media}
         </div>
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,10,19,.55)_0%,rgba(9,10,19,.1)_35%,rgba(9,10,19,.85)_100%)]" />

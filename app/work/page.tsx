@@ -8,7 +8,6 @@ import { Roll } from "@/components/site/Roll";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
 import { ImDepth } from "@/components/immersive/ImDepth";
-import { ImPh } from "@/components/immersive/ImPh";
 import { HowItWorks } from "@/components/work/HowItWorks";
 import { WorkCatalog } from "@/components/work/WorkGrid";
 import { routes } from "@/lib/links";
@@ -83,7 +82,7 @@ export default function Work() {
               data-d="0.55"
               style={{ left: "12%", top: "14%", width: "56%", aspectRatio: "16/10", borderRadius: 18, overflow: "hidden", background: "rgba(18,19,29,.88)", boxShadow: "0 40px 100px rgba(0,0,0,.5)" }}
             >
-              <ImPh label="Laptop mockup · a demo website on screen" note="Transparent PNG, about 1600 × 1000." />
+              <Image src="/images/work/palmgate-desktop.jpg" alt="" fill quality={85} sizes="(max-width: 600px) 72vw, 56vw" className="object-cover object-top" />
             </div>
             <div
               className="im-layer"
@@ -100,7 +99,7 @@ export default function Work() {
                 boxShadow: "0 40px 100px rgba(0,0,0,.55)",
               }}
             >
-              <ImPh label="Phone mockup · the same demo on mobile" note="Transparent PNG, about 600 × 1260. Moves fastest." />
+              <Image src="/images/work/palmgate-mobile.jpg" alt="" fill quality={85} sizes="(max-width: 600px) 30vw, 18vw" className="object-cover object-top" />
             </div>
             <div className="im-layer" data-d="1.2" style={{ left: "7%", top: "58%" }}>
               <span className="im-chip im-bob">

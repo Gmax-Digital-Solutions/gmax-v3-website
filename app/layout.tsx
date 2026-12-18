@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-US" className={`${bricolage.variable} ${geist.variable} ${geistMono.variable}`}>
       <body>
         <noscript>
-          <style>{`.fx-root [data-load],.fx-root [data-reveal]{opacity:1!important;transform:none!important}.fx-root .w>span{transform:none!important}.fx-root .hero-media,.fx-root .hero-clip,.fx-root .hdr-clip{clip-path:none!important}.gx-curtain{display:none}`}</style>
+          <style>{`.fx-root [data-load],.fx-root [data-reveal],.fx-root .wk{opacity:1!important;transform:none!important}.fx-root .w>span{transform:none!important}.fx-root .hero-media,.fx-root .hero-clip,.fx-root .hdr-clip{clip-path:none!important}.gx-curtain{display:none}`}</style>
         </noscript>
         <a className="skip-link" href="#main">
           Skip to content

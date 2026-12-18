@@ -27,10 +27,10 @@ export default function Contact() {
         <ContactHeader
           media={
             <>
-              <span className="mono text-indigo-300">Header image · made in your external tool</span>
-              <span className="max-w-[360px] text-right text-[14px] leading-[22px] text-indigo-300 opacity-80">
-                Full-bleed, about 1600 × 900. Drifts slowly as you scroll and shifts slightly with the cursor.
-              </span>
+              {/* Decorative mood image (AI-generated man): empty alt, never describe him as a client or team member. */}
+              <Image src="/images/contact-hero.jpg" alt="" fill priority quality={90} sizes="100vw" className="object-cover object-[70%_center]" />
+              {/* the headline covers the full width on phones */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 md:hidden" style={{ background: "rgba(9,10,19,.55)" }} />
             </>
           }
         >
