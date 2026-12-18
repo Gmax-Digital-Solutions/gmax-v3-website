@@ -4,6 +4,7 @@
  *   - Cloudflare Turnstile spam check: TURNSTILE_SECRET_KEY (+ NEXT_PUBLIC_TURNSTILE_SITE_KEY for the widget)
  *   - HubSpot CRM contact:              HUBSPOT_TOKEN (private app token with crm.objects.contacts.write)
  *   - Resend email to the team:        RESEND_API_KEY, LEADS_FROM_EMAIL, LEADS_TO_EMAIL
+ *   - Supabase row (shared with the old gmaxdigitals.com site): NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
  * The instant follow-up email to the visitor is not sent yet: its wording is still an open decision (docs/HANDOFF.md).
  * Only import this from server code (server actions).
  */
@@ -68,6 +69,25 @@ async function toResend(b: Brief): Promise<boolean> {
 }
 
 /**
+ * One row in the old site's contact_messages table (same database, same columns: full_name, email, company, help_with,
+ * message). Insert only, through the REST endpoint, never select/update/upsert/delete. Fields with no column (budget,
+ * source) stay out of the row; they still go in the email. Empty optional fields are sent as "" so NOT NULL columns accept them.
+ * The service role key is server-only (no NEXT_PUBLIC_ prefix) and never reaches the browser.
+ */
+async function toSupabase(b: Brief): Promise<boolean> {
+  const url = env("NEXT_PUBLIC_SUPABASE_URL").replace(/\/+$/, "");
+  const key = env("SUPABASE_SERVICE_ROLE_KEY");
+  const res = await fetch(`${url}/rest/v1/contact_messages`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ full_name: b.name, email: b.email, company: b.company, help_with: b.need, message: b.goal }),
+  });
+  // Status only: the response body can echo the submitted values.
+  if (!res.ok) console.error(`[brief] Supabase insert returned ${res.status}.`);
+  return res.ok;
+}
+
+/**
  * Sends the brief to every configured destination. Delivered when at least one succeeds.
  * With nothing configured: development logs the brief and succeeds; production fails, so no lead is silently lost.
  */
@@ -75,13 +95,16 @@ export async function deliverBrief(b: Brief): Promise<"sent" | "failed"> {
   const jobs: { name: string; run: () => Promise<boolean> }[] = [];
   if (env("HUBSPOT_TOKEN")) jobs.push({ name: "HubSpot", run: () => toHubSpot(b) });
   if (env("RESEND_API_KEY") && env("LEADS_FROM_EMAIL") && env("LEADS_TO_EMAIL")) jobs.push({ name: "Resend", run: () => toResend(b) });
+  if (env("NEXT_PUBLIC_SUPABASE_URL") && env("SUPABASE_SERVICE_ROLE_KEY")) jobs.push({ name: "Supabase", run: () => toSupabase(b) });
 
   if (!jobs.length) {
     if (process.env.NODE_ENV !== "production") {
       console.info(`[brief] No lead destination configured; brief not sent anywhere:\n${summary(b)}`);
       return "sent";
     }
-    console.error("[brief] No lead destination configured (HUBSPOT_TOKEN or RESEND_API_KEY + LEADS_FROM_EMAIL + LEADS_TO_EMAIL).");
+    console.error(
+      "[brief] No lead destination configured (HUBSPOT_TOKEN, RESEND_API_KEY + LEADS_FROM_EMAIL + LEADS_TO_EMAIL, or NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY).",
+    );
     return "failed";
   }
 
@@ -92,7 +115,8 @@ export async function deliverBrief(b: Brief): Promise<"sent" | "failed"> {
         if (!ok) console.error(`[brief] ${j.name} rejected the brief.`);
         return ok;
       } catch (e) {
-        console.error(`[brief] ${j.name} failed:`, e);
+        // Error name only: a fetch error can carry request details.
+        console.error(`[brief] ${j.name} failed: ${e instanceof Error ? e.name : "unknown error"}`);
         return false;
       }
     }),
