@@ -1,0 +1,32 @@
+/* Legal pages (Privacy Policy, Terms of Use): one readable column on Ink. */
+.legal { max-width: 760px; }
+
+.legal-intro p { margin: 0 0 16px; font-size: 20px; line-height: 32px; color: var(--color-indigo-300); }
+.legal-intro p:last-child { margin-bottom: 0; }
+
+.legal-sec { margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--color-indigo-800); scroll-margin-top: 96px; }
+.legal-sec h2 { display: flex; flex-direction: column; gap: 10px; margin: 0 0 20px; }
+.legal-sec h2 .mono { color: var(--color-teal); }
+.legal-sec h2 .disp { font-size: clamp(26px, 3vw, 34px); line-height: 1.15; letter-spacing: -.02em; color: var(--color-canvas); }
+.legal-sec h3 { margin: 28px 0 10px; font-size: 18px; line-height: 26px; font-weight: 600; color: var(--color-canvas); }
+
+.legal-sec p,
+.legal-sec li { font-size: 17px; line-height: 28px; color: var(--color-indigo-300); }
+.legal-sec p { margin: 0 0 16px; }
+.legal-sec ul { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; padding-left: 22px; list-style: disc; }
+.legal-sec li::marker { color: var(--color-teal); }
+.legal strong { font-weight: 600; color: var(--color-canvas); }
+
+.legal a { color: var(--color-link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.legal a:hover,
+.legal a:focus-visible { color: var(--color-canvas); }
+
+/* Unfilled values: impossible to miss on review, remove each <Fill> before launch. */
+.legal-fill { background: rgba(46, 216, 195, .16); color: var(--color-teal); padding: 0 4px; border-radius: 4px; }
+
+@media (max-width: 600px) {
+  .legal-intro p { font-size: 18px; line-height: 28px; }
+  .legal-sec { margin-top: 44px; padding-top: 32px; }
+  .legal-sec p,
+  .legal-sec li { font-size: 16px; line-height: 26px; }
+}

@@ -140,7 +140,18 @@ export function SiteFooter({ closing, id, compact = false, rule = false }: Props
       <div ref={end} className="flex flex-wrap justify-between gap-4 text-indigo-300">
         <span className="mono">© 2026 Gmax Digital Solutions</span>
         <span className="inline-flex flex-wrap items-center gap-5">
-          <span className="mono">Privacy · Terms · Accessibility</span>
+          <span className="mono inline-flex items-center gap-2">
+            <Link href={routes.privacy} className="hover:text-canvas">
+              Privacy
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href={routes.terms} className="hover:text-canvas">
+              Terms
+            </Link>
+            <span aria-hidden="true">·</span>
+            {/* Plain text until an Accessibility page exists; then make it a Link like the two above. */}
+            <span>Accessibility</span>
+          </span>
           <SoundSwitch />
         </span>
       </div>
