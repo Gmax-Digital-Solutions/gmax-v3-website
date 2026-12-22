@@ -1,33 +1,53 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --only=hero|pages]   (Palmgate demo)
+// Usage: npm run capture:demo -- [--demo=palmgate|breezeway] [--only=hero|pages]   (Palmgate when no demo is given)
+// DEMO_URL=http://localhost:3010 captures a copy running somewhere else.
 //
-// hero:  public/images/work/palmgate-full.jpg (full page, 1440 wide, max 8000 tall),
-//        palmgate-desktop.jpg (1440 × 900 first screen) and palmgate-mobile.jpg (390 × 844 first screen).
-// pages: public/images/work/palmgate/pages/<page>.jpg (first screen at 1440 × 900 @2x, resized to 1800 wide)
+// hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
+//        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
+// pages: public/images/work/<demo>/pages/<page>.jpg (first screen at 1440 × 900 @2x, resized to 1800 wide)
 //        and <page>-mobile.jpg (390 × 844 @3x, resized to 780 wide), for the "Every page, side by side" strip.
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
-const BASE = "https://business-broker-two.vercel.app";
-const NAME = "palmgate";
+const NAME = process.argv.find((a) => a.startsWith("--demo="))?.slice(7) ?? "palmgate";
 const out = path.resolve("public/images/work");
 const MAX_H = 8000;
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
 
-/** Pages for the strip. `mobile: true` also takes a phone shot. */
-const PAGES = [
-  { name: "home", path: "/", mobile: true },
-  { name: "listings", path: "/businesses-for-sale" },
-  { name: "listing", path: "/businesses/marine-service-yacht-rigging-sarasota", mobile: true },
-  { name: "sell", path: "/sell-a-business" },
-  { name: "commercial", path: "/commercial-real-estate" },
-  { name: "franchise", path: "/franchise-opportunities" },
-  { name: "investor", path: "/investor-visas" },
-  { name: "about", path: "/about" },
-  { name: "contact", path: "/contact" },
-];
+/** Each demo's address and the pages for its strip. `mobile: true` also takes a phone shot. */
+const DEMOS = {
+  palmgate: {
+    url: "https://business-broker-two.vercel.app",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      { name: "listings", path: "/businesses-for-sale" },
+      { name: "listing", path: "/businesses/marine-service-yacht-rigging-sarasota", mobile: true },
+      { name: "sell", path: "/sell-a-business" },
+      { name: "commercial", path: "/commercial-real-estate" },
+      { name: "franchise", path: "/franchise-opportunities" },
+      { name: "investor", path: "/investor-visas" },
+      { name: "about", path: "/about" },
+      { name: "contact", path: "/contact" },
+    ],
+  },
+  breezeway: {
+    url: "https://med-spa-sigma.vercel.app",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      { name: "treatments", path: "/treatments" },
+      { name: "wrinkle-relaxers", path: "/treatments/wrinkle-relaxers" },
+      { name: "about", path: "/about" },
+      { name: "visit", path: "/visit" },
+      { name: "aftercare", path: "/aftercare" },
+      { name: "booking", path: "/booking", mobile: true },
+    ],
+  },
+};
+if (!DEMOS[NAME]) throw new Error(`Unknown demo "${NAME}". Choose one of: ${Object.keys(DEMOS).join(", ")}`);
+const BASE = process.env.DEMO_URL ?? DEMOS[NAME].url;
+const PAGES = DEMOS[NAME].pages;
 
 // Hides the demo banner, the page-open curtain and the custom cursor (a fixed, pointer-events-none layer
 // pinned top-left) so they don't end up in the shots. Keep these selectors narrow: a broad [class*=cursor]
