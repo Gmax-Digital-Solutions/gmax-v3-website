@@ -1,41 +1,70 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --only=hero|pages]   (Palmgate demo)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway] [--only=hero|pages]   (default: palmgate)
 //
-// hero:  public/images/work/palmgate-full.jpg (full page, 1440 wide, max 8000 tall),
-//        palmgate-desktop.jpg (1440 × 900 first screen) and palmgate-mobile.jpg (390 × 844 first screen).
-// pages: public/images/work/palmgate/pages/<page>.jpg (first screen at 1440 × 900 @2x, resized to 1800 wide)
+// hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
+//        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
+// pages: public/images/work/<demo>/pages/<page>.jpg (first screen at 1440 × 900 @2x, resized to 1800 wide)
 //        and <page>-mobile.jpg (390 × 844 @3x, resized to 780 wide), for the "Every page, side by side" strip.
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
-const BASE = "https://business-broker-two.vercel.app";
-const NAME = "palmgate";
+/**
+ * One entry per demo. `pages` feed the strip; `mobile: true` also takes a phone shot.
+ * `hide` is CSS that keeps demo-only chrome out of the shots. Keep its selectors narrow: a broad [class*=cursor]
+ * also matches <html class="has-cursor"> and Tailwind cursor-pointer buttons.
+ */
+const DEMOS = {
+  palmgate: {
+    base: "https://business-broker-two.vercel.app",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      { name: "listings", path: "/businesses-for-sale" },
+      { name: "listing", path: "/businesses/marine-service-yacht-rigging-sarasota", mobile: true },
+      { name: "sell", path: "/sell-a-business" },
+      { name: "commercial", path: "/commercial-real-estate" },
+      { name: "franchise", path: "/franchise-opportunities" },
+      { name: "investor", path: "/investor-visas" },
+      { name: "about", path: "/about" },
+      { name: "contact", path: "/contact" },
+    ],
+    // The demo banner, the page-open curtain and the custom cursor (a fixed, pointer-events-none layer pinned top-left).
+    hide: `
+      .demo-banner, [data-demo-banner], .page-curtain,
+      body .fixed.pointer-events-none.top-0.left-0 { display: none !important; }
+    `,
+  },
+  breezeway: {
+    base: "https://med-spa-sigma.vercel.app",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      { name: "treatments", path: "/treatments" },
+      { name: "treatment", path: "/treatments/wrinkle-relaxers" },
+      { name: "about", path: "/about" },
+      { name: "visit", path: "/visit" },
+      { name: "aftercare", path: "/aftercare" },
+      { name: "booking", path: "/booking" },
+    ],
+    // The "Make it yours" demo panel: a fixed button at the bottom left, or the open panel. Both sit directly in <body>.
+    // The site has no top demo banner (its demo note is a line of footer text).
+    hide: `
+      body > button.fixed.bottom-4.left-4.z-40,
+      body > section[aria-label="Make it yours"] { display: none !important; }
+    `,
+  },
+};
+
+const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+const NAME = arg("demo") ?? "palmgate";
+if (!DEMOS[NAME]) {
+  console.error(`Unknown demo "${NAME}". Use --demo=${Object.keys(DEMOS).join("|")}`);
+  process.exit(1);
+}
+const { base: BASE, pages: PAGES, hide: HIDE } = DEMOS[NAME];
 const out = path.resolve("public/images/work");
 const MAX_H = 8000;
-const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
-
-/** Pages for the strip. `mobile: true` also takes a phone shot. */
-const PAGES = [
-  { name: "home", path: "/", mobile: true },
-  { name: "listings", path: "/businesses-for-sale" },
-  { name: "listing", path: "/businesses/marine-service-yacht-rigging-sarasota", mobile: true },
-  { name: "sell", path: "/sell-a-business" },
-  { name: "commercial", path: "/commercial-real-estate" },
-  { name: "franchise", path: "/franchise-opportunities" },
-  { name: "investor", path: "/investor-visas" },
-  { name: "about", path: "/about" },
-  { name: "contact", path: "/contact" },
-];
-
-// Hides the demo banner, the page-open curtain and the custom cursor (a fixed, pointer-events-none layer
-// pinned top-left) so they don't end up in the shots. Keep these selectors narrow: a broad [class*=cursor]
-// also matches the site's <html class="has-cursor"> and Tailwind cursor-pointer buttons.
-const HIDE = `
-  .demo-banner, [data-demo-banner], .page-curtain,
-  body .fixed.pointer-events-none.top-0.left-0 { display: none !important; }
-`;
+const only = arg("only");
 
 class PageError extends Error {}
 

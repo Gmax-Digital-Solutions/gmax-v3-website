@@ -39,12 +39,12 @@ export type Demo = {
 
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
-const placeholders = (["02", "03", "04", "05", "06"] as const).map(
+const placeholders = (["03", "04", "05", "06"] as const).map(
   (n, i) =>
     ({
       n,
       slug: `demo-${n}`,
-      type: (["Online store", "Business website", "Landing page", "Online store", "Business website"] as const)[i],
+      type: (["Business website", "Landing page", "Online store", "Business website"] as const)[i],
     }) as Demo,
 );
 
@@ -91,6 +91,62 @@ export const DEMOS: Demo[] = [
       "Separate pages for sellers, buyers and franchises give every Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "Valuation and NDA request forms sit where people decide, so interest turns into an enquiry.",
       "Every form sends an email alert, so you can reply quickly. Automatic replies and follow-up emails can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "breezeway",
+    n: "02",
+    type: "Business website",
+    name: "Breezeway Skin Clinic",
+    oneLine: "A calm med spa website that explains every treatment plainly and turns visitors into first-visit bookings.",
+    bestFor: "Med spas and aesthetic clinics",
+    liveUrl: "https://med-spa-sigma.vercel.app",
+    host: "med-spa-sigma.vercel.app",
+    screenshot: "/images/work/breezeway-full.jpg",
+    desktopShot: "/images/work/breezeway-desktop.jpg",
+    mobileShot: "/images/work/breezeway-mobile.jpg",
+    concept: true,
+    // Captured by npm run capture:demo -- --demo=breezeway (the "Make it yours" demo panel is hidden in the shots).
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/breezeway/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/breezeway/pages/home-mobile.jpg", device: "mobile" },
+      { label: "Treatments", path: "/treatments", shot: "/images/work/breezeway/pages/treatments.jpg" },
+      { label: "Wrinkle relaxers", path: "/treatments/wrinkle-relaxers", shot: "/images/work/breezeway/pages/treatment.jpg" },
+      { label: "About", path: "/about", shot: "/images/work/breezeway/pages/about.jpg" },
+      { label: "Visit", path: "/visit", shot: "/images/work/breezeway/pages/visit.jpg" },
+      { label: "Aftercare", path: "/aftercare", shot: "/images/work/breezeway/pages/aftercare.jpg" },
+      { label: "Booking", path: "/booking", shot: "/images/work/breezeway/pages/booking.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: clinic details, treatments and prices edited in one place"],
+      ["Booking", "First-visit booking form with optional email alerts (Resend)"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as Palmgate. Measured Dec 22, 2026 (Lighthouse 13.9 mobile, 3 runs): performance 84, 94, 96;
+      // accessibility 100 in all three, 22 of 22 applicable weighted audits passed (the same count as Palmgate's 30/30).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 22/22"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Every treatment has clear, plain-language copy and local SEO basics, so people searching in your area can find you.",
+      "Each treatment can be its own landing page for Google or Meta ads. We connect tracking at launch.",
+      "Booking buttons on every section lead to one short first-visit form.",
+      "Booking requests can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],
