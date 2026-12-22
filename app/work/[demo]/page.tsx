@@ -9,7 +9,7 @@ import { ImPh } from "@/components/immersive/ImPh";
 import { DevicePreview } from "@/components/work/DevicePreview";
 import { PageStrip } from "@/components/work/PageStrip";
 import { routes } from "@/lib/links";
-import { DEMOS, demoHref, demoName } from "@/lib/work";
+import { DEMOS, LISTED, demoHref, demoName } from "@/lib/work";
 import "@/components/work/work.css";
 
 type Params = { params: Promise<{ demo: string }> };
@@ -72,9 +72,10 @@ export default async function WorkDetail({ params }: Params) {
   const i = find((await params).demo);
   if (i < 0) notFound();
   const demo = DEMOS[i];
-  const next = DEMOS[(i + 1) % DEMOS.length];
-  // A real demo doesn't link on to a demo that is still a placeholder.
-  const showNext = Boolean(next.name) || !demo.name;
+  // Real demos lead to each other; placeholders keep their own order.
+  const order = demo.name ? LISTED : DEMOS;
+  const next = order[(order.indexOf(demo) + 1) % order.length];
+  const showNext = next !== demo;
   const marketing = MARKETING.map((m, j) => ({ ...m, body: demo.marketing?.[j] ?? m.body }));
   const hosting = demo.hosting ?? HOSTING;
   const security = demo.security ?? SECURITY;

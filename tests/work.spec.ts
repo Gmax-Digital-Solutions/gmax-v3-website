@@ -15,11 +15,11 @@ test.describe("Work: Palmgate demo", () => {
 
   test("grid lists only demos with real content, and filters with results", async ({ page }) => {
     await page.goto("/work");
-    await expect(page.locator("article.wk")).toHaveCount(1);
-    await expect(page.getByText("[Demo name 02]")).toHaveCount(0);
-    await expect(page.getByText("Showing 1 website", { exact: true })).toBeAttached();
+    await expect(page.locator("article.wk")).toHaveCount(2);
+    await expect(page.getByText("[Demo name 03]")).toHaveCount(0);
+    await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
     const filters = page.getByRole("group", { name: "Filter websites" }).getByRole("button");
-    await expect(filters).toHaveText([/All\s*1/, /Business websites\s*1/]);
+    await expect(filters).toHaveText([/All\s*2/, /Business websites\s*2/]);
   });
 
   test("cards actually fade in, on load, after scrolling and after every filter", async ({ page }) => {
@@ -60,8 +60,7 @@ test.describe("Work: Palmgate demo", () => {
     await expect(page.getByText("64/100 on mobile (Lighthouse)")).toHaveCount(0);
     await expect(page.getByText("Request a quote")).toBeVisible();
     await expect(page.getByText("Concept demo · fictional firm").first()).toBeVisible();
-    // demo-02 is still a placeholder, so there is no "Next website" link
-    await expect(page.getByText("Next website")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/breezeway");
     await expect(page.locator("main")).not.toContainText("[");
   });
 });
@@ -79,10 +78,32 @@ test.describe("Work: Palmgate page strip", () => {
   });
 
   test("other demos keep the strip placeholder", async ({ page }) => {
-    await page.goto("/work/demo-02");
+    await page.goto("/work/demo-03");
     await expect(page.locator(".pg-strip")).toHaveCount(0);
     await expect(page.getByText("[YOUR PRICE]")).toBeVisible();
     await expect(page.getByText("Next website")).toBeVisible();
     await expect(page.getByText("Site strip · every page of this demo laid out side by side")).toBeVisible();
+  });
+});
+
+test.describe("Work: Breezeway demo", () => {
+  test("card shows the demo and links to its page", async ({ page }) => {
+    await page.goto("/work");
+    const card = page.locator("article.wk").nth(1);
+    await expect(card.locator(".wk-url")).toHaveText("med-spa-sigma.vercel.app");
+    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /breezeway-full/);
+    await expect(card.getByRole("heading", { name: "Breezeway Skin Clinic" })).toBeVisible();
+    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/breezeway");
+  });
+
+  test("detail page embeds the live site, shows every page and has no placeholders", async ({ page }) => {
+    await page.goto("/work/breezeway");
+    await expect(page).toHaveTitle(/Breezeway Skin Clinic · Demo website/);
+    await expect(page.locator('iframe[title="Breezeway Skin Clinic live demo"]')).toHaveAttribute("src", "https://med-spa-sigma.vercel.app");
+    await expect(page.locator(".pg-strip figure")).toHaveCount(9);
+    await expect(page.locator(".pg-strip .pg-phone")).toHaveCount(2);
+    await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/palmgate");
+    await expect(page.locator("main")).not.toContainText("[");
   });
 });
