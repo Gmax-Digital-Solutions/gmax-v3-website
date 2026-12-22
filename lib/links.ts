@@ -13,6 +13,7 @@ export const routes = {
   preview: "/#preview",
   privacy: "/privacy",
   terms: "/terms",
+  cookies: "/cookies",
 } as const;
 
 export type NavKey = "work" | "caseStudies" | "services" | "about" | "contact";

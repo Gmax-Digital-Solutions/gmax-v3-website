@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./immersive.css";
+import { CookieBanner } from "@/components/site/CookieBanner";
 import { Cursor } from "@/components/site/Cursor";
 import { MobileMenu } from "@/components/site/MobileMenu";
 import { QuickNav } from "@/components/site/QuickNav";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <QuickNav />
         <MobileMenu />
+        <CookieBanner />
         <Cursor />
       </body>
     </html>

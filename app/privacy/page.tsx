@@ -110,6 +110,9 @@ export default function Privacy() {
           </a>
           .
         </p>
+        <p>
+          Our <Link href={routes.cookies}>Cookie Policy</Link> lists every cookie we use and how to change your choice at any time.
+        </p>
       </LegalSection>
 
       <LegalSection n="05" id="how-long-we-keep-it" title="How long we keep it">
