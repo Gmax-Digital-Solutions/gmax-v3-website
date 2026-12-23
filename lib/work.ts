@@ -44,7 +44,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["06"] as const).map(
+const placeholders = (["07"] as const).map(
   (n) =>
     ({
       n,
@@ -337,6 +337,65 @@ export const DEMOS: Demo[] = [
       "Separate pages for repairs, new systems and prices, plus local SEO basics, so people searching in your area can find you.",
       "Repairs, new systems and prices each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "“Get someone out” buttons on every page lead to one short booking form, with the problem already picked if they chose one.",
+      "Every booking can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "occasion",
+    n: "06",
+    type: "Business website",
+    niche: "med-spas",
+    name: "Occasion",
+    oneLine: "A med spa site that opens with the event, not the treatment: name the day, and it counts back to when to start.",
+    bestFor: "Med spas with clients getting ready for an event",
+    liveUrl: "https://med-spa-occasion.vercel.app",
+    host: "med-spa-occasion.vercel.app",
+    screenshot: "/images/work/occasion-full.jpg",
+    desktopShot: "/images/work/occasion-desktop.jpg",
+    mobileShot: "/images/work/occasion-mobile.jpg",
+    concept: true,
+    // Captured by npm run capture:demo -- --demo=occasion (the "Make it yours" demo button and panel are hidden in the shots).
+    // "The date" is a section of the home page (section#date), shot where it sits rather than at the top.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/occasion/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/occasion/pages/home-mobile.jpg", device: "mobile" },
+      { label: "The date", path: "/#date", shot: "/images/work/occasion/pages/date.jpg" },
+      { label: "Occasions", path: "/occasions", shot: "/images/work/occasion/pages/occasions.jpg" },
+      { label: "The menu", path: "/menu", shot: "/images/work/occasion/pages/menu.jpg" },
+      { label: "Who you’ll meet", path: "/people", shot: "/images/work/occasion/pages/people.jpg" },
+      { label: "Book", path: "/book", shot: "/images/work/occasion/pages/book.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: clinic details, occasions, treatments, prices and wording edited in one place"],
+      ["Date planner", "Visitors pick the day on a calendar and see when to come in, when to try something new and when to stop"],
+      ["Treatment menu", "Sorted by how long each treatment needs, with a filter that fades what there isn’t time for"],
+      ["Booking", "An invitation that fills in as people answer. The occasion and date carry over. Optional email alerts (Resend)"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 23, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // performance 89, 90, 90; accessibility 100 in all three, 26 of 26 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 26/26"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Pages for occasions, treatments and the team, plus local SEO basics, so people searching in your area can find you.",
+      "The Occasions page and the treatment menu each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "The date planner and the “Plan the…” buttons lead to one short booking form, with the occasion already picked.",
       "Every booking can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [

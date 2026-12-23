@@ -21,13 +21,13 @@ test.describe("Work: Palmgate demo", () => {
 
   test("grid lists only demos with real content; every niche filter shows, with counts", async ({ page }) => {
     await page.goto("/work");
-    await expect(page.locator("article.wk")).toHaveCount(5);
-    await expect(page.getByText("[Demo name 06]")).toHaveCount(0);
-    await expect(page.getByText("Showing 5 websites", { exact: true })).toBeAttached();
+    await expect(page.locator("article.wk")).toHaveCount(6);
+    await expect(page.getByText("[Demo name 07]")).toHaveCount(0);
+    await expect(page.getByText("Showing 6 websites", { exact: true })).toBeAttached();
     const filters = page.getByRole("group", { name: "Filter websites" }).getByRole("button");
     await expect(filters).toHaveText([
-      /^All\s*5$/,
-      /^Med spas\s*1$/,
+      /^All\s*6$/,
+      /^Med spas\s*2$/,
       /^Real estate\s*1$/,
       /^Builders & remodelers\s*1$/,
       /^Home services\s*1$/,
@@ -48,15 +48,15 @@ test.describe("Work: Palmgate demo", () => {
         .toBe("1");
     };
     await page.goto("/work");
-    await shown(5, "Palmgate Business Advisors");
+    await shown(6, "Palmgate Business Advisors");
     const group = page.getByRole("group", { name: "Filter websites" });
     const steps: [string, number, string][] = [
-      ["Med spas", 1, "Breezeway Skin Clinic"],
+      ["Med spas", 2, "Breezeway Skin Clinic"],
       ["Real estate", 1, "Freeboard"],
       ["Builders & remodelers", 1, "Chalkline"],
       ["Home services", 1, "Seventy-four"],
       ["Business brokers", 1, "Palmgate Business Advisors"],
-      ["All", 5, "Palmgate Business Advisors"],
+      ["All", 6, "Palmgate Business Advisors"],
     ];
     for (const [name, count, first] of steps) {
       await group.getByRole("button", { name: new RegExp(`^${name}`) }).click();
@@ -110,7 +110,7 @@ test.describe("Work: niche filters", () => {
     await expect(page).toHaveURL(/\/work\?niche=business-brokers$/);
     // Back to All removes the parameter
     await filter(page, "All").click();
-    await expect(page.locator("article.wk")).toHaveCount(5);
+    await expect(page.locator("article.wk")).toHaveCount(6);
     await expect(page).toHaveURL(/\/work$/);
   });
 
@@ -154,7 +154,7 @@ test.describe("Work: niche filters", () => {
   test("an unknown ?niche falls back to All", async ({ page }) => {
     await page.goto("/work?niche=space-tourism");
     await expect(filter(page, "All")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article.wk")).toHaveCount(5);
+    await expect(page.locator("article.wk")).toHaveCount(6);
     await expect(page).toHaveURL(/\/work$/);
   });
 
@@ -365,8 +365,8 @@ test.describe("Work: Seventy-four demo", () => {
     await expect(page.getByText("One-hour windows: pick a window, see who’s coming. Optional email alerts (Resend)")).toBeVisible();
     await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 26/26")).toBeVisible();
     await expect(page.getByText("Request a quote")).toBeVisible();
-    // demo-06 is still a placeholder, so there is no "Next website" link
-    await expect(page.getByText("Next website")).toHaveCount(0);
+    // The next demo (Occasion) is real, so the "Next website" link shows and goes to it
+    await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/occasion");
     await expect(page.locator("main")).not.toContainText("[");
   });
 
@@ -380,6 +380,66 @@ test.describe("Work: Seventy-four demo", () => {
     await expect(strip.locator(".pg-url").nth(1)).toHaveText("home-services-sigma-five.vercel.app/#doing");
     await expect(strip.locator(".pg-url").nth(4)).toHaveText("home-services-sigma-five.vercel.app/prices");
     await expect(strip.getByRole("img", { name: "Seventy-four: Book page" })).toHaveCount(1);
+  });
+});
+
+test.describe("Work: Occasion demo", () => {
+  test("card shows the real demo and links to its page", async ({ page }) => {
+    await page.goto("/work");
+    const card = page.locator("article.wk").nth(5);
+    await expect(card.locator(".wk-url")).toHaveText("med-spa-occasion.vercel.app");
+    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /occasion-full/);
+    await expect(card.getByRole("heading", { name: "Occasion" })).toBeVisible();
+    await expect(card.getByText("Business website · Med spas with clients getting ready for an event")).toBeVisible();
+    await expect(card.getByText("Request a quote")).toBeVisible();
+    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/occasion");
+  });
+
+  test("Med spas lists both med spa demos, Breezeway first", async ({ page }) => {
+    await page.goto("/work?niche=med-spas");
+    await expect(page.locator("article.wk")).toHaveCount(2);
+    await expect(page.locator("article.wk").nth(0).getByRole("heading", { name: "Breezeway Skin Clinic" })).toBeVisible();
+    await expect(page.locator("article.wk").nth(1).getByRole("heading", { name: "Occasion" })).toBeVisible();
+    await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
+  });
+
+  test("detail page embeds the live site and resizes it", async ({ page }) => {
+    await page.goto("/work/occasion");
+    await expect(page).toHaveTitle(/Occasion · Demo website/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Occasion");
+    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+
+    const frame = page.locator('iframe[title="Occasion live demo"]');
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame).toHaveAttribute("src", "https://med-spa-occasion.vercel.app");
+    await expect(frame).not.toHaveAttribute("sandbox", /.*/);
+
+    const open = page.getByRole("link", { name: "Open ↗" });
+    await expect(open).toHaveAttribute("href", "https://med-spa-occasion.vercel.app");
+    await expect(open).toHaveAttribute("target", "_blank");
+    await expect(open).toHaveAttribute("rel", "noopener");
+
+    await page.getByRole("button", { name: "Mobile" }).click();
+    await expect.poll(async () => (await frame.boundingBox())?.width).toBeLessThanOrEqual(400);
+
+    await expect(page.getByText(/^Visitors pick the day on a calendar/)).toBeVisible();
+    await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 26/26")).toBeVisible();
+    await expect(page.getByText("Request a quote")).toBeVisible();
+    // demo-07 is still a placeholder, so there is no "Next website" link
+    await expect(page.getByText("Next website")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("[");
+  });
+
+  test("page strip shows every captured page in order, with real addresses", async ({ page }) => {
+    await page.goto("/work/occasion");
+    const strip = page.locator(".pg-strip");
+    await strip.scrollIntoViewIfNeeded();
+    await expect(strip.locator("figure")).toHaveCount(7);
+    await expect(strip.locator(".pg-phone")).toHaveCount(1);
+    await expect(strip.locator(".pg-url").first()).toHaveText("med-spa-occasion.vercel.app");
+    await expect(strip.locator(".pg-url").nth(1)).toHaveText("med-spa-occasion.vercel.app/#date");
+    await expect(strip.getByRole("img", { name: "Occasion: Book page" })).toHaveCount(1);
   });
 });
 
@@ -428,7 +488,7 @@ test.describe("Work: depth scene slideshow", () => {
     await page.goto("/work");
     const s = scene(page);
     await s.caption.scrollIntoViewIfNeeded();
-    await expect(s.region.locator(".ds-dot")).toHaveCount(5);
+    await expect(s.region.locator(".ds-dot")).toHaveCount(6);
     await s.dot("Freeboard").click();
     await expect(s.shots.nth(0)).toHaveAttribute("src", /freeboard-desktop/);
     await expect(s.shots.nth(1)).toHaveAttribute("src", /freeboard-mobile/);
@@ -477,7 +537,7 @@ test.describe("Work: Palmgate page strip", () => {
   });
 
   test("other demos keep the strip placeholder", async ({ page }) => {
-    await page.goto("/work/demo-06");
+    await page.goto("/work/demo-07");
     await expect(page.locator(".pg-strip")).toHaveCount(0);
     await expect(page.getByText("[YOUR PRICE]")).toBeVisible();
     await expect(page.getByText("Next website")).toBeVisible();

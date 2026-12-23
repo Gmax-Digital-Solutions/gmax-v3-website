@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -108,6 +108,22 @@ const DEMOS = {
       body > [data-demo-banner] { display: none !important; }
     `,
   },
+  occasion: {
+    base: "https://med-spa-occasion.vercel.app",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      // The date planner: a section of the home page (section#date), shot where it sits.
+      { name: "date", path: "/", anchor: "#date" },
+      { name: "occasions", path: "/occasions" },
+      { name: "menu", path: "/menu" },
+      { name: "people", path: "/people" },
+      { name: "book", path: "/book?for=wedding" },
+    ],
+    // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+    `,
+  },
 };
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -162,7 +178,8 @@ async function slowScroll(page, { step = 300, pause = 120, settle = 1500 } = {})
   await page
     .evaluate(async () => {
       await document.fonts.ready;
-      const pending = [...document.images].filter((i) => !i.complete);
+      // Images hidden at this width never load, so don't wait for them.
+      const pending = [...document.images].filter((i) => !i.complete && i.getClientRects().length);
       await Promise.all(pending.map((i) => new Promise((r) => (i.onload = i.onerror = r))));
     })
     .catch(() => {});
