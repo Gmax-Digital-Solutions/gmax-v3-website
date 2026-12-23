@@ -11,6 +11,7 @@ import { ImDepth } from "@/components/immersive/ImDepth";
 import { HowItWorks } from "@/components/work/HowItWorks";
 import { WorkCatalog } from "@/components/work/WorkGrid";
 import { routes } from "@/lib/links";
+import { NICHE_PRE_PAINT_SCRIPT } from "@/lib/work";
 import "@/components/work/work.css";
 
 export const metadata: Metadata = {
@@ -25,6 +26,8 @@ export default function Work() {
   return (
     <>
       <main id="main">
+        {/* Applies a ?niche= deep link before first paint (see NICHE_PRE_PAINT_SCRIPT in lib/work.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: NICHE_PRE_PAINT_SCRIPT }} />
         <WorkCatalog
           hero={
             <>

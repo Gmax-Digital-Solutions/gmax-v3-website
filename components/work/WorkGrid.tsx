@@ -2,28 +2,59 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { Btn } from "@/components/site/Btn";
 import { routes } from "@/lib/links";
 import { hasFinePointer, prefersReducedMotion } from "@/lib/motion";
-import { LISTED, VISIBLE_FILTERS as FILTERS, demoBestFor, demoHref, demoName } from "@/lib/work";
+import { FILTERS, demoBestFor, demoHref, demoName, demosFor, filterIndex } from "@/lib/work";
 
-const count = (type?: string) => (type ? LISTED.filter((d) => d.type === type).length : LISTED.length);
+/** Niche filters with no listed demos yet: each gets an empty state. */
+const EMPTY = FILTERS.filter((f) => f.niche && demosFor(f).length === 0);
 
-/** Hero (passed in, server-rendered) + filter pills, then the demo grid. They share the active filter. */
+/**
+ * Hero (passed in, server-rendered) + filter pills, then the demo grid. They share the active filter.
+ * The filter lives in the URL as ?niche=<slug> (no reload), so a niche can be linked to directly.
+ */
 export function WorkCatalog({ hero }: { hero: ReactNode }) {
-  const [active, setActive] = useState(0);
+  // ?niche= from the address. The page is pre-rendered with "All" (server snapshot null); the first client render
+  // after hydration picks up the deep link. A click then takes over (`picked`), so the address is only read on load.
+  const urlNiche = useSyncExternalStore(noSubscribe, readNiche, () => null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const active = picked ?? filterIndex(urlNiche);
+
+  // An unknown ?niche= value falls back to All (filterIndex gives 0): drop it from the address too.
+  useEffect(() => {
+    if (picked === null && urlNiche !== null && filterIndex(urlNiche) === 0) writeNiche(undefined);
+  }, [picked, urlNiche]);
+
+  const pick = (i: number) => {
+    setPicked(i);
+    writeNiche(FILTERS[i].slug);
+  };
+
   return (
     <>
       <section className="flex flex-col gap-[clamp(56px,7vw,104px)] px-gutter pt-6 pb-18">
         {hero}
-        <WorkFilter active={active} onPick={setActive} />
+        <WorkFilter active={active} onPick={pick} />
       </section>
       <section className="px-gutter pb-section" aria-label="Demo websites">
-        <DemoGrid active={active} />
+        {/* Until a click, a change can only be the jump to a deep-linked niche on load: that swap skips the fade. */}
+        <DemoGrid active={active} instant={picked === null} />
       </section>
     </>
   );
+}
+
+const noSubscribe = () => () => {};
+const readNiche = () => new URLSearchParams(window.location.search).get("niche");
+
+/** Puts ?niche=<slug> in the address (or removes it for All) without a reload or a new history entry. */
+function writeNiche(slug: string | undefined) {
+  const url = new URL(window.location.href);
+  if (slug) url.searchParams.set("niche", slug);
+  else url.searchParams.delete("niche");
+  window.history.replaceState(window.history.state, "", url);
 }
 
 /** Filter pills with a sliding highlight. */
@@ -46,12 +77,27 @@ function WorkFilter({ active, onPick }: { active: number; onPick: (i: number) =>
     };
   }, [active]);
 
+  // When the row scrolls sideways (narrow screens), bring the active filter into view, e.g. a deep link to the last niche.
+  // Only when the active filter changes (not on mount, resize or the timer above), so it can't undo the visitor's own swipe.
+  const shownActive = useRef(active);
+  useEffect(() => {
+    if (shownActive.current === active) return;
+    shownActive.current = active;
+    const el = box.current;
+    const b = el?.querySelectorAll("button")[active];
+    if (!el || !b || el.scrollWidth <= el.clientWidth) return;
+    const left = b.offsetLeft - 6;
+    const right = b.offsetLeft + b.offsetWidth + 6 - el.clientWidth;
+    if (el.scrollLeft > left) el.scrollLeft = left;
+    else if (el.scrollLeft < right) el.scrollLeft = right;
+  }, [active]);
+
   return (
     <div ref={box} className="flt" role="group" aria-label="Filter websites" data-load="" style={{ ["--d" as string]: "950ms" }}>
       <span className="flt-pill" aria-hidden="true" style={pill ?? { left: 6, width: 0 }} />
       {FILTERS.map((f, i) => (
         <button key={f.label} type="button" className="mono" aria-pressed={i === active} onClick={() => onPick(i)}>
-          {f.label} <sup>{count(f.type)}</sup>
+          {f.label} <sup>{demosFor(f).length}</sup>
         </button>
       ))}
     </div>
@@ -59,7 +105,7 @@ function WorkFilter({ active, onPick }: { active: number; onPick: (i: number) =>
 }
 
 /** Demo website cards. A filter change fades the cards out, swaps the list, then the new ones rise in. */
-function DemoGrid({ active }: { active: number }) {
+function DemoGrid({ active, instant }: { active: number; instant: boolean }) {
   const grid = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(active);
   const tilted = useRef<HTMLElement | null>(null);
@@ -67,12 +113,19 @@ function DemoGrid({ active }: { active: number }) {
   useEffect(() => {
     if (active === shown) return;
     const el = grid.current;
-    const reduce = prefersReducedMotion();
+    const reduce = prefersReducedMotion() || instant;
     // "out" is toggled on the DOM, not through className, so React never wipes the reveal's "is-in" class.
     if (!reduce) el?.classList.add("out");
     const t = setTimeout(() => setShown(active), reduce ? 0 : 260);
     return () => clearTimeout(t);
-  }, [active, shown]);
+  }, [active, shown, instant]);
+
+  // A ?niche= deep link was shown before hydration by a temporary style (NICHE_PRE_PAINT_SCRIPT). Remove it once React
+  // shows the same filter (same commit, before paint, so nothing moves), or as soon as the visitor picks a filter.
+  useLayoutEffect(() => {
+    const pre = document.getElementById("wk-pre");
+    if (pre && (!instant || FILTERS[shown].slug === new URLSearchParams(window.location.search).get("niche"))) pre.remove();
+  }, [shown, instant]);
 
   // After a swap the new cards are in the DOM while the grid is still "out" (hidden). Flush that style,
   // then drop "out" so they transition in, staggered by --i.
@@ -102,8 +155,8 @@ function DemoGrid({ active }: { active: number }) {
     tilted.current = null;
   };
 
-  const type = FILTERS[shown].type;
-  const list = LISTED.filter((d) => !type || d.type === type);
+  const filter = FILTERS[shown];
+  const list = demosFor(filter);
 
   return (
     <>
@@ -111,8 +164,20 @@ function DemoGrid({ active }: { active: number }) {
         Showing {list.length} {list.length === 1 ? "website" : "websites"}
       </p>
       <div ref={grid} className="wk-grid" data-reveal="" onPointerMove={tilt} onPointerLeave={untilt}>
+        {/* Empty niche: an invitation in place of cards (it fades like a card). Never fake cards. One is rendered per empty
+            niche and only the active one is shown, so a ?niche= deep link can show it before hydration (NICHE_PRE_PAINT_SCRIPT). */}
+        {EMPTY.map((f) => (
+          <div key={f.slug} className="wk wk-none" data-empty={f.slug} hidden={f !== filter} style={{ ["--i" as string]: 0 }}>
+            <p className="disp wk-name text-canvas">No {f.one ?? f.label.toLowerCase()} demo yet.</p>
+            <p className="m-0 text-[18px] leading-7 text-indigo-300">
+              <Link href={routes.contact} className="text-teal underline underline-offset-4 hover:text-canvas">
+                We can build yours first.
+              </Link>
+            </p>
+          </div>
+        ))}
         {list.map((d, i) => (
-          <article key={d.slug} className="wk" style={{ ["--i" as string]: i }}>
+          <article key={d.slug} className="wk" data-niche={d.niche} style={{ ["--i" as string]: i }}>
             <Link className="wk-frame" href={demoHref(d)} data-cursor="view" data-cursor-label="Preview" aria-label={`Preview ${d.name ?? `demo website ${d.n}`}`}>
               <span className="wk-bar" aria-hidden="true">
                 <i />

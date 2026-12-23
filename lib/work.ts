@@ -5,10 +5,14 @@
  */
 export type DemoType = "Business website" | "Online store" | "Landing page";
 
+/** The niche a demo is built for. Drives the /work filters (and the ?niche= deep link). */
+export type Niche = "med-spas" | "real-estate" | "builders" | "home-services" | "business-brokers";
+
 export type Demo = {
   slug: string;
   n: string;
   type: DemoType;
+  niche: Niche;
   /** Real demo fields (optional). */
   name?: string;
   oneLine?: string;
@@ -39,12 +43,14 @@ export type Demo = {
 
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
+// Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
 const placeholders = (["03", "04", "05", "06"] as const).map(
   (n, i) =>
     ({
       n,
       slug: `demo-${n}`,
       type: (["Business website", "Landing page", "Online store", "Business website"] as const)[i],
+      niche: (["real-estate", "builders", "home-services", "real-estate"] as const)[i],
     }) as Demo,
 );
 
@@ -53,6 +59,7 @@ export const DEMOS: Demo[] = [
     slug: "palmgate",
     n: "01",
     type: "Business website",
+    niche: "business-brokers",
     name: "Palmgate Business Advisors",
     oneLine: "A confidential brokerage website that turns business owners into valuation requests and buyers into NDA requests.",
     bestFor: "Business brokers and M&A advisors",
@@ -111,6 +118,7 @@ export const DEMOS: Demo[] = [
     slug: "breezeway",
     n: "02",
     type: "Business website",
+    niche: "med-spas",
     name: "Breezeway Skin Clinic",
     oneLine: "A calm med spa website that explains every treatment plainly and turns visitors into first-visit bookings.",
     bestFor: "Med spas and aesthetic clinics",
@@ -166,19 +174,47 @@ export const DEMOS: Demo[] = [
   ...placeholders,
 ];
 
-/** Filter labels on /work, and the demo type each one shows. */
-export const FILTERS: { label: string; type?: DemoType }[] = [
+/**
+ * Filters on /work, in order. "All" lists every demo; each niche lists only its own. Every niche shows,
+ * even with no demos yet (count 0, and an empty state that invites them to be first).
+ * `slug` is the ?niche= value in the URL; `one` names a single demo in the empty state ("No med spa demo yet.").
+ */
+export type WorkFilter = { label: string; niche?: Niche; slug?: Niche; one?: string };
+
+export const FILTERS: WorkFilter[] = [
   { label: "All" },
-  { label: "Business websites", type: "Business website" },
-  { label: "Online stores", type: "Online store" },
-  { label: "Landing pages", type: "Landing page" },
+  { label: "Med spas", niche: "med-spas", slug: "med-spas", one: "med spa" },
+  { label: "Real estate", niche: "real-estate", slug: "real-estate", one: "real estate" },
+  { label: "Builders & remodelers", niche: "builders", slug: "builders", one: "builder or remodeler" },
+  { label: "Home services", niche: "home-services", slug: "home-services", one: "home services" },
+  { label: "Business brokers", niche: "business-brokers", slug: "business-brokers", one: "business broker" },
 ];
 
 /** Demos shown in the /work grid: only those with real content. Placeholders keep their data (and detail page) until then. */
 export const LISTED: Demo[] = DEMOS.filter((d) => d.name);
 
-/** Filters that have at least one listed demo ("All" always shows). */
-export const VISIBLE_FILTERS = FILTERS.filter((f) => !f.type || LISTED.some((d) => d.type === f.type));
+/** Listed demos for a filter ("All" or no niche: every listed demo). */
+export const demosFor = (f: WorkFilter) => (f.niche ? LISTED.filter((d) => d.niche === f.niche) : LISTED);
+
+/** Index into FILTERS for a ?niche= value. Missing or unknown values fall back to All (0). */
+export const filterIndex = (slug: string | null | undefined) => Math.max(0, FILTERS.findIndex((f) => f.slug && f.slug === slug));
+
+/**
+ * /work is pre-rendered with "All", so a ?niche= deep link would otherwise swap the grid after hydration and shift the
+ * page. This inline script runs while the HTML is parsed (before the grid, before first paint) and, for a known niche,
+ * adds a <style id="wk-pre"> that shows only that niche's cards ([data-niche]) and its empty state ([data-empty]).
+ * WorkGrid removes it once React shows the same filter, so nothing moves.
+ */
+const PRE_PAINT_CSS = Object.fromEntries(
+  FILTERS.filter((f) => f.slug).map((f) => [
+    f.slug,
+    `.wk-grid>[data-niche]:not([data-niche="${f.slug}"]),.wk-grid>[data-empty]:not([data-empty="${f.slug}"]){display:none!important}` +
+      `.wk-grid>[data-empty="${f.slug}"]{display:flex!important}`,
+  ]),
+);
+export const NICHE_PRE_PAINT_SCRIPT =
+  `(function(){try{var m=${JSON.stringify(PRE_PAINT_CSS)};var s=new URLSearchParams(location.search).get("niche");` +
+  `if(s&&Object.prototype.hasOwnProperty.call(m,s)){var e=document.createElement("style");e.id="wk-pre";e.textContent=m[s];document.head.appendChild(e)}}catch(e){}})()`;
 
 export const demoHref = (d: Demo) => `/work/${d.slug}`;
 export const demoName = (d: Demo) => d.name ?? `[Demo name ${d.n}]`;

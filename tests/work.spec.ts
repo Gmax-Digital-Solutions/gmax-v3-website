@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+// Every test starts as a visitor who already chose cookies, so the cookie banner (bottom of the screen on phones)
+// doesn't sit over the filter buttons and catch taps meant for them.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("gx-consent", JSON.stringify({ v: 1, analytics: false, at: "2026-12-22T00:00:00.000Z" })));
+});
+
 test.describe("Work: Palmgate demo", () => {
   test("card shows the real demo and links to its page", async ({ page }) => {
     await page.goto("/work");
@@ -13,27 +19,49 @@ test.describe("Work: Palmgate demo", () => {
     await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/palmgate");
   });
 
-  test("grid lists only demos with real content, and filters with results", async ({ page }) => {
+  test("grid lists only demos with real content; every niche filter shows, with counts", async ({ page }) => {
     await page.goto("/work");
     await expect(page.locator("article.wk")).toHaveCount(2);
     await expect(page.getByText("[Demo name 03]")).toHaveCount(0);
     await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
     const filters = page.getByRole("group", { name: "Filter websites" }).getByRole("button");
-    await expect(filters).toHaveText([/All\s*2/, /Business websites\s*2/]);
+    await expect(filters).toHaveText([
+      /^All\s*2$/,
+      /^Med spas\s*1$/,
+      /^Real estate\s*0$/,
+      /^Builders & remodelers\s*0$/,
+      /^Home services\s*0$/,
+      /^Business brokers\s*1$/,
+    ]);
+    await expect(filters.first()).toHaveAttribute("aria-pressed", "true");
   });
 
   test("cards actually fade in, on load, after scrolling and after every filter", async ({ page }) => {
-    // toBeVisible() ignores opacity, so check the computed value
-    const shown = async () => {
-      const card = page.locator("article.wk").first();
-      await card.scrollIntoViewIfNeeded();
-      await expect.poll(() => card.evaluate((el) => getComputedStyle(el).opacity), { timeout: 5000 }).toBe("1");
+    // toBeVisible() ignores opacity, so check the computed value. An empty niche fades its empty state in instead.
+    // Wait for the swap (item count and first item's text) before reading opacity, so the old cards fading out don't count.
+    const shown = async (count: number, first: string) => {
+      const items = page.locator(".wk-grid > .wk:visible");
+      await expect(items).toHaveCount(count);
+      await expect(items.first()).toContainText(first);
+      await expect
+        .poll(() => items.first().evaluate((el) => (el.scrollIntoView({ block: "center" }), getComputedStyle(el).opacity)), { timeout: 5000 })
+        .toBe("1");
     };
     await page.goto("/work");
-    await shown();
-    for (const name of [/Business websites/, /^All/]) {
-      await page.getByRole("button", { name }).click();
-      await shown();
+    await shown(2, "Palmgate Business Advisors");
+    const group = page.getByRole("group", { name: "Filter websites" });
+    const steps: [string, number, string][] = [
+      ["Med spas", 1, "Breezeway Skin Clinic"],
+      ["Real estate", 1, "No real estate demo yet."],
+      ["Builders & remodelers", 1, "No builder or remodeler demo yet."],
+      ["Home services", 1, "No home services demo yet."],
+      ["Business brokers", 1, "Palmgate Business Advisors"],
+      ["All", 2, "Palmgate Business Advisors"],
+    ];
+    for (const [name, count, first] of steps) {
+      await group.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+      await expect(group.getByRole("button", { name: new RegExp(`^${name}`) })).toHaveAttribute("aria-pressed", "true");
+      await shown(count, first);
     }
   });
 
@@ -64,6 +92,61 @@ test.describe("Work: Palmgate demo", () => {
     await expect(page.getByText("Next website")).toBeVisible();
     await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/breezeway");
     await expect(page.locator("main")).not.toContainText("[");
+  });
+});
+
+test.describe("Work: niche filters", () => {
+  const filter = (page: import("@playwright/test").Page, name: string) =>
+    page.getByRole("group", { name: "Filter websites" }).getByRole("button", { name: new RegExp(`^${name}`) });
+
+  test("Business brokers shows only Palmgate, and writes ?niche= to the address", async ({ page }) => {
+    await page.goto("/work");
+    await filter(page, "Business brokers").click();
+    await expect(filter(page, "Business brokers")).toHaveAttribute("aria-pressed", "true");
+    await expect(filter(page, "All")).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("article.wk")).toHaveCount(1);
+    await expect(page.locator("article.wk").getByRole("heading", { name: "Palmgate Business Advisors" })).toBeVisible();
+    await expect(page.getByText("Showing 1 website", { exact: true })).toBeAttached();
+    await expect(page).toHaveURL(/\/work\?niche=business-brokers$/);
+    // Back to All removes the parameter
+    await filter(page, "All").click();
+    await expect(page.locator("article.wk")).toHaveCount(2);
+    await expect(page).toHaveURL(/\/work$/);
+  });
+
+  test("an empty niche shows the empty state with a /contact link, and no cards", async ({ page }) => {
+    await page.goto("/work");
+    await filter(page, "Real estate").click();
+    await expect(page.locator("article.wk")).toHaveCount(0);
+    await expect(page.getByText("No real estate demo yet.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "We can build yours first." })).toHaveAttribute("href", "/contact");
+    await expect(page.getByText("Showing 0 websites", { exact: true })).toBeAttached();
+    await expect(page).toHaveURL(/\?niche=real-estate$/);
+  });
+
+  test("/work?niche=business-brokers opens with that filter active", async ({ page }) => {
+    await page.goto("/work?niche=business-brokers");
+    await expect(filter(page, "Business brokers")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("article.wk")).toHaveCount(1);
+    await expect(page.locator("article.wk").getByRole("heading", { name: "Palmgate Business Advisors" })).toBeVisible();
+    await expect(page.getByText("Showing 1 website", { exact: true })).toBeAttached();
+  });
+
+  test("an unknown ?niche falls back to All", async ({ page }) => {
+    await page.goto("/work?niche=space-tourism");
+    await expect(filter(page, "All")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("article.wk")).toHaveCount(2);
+    await expect(page).toHaveURL(/\/work$/);
+  });
+
+  test("filters work from the keyboard", async ({ page }) => {
+    await page.goto("/work");
+    await filter(page, "All").focus();
+    await page.keyboard.press("Tab");
+    await expect(filter(page, "Med spas")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(filter(page, "Med spas")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("article.wk").getByRole("heading", { name: "Breezeway Skin Clinic" })).toBeVisible();
   });
 });
 

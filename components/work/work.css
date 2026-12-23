@@ -1,9 +1,12 @@
 /* ===== Work (design/Work.dc.html) ===== */
 
 /* filter with a sliding pill */
-.flt { position: relative; display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 6px; border-radius: 999px; border: 1px solid #25276e; background: rgba(18, 19, 29, .6); align-self: flex-start; }
+/* One row always: when the six niche filters don't fit (tablets, phones) the pill scrolls sideways instead of wrapping
+   into a tall oval. The highlight is positioned inside it, so it scrolls with the buttons. */
+.flt { position: relative; display: inline-flex; flex-wrap: nowrap; gap: 4px; padding: 6px; border-radius: 999px; border: 1px solid #25276e; background: rgba(18, 19, 29, .6); align-self: flex-start; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.flt::-webkit-scrollbar { display: none; }
 .flt-pill { position: absolute; top: 6px; height: 44px; border-radius: 999px; background: #f8f9ff; transition: left .6s var(--eo), width .6s var(--eo), top .6s var(--eo); }
-.flt button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: #b0beff; cursor: pointer; transition: color .4s; }
+.flt button { position: relative; z-index: 1; flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: #b0beff; cursor: pointer; transition: color .4s; }
 .flt button[aria-pressed="true"] { color: #090a13; }
 .flt button:hover { color: #f8f9ff; }
 .flt button[aria-pressed="true"]:hover { color: #090a13; }
