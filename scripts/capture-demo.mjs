@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -120,6 +120,23 @@ const DEMOS = {
       { name: "book", path: "/book?for=wedding" },
     ],
     // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+    `,
+  },
+  "stay-put": {
+    base: "https://home-remodeler-stay-put.vercel.app",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      // The taped list: a section of the home page (section#stays), shot where it sits.
+      { name: "stays", path: "/", anchor: "#stays" },
+      { name: "rooms", path: "/rooms" },
+      { name: "page-one", path: "/what-stays" },
+      { name: "living", path: "/living-through-it" },
+      { name: "people", path: "/who-comes-in" },
+      { name: "visit", path: "/visit" },
+    ],
+    // Same demo panel as the others: "Make it yours", in <body> with data-demo-banner.
     hide: `
       body > [data-demo-banner] { display: none !important; }
     `,

@@ -44,7 +44,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["07"] as const).map(
+const placeholders = (["08"] as const).map(
   (n) =>
     ({
       n,
@@ -397,6 +397,67 @@ export const DEMOS: Demo[] = [
       "The Occasions page and the treatment menu each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "The date planner and the “Plan the…” buttons lead to one short booking form, with the occasion already picked.",
       "Every booking can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "stay-put",
+    n: "07",
+    type: "Business website",
+    niche: "builders",
+    name: "Stay Put",
+    oneLine:
+      "A remodeler site that starts with your house number. Visitors type theirs, tape what they want to keep, and book a visit with both filled in.",
+    bestFor: "Remodelers who work in older, lived-in homes",
+    liveUrl: "https://home-remodeler-stay-put.vercel.app",
+    host: "home-remodeler-stay-put.vercel.app",
+    screenshot: "/images/work/stay-put-full.jpg",
+    desktopShot: "/images/work/stay-put-desktop.jpg",
+    mobileShot: "/images/work/stay-put-mobile.jpg",
+    concept: true,
+    // Captured by npm run capture:demo -- --demo=stay-put (the "Make it yours" demo button and panel are hidden in the shots).
+    // "The tape" is a section of the home page (section#stays), shot where it sits rather than at the top.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/stay-put/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/stay-put/pages/home-mobile.jpg", device: "mobile" },
+      { label: "The tape", path: "/#stays", shot: "/images/work/stay-put/pages/stays.jpg" },
+      { label: "Rooms", path: "/rooms", shot: "/images/work/stay-put/pages/rooms.jpg" },
+      { label: "What stays", path: "/what-stays", shot: "/images/work/stay-put/pages/page-one.jpg" },
+      { label: "Living through it", path: "/living-through-it", shot: "/images/work/stay-put/pages/living.jpg" },
+      { label: "Who comes in", path: "/who-comes-in", shot: "/images/work/stay-put/pages/people.jpg" },
+      { label: "Book a porch visit", path: "/visit", shot: "/images/work/stay-put/pages/visit.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: company details, rooms, prices, crew and wording edited in one place"],
+      ["House number", "Visitors type their own number. It appears over the door and follows them to every page"],
+      ["Interactive", "A tape list of what stays, a slider for what moving would cost, and a kitchen remodel week by week"],
+      ["Booking", "The number, rooms and tape carry over to one short form. Optional email alerts (Resend)"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 23, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // performance 100 and accessibility 100 in all three, 26 of 26 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 26/26"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Pages for rooms, the crew and what a remodel is like to live through, plus local SEO basics, so people searching in your area can find you.",
+      "The Rooms page and the week-by-week page each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "“Book a porch visit” buttons sit on every page and lead to one short form, with the visitor’s choices already in it.",
+      "Every visit request can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],

@@ -16,6 +16,8 @@
 .im-chip { display: inline-flex; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 16px; background: rgba(18, 19, 29, .72); border: 1px solid rgba(176, 190, 255, .22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #f8f9ff; font: 500 15px/20px var(--font-sans); box-shadow: 0 20px 50px rgba(0, 0, 0, .35); white-space: nowrap; }
 .im-chip i { width: 10px; height: 10px; border-radius: 50%; background: #2ed8c3; flex: none; }
 .im-chip em { font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; font-style: normal; color: #b0beff; margin-left: 6px; }
+/* Floating labels are decoration: let taps through to whatever they drift over (slideshow dots on phones). */
+.im-bob, .im-layer:has(> .im-bob) { pointer-events: none; }
 @keyframes im-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
 /* drift */
 .im-drift { display: flex; flex-direction: column; gap: 24px; overflow: hidden; }
