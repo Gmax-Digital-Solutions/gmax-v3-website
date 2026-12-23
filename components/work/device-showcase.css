@@ -43,3 +43,9 @@
   .ds-cap-txt { gap: 1px; }
   .ds-dots { margin-left: 2px; }
 }
+/* Small phones: five dots (120px) would reach "Lead capture ready" and the chip would take their taps. Pull the row left so
+   the last dot clears it, and lift the layer over the chips so a tap at a dot's edge still reaches the dot. */
+@media (max-width: 380px) {
+  .ds-cap-layer { left: 5%; z-index: 2; }
+  .ds-dots { margin-left: -8px; }
+}

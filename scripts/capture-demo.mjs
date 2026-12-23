@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -88,6 +88,26 @@ const DEMOS = {
       body > [data-demo-banner] { display: none !important; }
     `,
   },
+  "seventy-four": {
+    base: "https://home-services-sigma-five.vercel.app",
+    // Headings arrive swollen by the heat and tighten; the demo stops all motion within 5 s, so wait that long.
+    settle: 5000,
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      // The "What's it doing?" section of the home page (section#doing), not the first screen.
+      { name: "doing", path: "/", anchor: "#doing" },
+      { name: "repairs", path: "/repairs" },
+      { name: "new-systems", path: "/new-systems" },
+      { name: "prices", path: "/prices" },
+      { name: "about", path: "/about" },
+      { name: "book", path: "/book" },
+    ],
+    // The "Demo site. Make it yours" button (fixed) and, once opened, the "Make it yours" section: both sit directly in
+    // <body> with data-demo-banner, like Chalkline and Freeboard (source: src/components/demo/studio.tsx, Dec 23, 2026).
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+    `,
+  },
 };
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -96,7 +116,7 @@ if (!DEMOS[NAME]) {
   console.error(`Unknown demo "${NAME}". Use --demo=${Object.keys(DEMOS).join("|")}`);
   process.exit(1);
 }
-const { base: BASE, pages: PAGES, hide: HIDE } = DEMOS[NAME];
+const { base: BASE, pages: PAGES, hide: HIDE, settle: SETTLE } = DEMOS[NAME];
 const out = path.resolve("public/images/work");
 const MAX_H = 8000;
 const only = arg("only");
@@ -138,6 +158,14 @@ async function slowScroll(page, { step = 300, pause = 120, settle = 1500 } = {})
     [step, pause],
   );
   await page.waitForLoadState("networkidle").catch(() => {});
+  // Fonts and every image (lazy ones included, now that the scroll has reached them) before the shot.
+  await page
+    .evaluate(async () => {
+      await document.fonts.ready;
+      const pending = [...document.images].filter((i) => !i.complete);
+      await Promise.all(pending.map((i) => new Promise((r) => (i.onload = i.onerror = r))));
+    })
+    .catch(() => {});
   await page.waitForTimeout(settle);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(600);
@@ -146,7 +174,7 @@ async function slowScroll(page, { step = 300, pause = 120, settle = 1500 } = {})
 async function captureHero(browser) {
   const desk = await open(browser, { width: 1440, height: 900 });
   await desk.addStyleTag({ content: HIDE });
-  await slowScroll(desk);
+  await slowScroll(desk, SETTLE ? { settle: SETTLE } : undefined);
   await desk.screenshot({ path: path.join(out, `${NAME}-desktop.jpg`), type: "jpeg", quality: 82 });
 
   // The full page is shot with reduced motion, so scroll effects (iris, pins, reveals) show their final state.
@@ -169,6 +197,7 @@ async function captureHero(browser) {
 
   const phone = await open(browser, { width: 390, height: 844 });
   await phone.addStyleTag({ content: HIDE });
+  if (SETTLE) await slowScroll(phone, { settle: SETTLE });
   await phone.waitForTimeout(1500);
   await phone.screenshot({ path: path.join(out, `${NAME}-mobile.jpg`), type: "jpeg", quality: 82 });
 
@@ -193,6 +222,11 @@ async function capturePages(browser) {
       await load(page, BASE + s.path);
       await page.addStyleTag({ content: HIDE });
       await slowScroll(page, { step: 600, pause: 80, settle: 300 });
+      if (s.anchor) {
+        // A section shot: scroll its top to the top of the screen, then let it settle.
+        await page.evaluate((sel) => window.scrollTo(0, document.querySelector(sel).getBoundingClientRect().top + window.scrollY), s.anchor);
+        await page.waitForTimeout(SETTLE ?? 800);
+      }
       await page.waitForTimeout(800);
       const png = await page.screenshot({ type: "png" });
       await sharp(png).resize({ width: s.width }).jpeg({ quality: 80, mozjpeg: true }).toFile(path.join(dir, s.file));

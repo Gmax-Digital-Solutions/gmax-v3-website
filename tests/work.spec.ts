@@ -21,16 +21,16 @@ test.describe("Work: Palmgate demo", () => {
 
   test("grid lists only demos with real content; every niche filter shows, with counts", async ({ page }) => {
     await page.goto("/work");
-    await expect(page.locator("article.wk")).toHaveCount(4);
-    await expect(page.getByText("[Demo name 05]")).toHaveCount(0);
-    await expect(page.getByText("Showing 4 websites", { exact: true })).toBeAttached();
+    await expect(page.locator("article.wk")).toHaveCount(5);
+    await expect(page.getByText("[Demo name 06]")).toHaveCount(0);
+    await expect(page.getByText("Showing 5 websites", { exact: true })).toBeAttached();
     const filters = page.getByRole("group", { name: "Filter websites" }).getByRole("button");
     await expect(filters).toHaveText([
-      /^All\s*4$/,
+      /^All\s*5$/,
       /^Med spas\s*1$/,
       /^Real estate\s*1$/,
       /^Builders & remodelers\s*1$/,
-      /^Home services\s*0$/,
+      /^Home services\s*1$/,
       /^Business brokers\s*1$/,
     ]);
     await expect(filters.first()).toHaveAttribute("aria-pressed", "true");
@@ -48,15 +48,15 @@ test.describe("Work: Palmgate demo", () => {
         .toBe("1");
     };
     await page.goto("/work");
-    await shown(4, "Palmgate Business Advisors");
+    await shown(5, "Palmgate Business Advisors");
     const group = page.getByRole("group", { name: "Filter websites" });
     const steps: [string, number, string][] = [
       ["Med spas", 1, "Breezeway Skin Clinic"],
       ["Real estate", 1, "Freeboard"],
       ["Builders & remodelers", 1, "Chalkline"],
-      ["Home services", 1, "No home services demo yet."],
+      ["Home services", 1, "Seventy-four"],
       ["Business brokers", 1, "Palmgate Business Advisors"],
-      ["All", 4, "Palmgate Business Advisors"],
+      ["All", 5, "Palmgate Business Advisors"],
     ];
     for (const [name, count, first] of steps) {
       await group.getByRole("button", { name: new RegExp(`^${name}`) }).click();
@@ -110,17 +110,18 @@ test.describe("Work: niche filters", () => {
     await expect(page).toHaveURL(/\/work\?niche=business-brokers$/);
     // Back to All removes the parameter
     await filter(page, "All").click();
-    await expect(page.locator("article.wk")).toHaveCount(4);
+    await expect(page.locator("article.wk")).toHaveCount(5);
     await expect(page).toHaveURL(/\/work$/);
   });
 
-  test("an empty niche shows the empty state with a /contact link, and no cards", async ({ page }) => {
+  // Every niche has a demo now, so the empty state ("No … demo yet.") can't be reached with the real data.
+  test("Home services shows only Seventy-four, with no empty state", async ({ page }) => {
     await page.goto("/work");
     await filter(page, "Home services").click();
-    await expect(page.locator("article.wk")).toHaveCount(0);
-    await expect(page.getByText("No home services demo yet.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "We can build yours first." })).toHaveAttribute("href", "/contact");
-    await expect(page.getByText("Showing 0 websites", { exact: true })).toBeAttached();
+    await expect(page.locator("article.wk")).toHaveCount(1);
+    await expect(page.locator("article.wk").getByRole("heading", { name: "Seventy-four" })).toBeVisible();
+    await expect(page.getByText("No home services demo yet.")).toHaveCount(0);
+    await expect(page.getByText("Showing 1 website", { exact: true })).toBeAttached();
     await expect(page).toHaveURL(/\?niche=home-services$/);
   });
 
@@ -153,7 +154,7 @@ test.describe("Work: niche filters", () => {
   test("an unknown ?niche falls back to All", async ({ page }) => {
     await page.goto("/work?niche=space-tourism");
     await expect(filter(page, "All")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article.wk")).toHaveCount(4);
+    await expect(page.locator("article.wk")).toHaveCount(5);
     await expect(page).toHaveURL(/\/work$/);
   });
 
@@ -309,8 +310,8 @@ test.describe("Work: Freeboard demo", () => {
     await expect(page.getByText("Showing request and home-value forms with optional email alerts (Resend)")).toBeVisible();
     await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 27/27")).toBeVisible();
     await expect(page.getByText("Request a quote")).toBeVisible();
-    // demo-05 is still a placeholder, so there is no "Next website" link
-    await expect(page.getByText("Next website")).toHaveCount(0);
+    // The next demo (Seventy-four) is real, so the "Next website" link shows and goes to it
+    await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/seventy-four");
     await expect(page.locator("main")).not.toContainText("[");
   });
 
@@ -323,6 +324,62 @@ test.describe("Work: Freeboard demo", () => {
     await expect(strip.locator(".pg-url").first()).toHaveText("real-estate-xi-teal.vercel.app");
     await expect(strip.locator(".pg-url").nth(2)).toHaveText("real-estate-xi-teal.vercel.app/homes/the-point");
     await expect(strip.getByRole("img", { name: "Freeboard: Get picked up page" })).toHaveCount(1);
+  });
+});
+
+test.describe("Work: Seventy-four demo", () => {
+  test("card shows the real demo and links to its page", async ({ page }) => {
+    await page.goto("/work");
+    const card = page.locator("article.wk").nth(4);
+    await expect(card.locator(".wk-url")).toHaveText("home-services-sigma-five.vercel.app");
+    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /seventy-four-full/);
+    await expect(card.getByRole("heading", { name: "Seventy-four" })).toBeVisible();
+    await expect(card.getByText("Business website · Air conditioning and home service companies")).toBeVisible();
+    await expect(card.getByText("Request a quote")).toBeVisible();
+    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/seventy-four");
+  });
+
+  test("detail page embeds the live site and resizes it", async ({ page }) => {
+    await page.goto("/work/seventy-four");
+    await expect(page).toHaveTitle(/Seventy-four · Demo website/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seventy-four");
+    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("from 96° at the top to 74° at the bottom")).toBeVisible();
+
+    const frame = page.locator('iframe[title="Seventy-four live demo"]');
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame).toHaveAttribute("src", "https://home-services-sigma-five.vercel.app");
+    await expect(frame).not.toHaveAttribute("sandbox", /.*/);
+
+    const open = page.getByRole("link", { name: "Open ↗" });
+    await expect(open).toHaveAttribute("href", "https://home-services-sigma-five.vercel.app");
+    await expect(open).toHaveAttribute("target", "_blank");
+    await expect(open).toHaveAttribute("rel", "noopener");
+
+    await page.getByRole("button", { name: "Mobile" }).click();
+    await expect.poll(async () => (await frame.boundingBox())?.width).toBeLessThanOrEqual(400);
+
+    await expect(page.getByText(/^“What’s it doing\?”: visitors pick the problem/)).toBeVisible();
+    await expect(page.getByText(/^“Fix it, or replace it\?”: a quick check/)).toBeVisible();
+    await expect(page.getByText("One-hour windows: pick a window, see who’s coming. Optional email alerts (Resend)")).toBeVisible();
+    await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 26/26")).toBeVisible();
+    await expect(page.getByText("Request a quote")).toBeVisible();
+    // demo-06 is still a placeholder, so there is no "Next website" link
+    await expect(page.getByText("Next website")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("[");
+  });
+
+  test("page strip shows every captured page in order, with real addresses", async ({ page }) => {
+    await page.goto("/work/seventy-four");
+    const strip = page.locator(".pg-strip");
+    await strip.scrollIntoViewIfNeeded();
+    await expect(strip.locator("figure")).toHaveCount(8);
+    await expect(strip.locator(".pg-phone")).toHaveCount(1);
+    await expect(strip.locator(".pg-url").first()).toHaveText("home-services-sigma-five.vercel.app");
+    await expect(strip.locator(".pg-url").nth(1)).toHaveText("home-services-sigma-five.vercel.app/#doing");
+    await expect(strip.locator(".pg-url").nth(4)).toHaveText("home-services-sigma-five.vercel.app/prices");
+    await expect(strip.getByRole("img", { name: "Seventy-four: Book page" })).toHaveCount(1);
   });
 });
 
@@ -371,12 +428,26 @@ test.describe("Work: depth scene slideshow", () => {
     await page.goto("/work");
     const s = scene(page);
     await s.caption.scrollIntoViewIfNeeded();
-    await expect(s.region.locator(".ds-dot")).toHaveCount(4);
+    await expect(s.region.locator(".ds-dot")).toHaveCount(5);
     await s.dot("Freeboard").click();
     await expect(s.shots.nth(0)).toHaveAttribute("src", /freeboard-desktop/);
     await expect(s.shots.nth(1)).toHaveAttribute("src", /freeboard-mobile/);
     await expect(s.caption).toHaveText(/Freeboard\s*Real estate/i);
     await expect(s.caption).toHaveAttribute("href", "/work/freeboard");
+  });
+
+  test("includes Seventy-four, right after Freeboard", async ({ page }) => {
+    await page.goto("/work");
+    const s = scene(page);
+    await s.caption.scrollIntoViewIfNeeded();
+    await expect(s.region.locator(".ds-dot").nth(3)).toHaveAttribute("aria-label", "Show Freeboard");
+    await expect(s.region.locator(".ds-dot").nth(4)).toHaveAttribute("aria-label", "Show Seventy-four");
+    await s.dot("Seventy-four").click();
+    await expect(s.shots.nth(0)).toHaveAttribute("src", /seventy-four-desktop/);
+    await expect(s.shots.nth(1)).toHaveAttribute("src", /seventy-four-mobile/);
+    await expect(s.shots.nth(0)).toHaveAttribute("alt", "Seventy-four website on desktop");
+    await expect(s.caption).toHaveText(/Seventy-four\s*Home services/i);
+    await expect(s.caption).toHaveAttribute("href", "/work/seventy-four");
   });
 
   test.describe("with reduced motion", () => {
@@ -406,7 +477,7 @@ test.describe("Work: Palmgate page strip", () => {
   });
 
   test("other demos keep the strip placeholder", async ({ page }) => {
-    await page.goto("/work/demo-05");
+    await page.goto("/work/demo-06");
     await expect(page.locator(".pg-strip")).toHaveCount(0);
     await expect(page.getByText("[YOUR PRICE]")).toBeVisible();
     await expect(page.getByText("Next website")).toBeVisible();

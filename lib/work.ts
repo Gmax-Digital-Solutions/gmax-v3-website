@@ -44,13 +44,13 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["05", "06"] as const).map(
-  (n, i) =>
+const placeholders = (["06"] as const).map(
+  (n) =>
     ({
       n,
       slug: `demo-${n}`,
-      type: (["Online store", "Business website"] as const)[i],
-      niche: (["home-services", "real-estate"] as const)[i],
+      type: "Business website",
+      niche: "real-estate",
     }) as Demo,
 );
 
@@ -274,6 +274,70 @@ export const DEMOS: Demo[] = [
       "Separate pages for buying, selling and each listing give every Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "Showing requests and home-value forms sit where people decide, so interest turns into an enquiry.",
       "Every request can send an email alert so you reply quickly. Automatic replies and follow-up emails can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "seventy-four",
+    n: "05",
+    type: "Business website",
+    niche: "home-services",
+    name: "Seventy-four",
+    oneLine: "An AC company site that cools down as you scroll — from 96° at the top to 74° at the bottom.",
+    bestFor: "Air conditioning and home service companies",
+    liveUrl: "https://home-services-sigma-five.vercel.app",
+    host: "home-services-sigma-five.vercel.app",
+    screenshot: "/images/work/seventy-four-full.jpg",
+    desktopShot: "/images/work/seventy-four-desktop.jpg",
+    mobileShot: "/images/work/seventy-four-mobile.jpg",
+    concept: true,
+    // Captured by npm run capture:demo -- --demo=seventy-four (the "Make it yours" demo button and panel are hidden in the shots).
+    // "What's it doing?" is a section of the home page (section#doing), shot where it sits rather than at the top.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/seventy-four/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/seventy-four/pages/home-mobile.jpg", device: "mobile" },
+      { label: "What’s it doing?", path: "/#doing", shot: "/images/work/seventy-four/pages/doing.jpg" },
+      { label: "Repairs", path: "/repairs", shot: "/images/work/seventy-four/pages/repairs.jpg" },
+      { label: "New systems", path: "/new-systems", shot: "/images/work/seventy-four/pages/new-systems.jpg" },
+      { label: "Prices", path: "/prices", shot: "/images/work/seventy-four/pages/prices.jpg" },
+      { label: "Who we are", path: "/about", shot: "/images/work/seventy-four/pages/about.jpg" },
+      { label: "Book", path: "/book", shot: "/images/work/seventy-four/pages/book.jpg" },
+    ],
+    // The three features, listed as Technology rows like Chalkline's and Freeboard's "Interactive" row.
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: company details, prices, problems and wording edited in one place"],
+      [
+        "Problem guide",
+        "“What’s it doing?”: visitors pick the problem (warm air, not turning on, ice on the pipes, dripping…) and see what it likely is and what it usually costs to fix",
+      ],
+      ["Repair or replace", "“Fix it, or replace it?”: a quick check that gives an honest answer: fix it, replace it, or ask for both prices"],
+      ["Booking", "One-hour windows: pick a window, see who’s coming. Optional email alerts (Resend)"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 23, 2026 (Lighthouse 13.9 mobile, 3 runs): performance 92, 96, 76;
+      // accessibility 100 in all three, 26 of 26 applicable weighted audits passed (counted the same way as the others).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 26/26"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Separate pages for repairs, new systems and prices, plus local SEO basics, so people searching in your area can find you.",
+      "Repairs, new systems and prices each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "“Get someone out” buttons on every page lead to one short booking form, with the problem already picked if they chose one.",
+      "Every booking can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],
