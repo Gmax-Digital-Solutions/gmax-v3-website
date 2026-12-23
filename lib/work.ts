@@ -481,7 +481,7 @@ export const DEMOS: Demo[] = [
     niche: "real-estate",
     name: "On Foot",
     oneLine:
-      "A real estate site that sells what’s outside the front door. One orange line walks from each home to the coffee, the market and the pier.",
+      "A real estate site that sells what’s outside the front door. One orange line walks out of the front door to the coffee, the market and the pier.",
     bestFor: "Brokerages and agents in walkable neighborhoods",
     liveUrl: "https://real-estate-on-foot.vercel.app",
     host: "real-estate-on-foot.vercel.app",
@@ -504,7 +504,7 @@ export const DEMOS: Demo[] = [
     tech: [
       ["Framework", "Next.js 16 + React 19"],
       ["Content", "Config and content files, no database: homes, prices, walking times, neighborhoods and wording edited in one place"],
-      ["Interactive", "An orange walking line from each home to the coffee, market and pier, with walking times"],
+      ["Interactive", "An orange walking line that follows the scroll, homes that re-sort by what’s nearby, and a day-in-the-life slider"],
       ["Booking", "Up to three homes a visitor picks carry over to one short form. Optional email alerts (Resend)"],
       ["Motion", "GSAP + Lenis smooth scroll"],
       ["Hosting", "Vercel"],
@@ -514,7 +514,7 @@ export const DEMOS: Demo[] = [
     ],
     offer: { title: "Request a quote", note: "Your brand, content and domain" },
     marketing: [
-      "Every home and every neighborhood has its own page with the details buyers search for, plus local SEO basics.",
+      "Pages for homes, neighborhoods and selling, plus a page for a featured home and local SEO basics, so people searching in your area can find you.",
       "Separate pages for homes, neighborhoods and selling give every Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "“Book a walk” sits on every page and leads to one short form, with the homes a visitor picked already in it.",
       "Every request can send an email alert so you reply quickly. Automatic replies and follow-up emails can be added to your build.",

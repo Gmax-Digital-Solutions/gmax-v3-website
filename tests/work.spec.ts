@@ -529,7 +529,7 @@ test.describe("Work: On Foot demo", () => {
     await page.getByRole("button", { name: "Mobile" }).click();
     await expect.poll(async () => (await frame.boundingBox())?.width).toBeLessThanOrEqual(400);
 
-    await expect(page.getByText(/^An orange walking line from each home/)).toBeVisible();
+    await expect(page.getByText(/^An orange walking line that follows the scroll/)).toBeVisible();
     await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 24/24")).toBeVisible();
     await expect(page.getByText("Request a quote")).toBeVisible();
     // demo-09 is still a placeholder, so there is no "Next website" link
