@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -141,6 +141,38 @@ const DEMOS = {
       body > [data-demo-banner] { display: none !important; }
     `,
   },
+  "on-foot": {
+    base: "https://real-estate-on-foot.vercel.app",
+    // The orange walking line draws as far as the page has been scrolled (it never goes back), so scroll the phone hero too.
+    settle: 2000,
+    // Shoot only once the walking line has finished drawing. With reduced motion it is drawn whole at once. With motion it
+    // stops a little short of its end once it scrolls out of view, so a first-screen shot only needs it to have stopped
+    // (same dash offset as the last check, 500 ms ago) with its tip below the bottom of the screen. Pages without it pass.
+    ready: `(() => {
+      const path = document.querySelectorAll(".way-line path")[1];
+      if (!path) return true;
+      const off = parseFloat(path.style.strokeDashoffset || "0");
+      const was = window.__wayOff;
+      window.__wayOff = off;
+      if (off < 1) return true;
+      const top = document.querySelector(".way").getBoundingClientRect().top;
+      return off === was && top + Number(document.querySelector(".way-line circle").getAttribute("cy")) > innerHeight;
+    })()`,
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      { name: "homes", path: "/homes" },
+      { name: "home-page", path: "/homes/the-violet-one" },
+      { name: "neighborhoods", path: "/neighborhoods" },
+      { name: "selling", path: "/selling" },
+      { name: "walkers", path: "/who-walks-with-you" },
+      { name: "book", path: "/book" },
+    ],
+    // Same demo panel as the others: "Demo site. Make it yours" (fixed, bottom right) and the open "Make it yours" panel,
+    // both in <body> with data-demo-banner (source: src/components/demo/studio.tsx, Dec 23, 2026).
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+    `,
+  },
 };
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -149,7 +181,7 @@ if (!DEMOS[NAME]) {
   console.error(`Unknown demo "${NAME}". Use --demo=${Object.keys(DEMOS).join("|")}`);
   process.exit(1);
 }
-const { base: BASE, pages: PAGES, hide: HIDE, settle: SETTLE } = DEMOS[NAME];
+const { base: BASE, pages: PAGES, hide: HIDE, settle: SETTLE, ready: READY } = DEMOS[NAME];
 const out = path.resolve("public/images/work");
 const MAX_H = 8000;
 const only = arg("only");
@@ -205,16 +237,24 @@ async function slowScroll(page, { step = 300, pause = 120, settle = 1500 } = {})
   await page.waitForTimeout(600);
 }
 
+/** Waits for the demo's own "finished" check, if it has one (On Foot: the walking line fully drawn). */
+async function untilReady(page) {
+  if (!READY) return;
+  await page.waitForFunction(READY, null, { polling: 500, timeout: 15000 }).catch(() => console.log("  ! not ready after 15 s, shot anyway"));
+}
+
 async function captureHero(browser) {
   const desk = await open(browser, { width: 1440, height: 900 });
   await desk.addStyleTag({ content: HIDE });
   await slowScroll(desk, SETTLE ? { settle: SETTLE } : undefined);
+  await untilReady(desk);
   await desk.screenshot({ path: path.join(out, `${NAME}-desktop.jpg`), type: "jpeg", quality: 82 });
 
   // The full page is shot with reduced motion, so scroll effects (iris, pins, reveals) show their final state.
   const full = await open(browser, { width: 1440, height: 900 }, "reduce");
   await full.addStyleTag({ content: HIDE });
   await slowScroll(full);
+  await untilReady(full);
   // Scroll-pinned sections (GSAP .pin-spacer) only exist to be scrolled through: in a still image they leave a
   // tall empty gap. Collapse the spacer to its content for the full-page shot.
   await full.addStyleTag({ content: ".pin-spacer { height: auto !important; padding: 0 !important; }" });
@@ -232,6 +272,7 @@ async function captureHero(browser) {
   const phone = await open(browser, { width: 390, height: 844 });
   await phone.addStyleTag({ content: HIDE });
   if (SETTLE) await slowScroll(phone, { settle: SETTLE });
+  await untilReady(phone);
   await phone.waitForTimeout(1500);
   await phone.screenshot({ path: path.join(out, `${NAME}-mobile.jpg`), type: "jpeg", quality: 82 });
 
@@ -256,6 +297,7 @@ async function capturePages(browser) {
       await load(page, BASE + s.path);
       await page.addStyleTag({ content: HIDE });
       await slowScroll(page, { step: 600, pause: 80, settle: 300 });
+      await untilReady(page);
       if (s.anchor) {
         // A section shot: scroll its top to the top of the screen, then let it settle.
         await page.evaluate((sel) => window.scrollTo(0, document.querySelector(sel).getBoundingClientRect().top + window.scrollY), s.anchor);

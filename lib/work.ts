@@ -44,7 +44,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["08"] as const).map(
+const placeholders = (["09"] as const).map(
   (n) =>
     ({
       n,
@@ -458,6 +458,66 @@ export const DEMOS: Demo[] = [
       "The Rooms page and the week-by-week page each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "“Book a porch visit” buttons sit on every page and lead to one short form, with the visitor’s choices already in it.",
       "Every visit request can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "on-foot",
+    n: "08",
+    type: "Business website",
+    niche: "real-estate",
+    name: "On Foot",
+    oneLine:
+      "A real estate site that sells what’s outside the front door. One orange line walks from each home to the coffee, the market and the pier.",
+    bestFor: "Brokerages and agents in walkable neighborhoods",
+    liveUrl: "https://real-estate-on-foot.vercel.app",
+    host: "real-estate-on-foot.vercel.app",
+    screenshot: "/images/work/on-foot-full.jpg",
+    desktopShot: "/images/work/on-foot-desktop.jpg",
+    mobileShot: "/images/work/on-foot-mobile.jpg",
+    concept: true,
+    // Captured by npm run capture:demo -- --demo=on-foot (the "Make it yours" demo button and panel are hidden in the shots,
+    // and each shot waits for the orange walking line to finish drawing).
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/on-foot/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/on-foot/pages/home-mobile.jpg", device: "mobile" },
+      { label: "Homes", path: "/homes", shot: "/images/work/on-foot/pages/homes.jpg" },
+      { label: "A home", path: "/homes/the-violet-one", shot: "/images/work/on-foot/pages/home-page.jpg" },
+      { label: "Neighborhoods", path: "/neighborhoods", shot: "/images/work/on-foot/pages/neighborhoods.jpg" },
+      { label: "Selling", path: "/selling", shot: "/images/work/on-foot/pages/selling.jpg" },
+      { label: "Who walks with you", path: "/who-walks-with-you", shot: "/images/work/on-foot/pages/walkers.jpg" },
+      { label: "Book", path: "/book", shot: "/images/work/on-foot/pages/book.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: homes, prices, walking times, neighborhoods and wording edited in one place"],
+      ["Interactive", "An orange walking line from each home to the coffee, market and pier, with walking times"],
+      ["Booking", "Up to three homes a visitor picks carry over to one short form. Optional email alerts (Resend)"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 23, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // performance 67, 86, 70; accessibility 100 in all three, 24 of 24 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 24/24"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Every home and every neighborhood has its own page with the details buyers search for, plus local SEO basics.",
+      "Separate pages for homes, neighborhoods and selling give every Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "“Book a walk” sits on every page and leads to one short form, with the homes a visitor picked already in it.",
+      "Every request can send an email alert so you reply quickly. Automatic replies and follow-up emails can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],
