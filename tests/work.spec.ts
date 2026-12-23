@@ -21,15 +21,15 @@ test.describe("Work: Palmgate demo", () => {
 
   test("grid lists only demos with real content; every niche filter shows, with counts", async ({ page }) => {
     await page.goto("/work");
-    await expect(page.locator("article.wk")).toHaveCount(2);
-    await expect(page.getByText("[Demo name 03]")).toHaveCount(0);
-    await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
+    await expect(page.locator("article.wk")).toHaveCount(3);
+    await expect(page.getByText("[Demo name 04]")).toHaveCount(0);
+    await expect(page.getByText("Showing 3 websites", { exact: true })).toBeAttached();
     const filters = page.getByRole("group", { name: "Filter websites" }).getByRole("button");
     await expect(filters).toHaveText([
-      /^All\s*2$/,
+      /^All\s*3$/,
       /^Med spas\s*1$/,
       /^Real estate\s*0$/,
-      /^Builders & remodelers\s*0$/,
+      /^Builders & remodelers\s*1$/,
       /^Home services\s*0$/,
       /^Business brokers\s*1$/,
     ]);
@@ -48,15 +48,15 @@ test.describe("Work: Palmgate demo", () => {
         .toBe("1");
     };
     await page.goto("/work");
-    await shown(2, "Palmgate Business Advisors");
+    await shown(3, "Palmgate Business Advisors");
     const group = page.getByRole("group", { name: "Filter websites" });
     const steps: [string, number, string][] = [
       ["Med spas", 1, "Breezeway Skin Clinic"],
       ["Real estate", 1, "No real estate demo yet."],
-      ["Builders & remodelers", 1, "No builder or remodeler demo yet."],
+      ["Builders & remodelers", 1, "Chalkline"],
       ["Home services", 1, "No home services demo yet."],
       ["Business brokers", 1, "Palmgate Business Advisors"],
-      ["All", 2, "Palmgate Business Advisors"],
+      ["All", 3, "Palmgate Business Advisors"],
     ];
     for (const [name, count, first] of steps) {
       await group.getByRole("button", { name: new RegExp(`^${name}`) }).click();
@@ -110,7 +110,7 @@ test.describe("Work: niche filters", () => {
     await expect(page).toHaveURL(/\/work\?niche=business-brokers$/);
     // Back to All removes the parameter
     await filter(page, "All").click();
-    await expect(page.locator("article.wk")).toHaveCount(2);
+    await expect(page.locator("article.wk")).toHaveCount(3);
     await expect(page).toHaveURL(/\/work$/);
   });
 
@@ -132,10 +132,19 @@ test.describe("Work: niche filters", () => {
     await expect(page.getByText("Showing 1 website", { exact: true })).toBeAttached();
   });
 
+  test("/work?niche=builders opens with Chalkline showing", async ({ page }) => {
+    await page.goto("/work?niche=builders");
+    await expect(filter(page, "Builders & remodelers")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("article.wk")).toHaveCount(1);
+    await expect(page.locator("article.wk").getByRole("heading", { name: "Chalkline" })).toBeVisible();
+    await expect(page.getByText("No builder or remodeler demo yet.")).toHaveCount(0);
+    await expect(page.getByText("Showing 1 website", { exact: true })).toBeAttached();
+  });
+
   test("an unknown ?niche falls back to All", async ({ page }) => {
     await page.goto("/work?niche=space-tourism");
     await expect(filter(page, "All")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article.wk")).toHaveCount(2);
+    await expect(page.locator("article.wk")).toHaveCount(3);
     await expect(page).toHaveURL(/\/work$/);
   });
 
@@ -185,8 +194,8 @@ test.describe("Work: Breezeway demo", () => {
     await expect(page.getByText("GSAP + Lenis smooth scroll")).toBeVisible();
     await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 22/22")).toBeVisible();
     await expect(page.getByText("Request a quote")).toBeVisible();
-    // demo-03 is still a placeholder, so there is no "Next website" link
-    await expect(page.getByText("Next website")).toHaveCount(0);
+    // The next demo (Chalkline) is real, so the "Next website" link shows and goes to it
+    await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/chalkline");
     await expect(page.locator("main")).not.toContainText("[");
   });
 
@@ -199,6 +208,59 @@ test.describe("Work: Breezeway demo", () => {
     await expect(strip.locator(".pg-url").first()).toHaveText("med-spa-sigma.vercel.app");
     await expect(strip.locator(".pg-url").nth(2)).toHaveText("med-spa-sigma.vercel.app/treatments/wrinkle-relaxers");
     await expect(strip.getByRole("img", { name: "Breezeway Skin Clinic: Booking page" })).toHaveCount(1);
+  });
+});
+
+test.describe("Work: Chalkline demo", () => {
+  test("card shows the real demo and links to its page", async ({ page }) => {
+    await page.goto("/work");
+    const card = page.locator("article.wk").nth(2);
+    await expect(card.locator(".wk-url")).toHaveText("home-builder-ten.vercel.app");
+    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /chalkline-full/);
+    await expect(card.getByRole("heading", { name: "Chalkline" })).toBeVisible();
+    await expect(card.getByText("Business website · Home builders and remodelers")).toBeVisible();
+    await expect(card.getByText("Request a quote")).toBeVisible();
+    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/chalkline");
+  });
+
+  test("detail page embeds the live site and resizes it", async ({ page }) => {
+    await page.goto("/work/chalkline");
+    await expect(page).toHaveTitle(/Chalkline · Demo website/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Chalkline");
+    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+
+    const frame = page.locator('iframe[title="Chalkline live demo"]');
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame).toHaveAttribute("src", "https://home-builder-ten.vercel.app");
+    await expect(frame).not.toHaveAttribute("sandbox", /.*/);
+
+    const open = page.getByRole("link", { name: "Open ↗" });
+    await expect(open).toHaveAttribute("href", "https://home-builder-ten.vercel.app");
+    await expect(open).toHaveAttribute("target", "_blank");
+    await expect(open).toHaveAttribute("rel", "noopener");
+
+    await page.getByRole("button", { name: "Mobile" }).click();
+    await expect.poll(async () => (await frame.boundingBox())?.width).toBeLessThanOrEqual(400);
+
+    await expect(page.getByText("Draggable build schedule with payment stages")).toBeVisible();
+    await expect(page.getByText("Site-visit request form with optional email alerts (Resend)")).toBeVisible();
+    await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 28/28")).toBeVisible();
+    await expect(page.getByText("Request a quote")).toBeVisible();
+    // demo-04 is still a placeholder, so there is no "Next website" link
+    await expect(page.getByText("Next website")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("[");
+  });
+
+  test("page strip shows every captured page in order, with real addresses", async ({ page }) => {
+    await page.goto("/work/chalkline");
+    const strip = page.locator(".pg-strip");
+    await strip.scrollIntoViewIfNeeded();
+    await expect(strip.locator("figure")).toHaveCount(9);
+    await expect(strip.locator(".pg-phone")).toHaveCount(1);
+    await expect(strip.locator(".pg-url").first()).toHaveText("home-builder-ten.vercel.app");
+    await expect(strip.locator(".pg-url").nth(2)).toHaveText("home-builder-ten.vercel.app/work/the-long-house");
+    await expect(strip.getByRole("img", { name: "Chalkline: Plan a site visit page" })).toHaveCount(1);
   });
 });
 
@@ -215,7 +277,7 @@ test.describe("Work: Palmgate page strip", () => {
   });
 
   test("other demos keep the strip placeholder", async ({ page }) => {
-    await page.goto("/work/demo-03");
+    await page.goto("/work/demo-04");
     await expect(page.locator(".pg-strip")).toHaveCount(0);
     await expect(page.getByText("[YOUR PRICE]")).toBeVisible();
     await expect(page.getByText("Next website")).toBeVisible();

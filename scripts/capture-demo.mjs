@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -51,6 +51,24 @@ const DEMOS = {
     hide: `
       body > button.fixed.bottom-4.left-4.z-40,
       body > section[aria-label="Make it yours"] { display: none !important; }
+    `,
+  },
+  chalkline: {
+    base: "https://home-builder-ten.vercel.app",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      { name: "work", path: "/work" },
+      { name: "project", path: "/work/the-long-house" },
+      { name: "build", path: "/build" },
+      { name: "process", path: "/process" },
+      { name: "about", path: "/about" },
+      { name: "after", path: "/after" },
+      { name: "visit", path: "/visit" },
+    ],
+    // The "Demo site. Make it yours" button (fixed, bottom left) and the open "Make it yours" panel. Both sit directly in
+    // <body> and carry data-demo-banner. There is no separate top demo bar (checked in the live DOM, Dec 23, 2026).
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
     `,
   },
 };

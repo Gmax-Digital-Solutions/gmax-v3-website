@@ -44,13 +44,13 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["03", "04", "05", "06"] as const).map(
+const placeholders = (["04", "05", "06"] as const).map(
   (n, i) =>
     ({
       n,
       slug: `demo-${n}`,
-      type: (["Business website", "Landing page", "Online store", "Business website"] as const)[i],
-      niche: (["real-estate", "builders", "home-services", "real-estate"] as const)[i],
+      type: (["Landing page", "Online store", "Business website"] as const)[i],
+      niche: (["builders", "home-services", "real-estate"] as const)[i],
     }) as Demo,
 );
 
@@ -155,6 +155,66 @@ export const DEMOS: Demo[] = [
       "Each treatment can be its own landing page for Google or Meta ads. We connect tracking at launch.",
       "Booking buttons on every section lead to one short first-visit form.",
       "Booking requests can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "chalkline",
+    n: "03",
+    type: "Business website",
+    niche: "builders",
+    name: "Chalkline",
+    oneLine:
+      "A home builder website that shows the price, the schedule and the crew up front, and turns visitors into site-visit requests.",
+    bestFor: "Home builders and remodelers",
+    liveUrl: "https://home-builder-ten.vercel.app",
+    host: "home-builder-ten.vercel.app",
+    screenshot: "/images/work/chalkline-full.jpg",
+    desktopShot: "/images/work/chalkline-desktop.jpg",
+    mobileShot: "/images/work/chalkline-mobile.jpg",
+    concept: true,
+    // Captured by npm run capture:demo -- --demo=chalkline (the "Make it yours" demo button and panel are hidden in the shots).
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/chalkline/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/chalkline/pages/home-mobile.jpg", device: "mobile" },
+      { label: "Our work", path: "/work", shot: "/images/work/chalkline/pages/work.jpg" },
+      { label: "A project", path: "/work/the-long-house", shot: "/images/work/chalkline/pages/project.jpg" },
+      { label: "What we build", path: "/build", shot: "/images/work/chalkline/pages/build.jpg" },
+      { label: "How it goes", path: "/process", shot: "/images/work/chalkline/pages/process.jpg" },
+      { label: "About", path: "/about", shot: "/images/work/chalkline/pages/about.jpg" },
+      { label: "After the keys", path: "/after", shot: "/images/work/chalkline/pages/after.jpg" },
+      { label: "Plan a site visit", path: "/visit", shot: "/images/work/chalkline/pages/visit.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: company details, prices, projects and wording edited in one place"],
+      ["Lead capture", "Site-visit request form with optional email alerts (Resend)"],
+      ["Interactive", "Draggable build schedule with payment stages"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as Palmgate and Breezeway. Measured Dec 23, 2026 (Lighthouse 13.9 mobile, 3 runs): performance 74, 69, 67;
+      // accessibility 100 in all three, 28 of 28 applicable weighted audits passed (counted the same way as the others).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 28/28"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Every project has its own page, plus local SEO basics, so homeowners searching in your area can find your work.",
+      "Separate pages for new homes, remodels and single rooms give every Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "'Plan a site visit' buttons sit on every page and lead to one short form.",
+      "Site-visit requests can send an email alert so you reply quickly. Automatic replies and follow-up emails can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],
