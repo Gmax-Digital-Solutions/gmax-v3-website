@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
 import { ImDepth } from "@/components/immersive/ImDepth";
 import { HowItWorks } from "@/components/work/HowItWorks";
+import { DeviceShowcase } from "@/components/work/DeviceShowcase";
 import { WorkCatalog } from "@/components/work/WorkGrid";
 import { routes } from "@/lib/links";
 import { NICHE_PRE_PAINT_SCRIPT } from "@/lib/work";
@@ -76,47 +77,24 @@ export default function Work() {
               Every demo is built mobile-first and fast, with lead capture ready to switch on.
             </p>
           </div>
-          <ImDepth>
-            <div className="im-layer" data-d="0.25" style={{ inset: "-8%", background: "radial-gradient(80% 90% at 70% 20%,rgba(88,93,225,.3) 0%,rgba(37,39,110,.5) 45%,#12131D 85%)" }}>
+          <ImDepth decorative={false}>
+            <div className="im-layer" aria-hidden="true" data-d="0.25" style={{ inset: "-8%", background: "radial-gradient(80% 90% at 70% 20%,rgba(88,93,225,.3) 0%,rgba(37,39,110,.5) 45%,#12131D 85%)" }}>
               <Image src="/images/photos/work-desk-background.jpg" alt="" fill quality={90} sizes="100vw" className="object-cover" />
             </div>
-            <div
-              className="im-layer"
-              data-d="0.55"
-              style={{ left: "12%", top: "14%", width: "56%", aspectRatio: "16/10", borderRadius: 18, overflow: "hidden", background: "rgba(18,19,29,.88)", boxShadow: "0 40px 100px rgba(0,0,0,.5)" }}
-            >
-              <Image src="/images/work/palmgate-desktop.jpg" alt="" fill quality={85} sizes="(max-width: 600px) 72vw, 56vw" className="object-cover object-top" />
-            </div>
-            <div
-              className="im-layer"
-              data-d="1"
-              style={{
-                right: "12%",
-                bottom: "10%",
-                width: "18%",
-                aspectRatio: "9/19",
-                borderRadius: 26,
-                overflow: "hidden",
-                background: "rgba(18,19,29,.92)",
-                border: "1px solid rgba(176,190,255,.25)",
-                boxShadow: "0 40px 100px rgba(0,0,0,.55)",
-              }}
-            >
-              <Image src="/images/work/palmgate-mobile.jpg" alt="" fill quality={85} sizes="(max-width: 600px) 30vw, 18vw" className="object-cover object-top" />
-            </div>
-            <div className="im-layer" data-d="1.2" style={{ left: "7%", top: "58%" }}>
+            <DeviceShowcase />
+            <div className="im-layer" aria-hidden="true" data-d="1.2" style={{ left: "7%", top: "58%" }}>
               <span className="im-chip im-bob">
                 <i style={{ background: "#2ED8C3" }} />
                 Mobile-first
               </span>
             </div>
-            <div className="im-layer" data-d="1.5" style={{ right: "6%", top: "16%" }}>
+            <div className="im-layer" aria-hidden="true" data-d="1.5" style={{ right: "6%", top: "16%" }}>
               <span className="im-chip im-bob" style={{ animationDelay: "-1.6s" }}>
                 <i style={{ background: "#585DE1" }} />
                 Fast loading
               </span>
             </div>
-            <div className="im-layer" data-d="0.9" style={{ left: "44%", bottom: "8%" }}>
+            <div className="im-layer" aria-hidden="true" data-d="0.9" style={{ left: "44%", bottom: "8%" }}>
               <span className="im-chip im-bob" style={{ animationDelay: "-3.2s" }}>
                 <i style={{ background: "#B0BEFF" }} />
                 Lead capture ready

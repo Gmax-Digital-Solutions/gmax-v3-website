@@ -1,0 +1,45 @@
+/* /work depth scene slideshow (DeviceShowcase). The region has no box, so the layers stay positioned by .im-stage. */
+.ds { display: contents; }
+
+/* Crossfade: the active slide fades in on top with a slight settle (1.02 to 1); the old one fades out underneath. */
+.ds-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .7s var(--eo); }
+.ds-slide.is-on { z-index: 1; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Waiting slides sit at 1.02; the outgoing one keeps its scale until it has faded, then resets. */
+  .ds-slide { transform: scale(1.02); transition: opacity .7s var(--eo), transform 0s linear .7s; }
+  .ds-slide.is-on { transform: scale(1); transition: opacity .7s var(--eo), transform .7s var(--eo); }
+  /* A slide mounted straight into the active spot (a jump via the dots) still fades and settles in. */
+  @starting-style { .ds-slide.is-on { opacity: 0; transform: scale(1.02); } }
+}
+@media (prefers-reduced-motion: reduce) { .ds-slide { transition: none; } }
+
+/* Caption: bottom left, under the desktop frame and clear of the chips. */
+.ds-cap-layer { left: 12%; bottom: 8%; max-width: 34%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.ds-cap { white-space: normal; text-decoration: none; transition: border-color .3s, background .3s; }
+.ds-cap:hover, .ds-cap:focus-visible { border-color: rgba(46, 216, 195, .6); background: rgba(18, 19, 29, .86); }
+.ds-cap:focus-visible { outline: 2px solid #2ed8c3; outline-offset: 3px; }
+.ds-cap-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ds-name { font-weight: 500; }
+.ds-niche { font: 500 11px/14px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: #b0beff; }
+
+/* Dots: 8px visible, 24px tap target. */
+.ds-dots { display: flex; margin-left: 6px; }
+.ds-dot { width: 24px; height: 24px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; border-radius: 50%; }
+.ds-dot span { width: 8px; height: 8px; border-radius: 50%; border: 1px solid rgba(176, 190, 255, .7); background: transparent; transition: background .3s, border-color .3s, transform .3s var(--eo); }
+.ds-dot:hover span { border-color: #f8f9ff; }
+.ds-dot[aria-current="true"] span { background: #2ed8c3; border-color: #2ed8c3; transform: scale(1.15); }
+.ds-dot:focus-visible { outline: 2px solid #2ed8c3; outline-offset: -2px; }
+
+/* Tablet: the "Lead capture ready" chip (left 44%) sits closer, so move the caption out to the left edge. */
+@media (min-width: 601px) and (max-width: 900px) { .ds-cap-layer { left: 4%; max-width: 36%; } }
+
+/* Phones: between the "Mobile-first" chip and "Lead capture ready", left of the phone frame. */
+@media (max-width: 600px) {
+  /* "Mobile-first" ends at 58% + 36px; the compact chip leaves room above "Lead capture ready" even at the top of its bob. */
+  .ds-cap-layer { left: 8%; top: calc(58% + 46px); bottom: auto; max-width: 52%; gap: 2px; }
+  .ds-cap { padding: 7px 10px; gap: 8px; }
+  .ds-name { line-height: 15px; }
+  .ds-niche { font-size: 10px; line-height: 12px; }
+  .ds-cap-txt { gap: 1px; }
+  .ds-dots { margin-left: 2px; }
+}

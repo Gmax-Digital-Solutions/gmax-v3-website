@@ -264,6 +264,61 @@ test.describe("Work: Chalkline demo", () => {
   });
 });
 
+test.describe("Work: depth scene slideshow", () => {
+  const scene = (page: import("@playwright/test").Page) => {
+    const region = page.getByRole("region", { name: "Demo previews" });
+    return {
+      region,
+      shots: region.locator(".ds-slide.is-on img"),
+      caption: region.locator("a.ds-cap"),
+      dot: (name: string) => region.getByRole("button", { name: `Show ${name}` }),
+    };
+  };
+
+  test("shows the first listed demo, and its caption links to its page", async ({ page }) => {
+    await page.goto("/work");
+    const s = scene(page);
+    await expect(s.region).toHaveAttribute("aria-roledescription", "carousel");
+    await s.caption.scrollIntoViewIfNeeded();
+    await expect(s.shots).toHaveCount(2);
+    await expect(s.shots.nth(0)).toHaveAttribute("src", /palmgate-desktop/);
+    await expect(s.shots.nth(1)).toHaveAttribute("src", /palmgate-mobile/);
+    await expect(s.shots.nth(0)).toHaveAttribute("alt", "Palmgate Business Advisors website on desktop");
+    await expect(s.caption).toHaveText(/Palmgate Business Advisors\s*Business brokers/i);
+    await expect(s.caption).toHaveAttribute("href", "/work/palmgate");
+    await expect(s.dot("Palmgate Business Advisors")).toHaveAttribute("aria-current", "true");
+  });
+
+  test("clicking the second demo's dot swaps both images and the caption", async ({ page }) => {
+    await page.goto("/work");
+    const s = scene(page);
+    await s.caption.scrollIntoViewIfNeeded();
+    await s.dot("Breezeway Skin Clinic").click();
+    await expect(s.shots.nth(0)).toHaveAttribute("src", /breezeway-desktop/);
+    await expect(s.shots.nth(1)).toHaveAttribute("src", /breezeway-mobile/);
+    await expect(s.shots.nth(1)).toHaveAttribute("alt", "Breezeway Skin Clinic website on a phone");
+    await expect(s.caption).toHaveText(/Breezeway Skin Clinic\s*Med spas/i);
+    await expect(s.caption).toHaveAttribute("href", "/work/breezeway");
+    await expect(s.dot("Breezeway Skin Clinic")).toHaveAttribute("aria-current", "true");
+    await expect(s.dot("Palmgate Business Advisors")).not.toHaveAttribute("aria-current", /.*/);
+    // Only the active slide's images carry alt text
+    await expect(s.region.locator('.ds-slide:not(.is-on) img:not([alt=""])')).toHaveCount(0);
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("nothing advances by itself", async ({ page }) => {
+      await page.goto("/work");
+      const s = scene(page);
+      await s.caption.scrollIntoViewIfNeeded();
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(6000);
+      await expect(s.shots.nth(0)).toHaveAttribute("src", /palmgate-desktop/);
+      await expect(s.caption).toHaveAttribute("href", "/work/palmgate");
+    });
+  });
+});
+
 test.describe("Work: Palmgate page strip", () => {
   test("shows every captured page in order, with real addresses", async ({ page }) => {
     await page.goto("/work/palmgate");

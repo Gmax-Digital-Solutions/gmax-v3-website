@@ -6,9 +6,20 @@ import { scrollLoop } from "@/lib/scroll";
 
 /**
  * Immersive "depth": children are .im-layer elements with data-d (depth). Each moves with the cursor
- * (fine pointers only) and with scroll, in proportion to its depth. Decorative (aria-hidden).
+ * (fine pointers only) and with scroll, in proportion to its depth. Decorative (aria-hidden) by default; pass
+ * decorative={false} when a layer holds something interactive, and mark the purely decorative layers aria-hidden yourself.
  */
-export function ImDepth({ children, className = "", style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
+export function ImDepth({
+  children,
+  className = "",
+  style,
+  decorative = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+  decorative?: boolean;
+}) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,7 +71,7 @@ export function ImDepth({ children, className = "", style }: { children: ReactNo
   }, []);
 
   return (
-    <div ref={root} className={`im-stage ${className}`} data-reveal="" aria-hidden="true" style={style}>
+    <div ref={root} className={`im-stage ${className}`} data-reveal="" aria-hidden={decorative || undefined} style={style}>
       {children}
     </div>
   );
