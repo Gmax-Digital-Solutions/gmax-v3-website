@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -67,6 +67,23 @@ const DEMOS = {
     ],
     // The "Demo site. Make it yours" button (fixed, bottom left) and the open "Make it yours" panel. Both sit directly in
     // <body> and carry data-demo-banner. There is no separate top demo bar (checked in the live DOM, Dec 23, 2026).
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+    `,
+  },
+  freeboard: {
+    base: "https://real-estate-xi-teal.vercel.app",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      { name: "homes", path: "/homes" },
+      { name: "home-page", path: "/homes/the-point" },
+      { name: "measure", path: "/measure" },
+      { name: "selling", path: "/selling" },
+      { name: "name", path: "/name" },
+      { name: "pickup", path: "/pickup" },
+    ],
+    // Same demo panel as Chalkline: the "Demo site. Make it yours" button (fixed, bottom left) and, once opened, the
+    // "Make it yours" section. Both sit directly in <body> with data-demo-banner; no top bar (live DOM, Dec 23, 2026).
     hide: `
       body > [data-demo-banner] { display: none !important; }
     `,

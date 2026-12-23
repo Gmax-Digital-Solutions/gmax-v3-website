@@ -44,13 +44,13 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["04", "05", "06"] as const).map(
+const placeholders = (["05", "06"] as const).map(
   (n, i) =>
     ({
       n,
       slug: `demo-${n}`,
-      type: (["Landing page", "Online store", "Business website"] as const)[i],
-      niche: (["builders", "home-services", "real-estate"] as const)[i],
+      type: (["Online store", "Business website"] as const)[i],
+      niche: (["home-services", "real-estate"] as const)[i],
     }) as Demo,
 );
 
@@ -215,6 +215,65 @@ export const DEMOS: Demo[] = [
       "Separate pages for new homes, remodels and single rooms give every Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "'Plan a site visit' buttons sit on every page and lead to one short form.",
       "Site-visit requests can send an email alert so you reply quickly. Automatic replies and follow-up emails can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "freeboard",
+    n: "04",
+    type: "Business website",
+    niche: "real-estate",
+    name: "Freeboard",
+    oneLine:
+      "A waterfront real estate website that shows which homes a buyer's boat can actually reach, and turns visitors into showings.",
+    bestFor: "Real estate brokers and agents",
+    liveUrl: "https://real-estate-xi-teal.vercel.app",
+    host: "real-estate-xi-teal.vercel.app",
+    screenshot: "/images/work/freeboard-full.jpg",
+    desktopShot: "/images/work/freeboard-desktop.jpg",
+    mobileShot: "/images/work/freeboard-mobile.jpg",
+    concept: true,
+    // Captured by npm run capture:demo -- --demo=freeboard (the "Make it yours" demo button and panel are hidden in the shots).
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/freeboard/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/freeboard/pages/home-mobile.jpg", device: "mobile" },
+      { label: "Homes", path: "/homes", shot: "/images/work/freeboard/pages/homes.jpg" },
+      { label: "A home", path: "/homes/the-point", shot: "/images/work/freeboard/pages/home-page.jpg" },
+      { label: "How we measure", path: "/measure", shot: "/images/work/freeboard/pages/measure.jpg" },
+      { label: "Selling", path: "/selling", shot: "/images/work/freeboard/pages/selling.jpg" },
+      { label: "The name", path: "/name", shot: "/images/work/freeboard/pages/name.jpg" },
+      { label: "Get picked up", path: "/pickup", shot: "/images/work/freeboard/pages/pickup.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: listings, prices and wording edited in one place"],
+      ["Lead capture", "Showing request and home-value forms with optional email alerts (Resend)"],
+      ["Interactive", "Boat-fit checker and to-scale water depth and bridge drawings"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 23, 2026 (Lighthouse 13.9 mobile, 3 runs): performance 76, 82, 88;
+      // accessibility 100 in all three, 27 of 27 applicable weighted audits passed (counted the same way as the others).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 27/27"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Every listing has its own page with the details buyers search for, plus local SEO basics.",
+      "Separate pages for buying, selling and each listing give every Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "Showing requests and home-value forms sit where people decide, so interest turns into an enquiry.",
+      "Every request can send an email alert so you reply quickly. Automatic replies and follow-up emails can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],
