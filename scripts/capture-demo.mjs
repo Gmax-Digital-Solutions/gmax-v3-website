@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper|any-light] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper|any-light|elbow-room] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -229,6 +229,27 @@ const DEMOS = {
       { name: "what-we-do", path: "/what-we-do" },
       { name: "whos-here", path: "/whos-here" },
       { name: "book", path: "/book" },
+    ],
+    // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+    `,
+  },
+  "elbow-room": {
+    base: "https://home-remodeler-elbow-room.vercel.app",
+    settle: 2500,
+    // Headlines hide until each line has been fitted to its room.
+    ready: "!document.documentElement.hasAttribute('data-fitting')",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      // Sections, shot where they sit.
+      { name: "dinner", path: "/", anchor: "section:has(.seats)" },
+      { name: "what-we-do", path: "/what-we-do" },
+      { name: "walls", path: "/what-we-do", anchor: ".house" },
+      { name: "messy-part", path: "/messy-part" },
+      { name: "weeks", path: "/messy-part", anchor: "section:has(.weeks)" },
+      { name: "whos-coming", path: "/whos-coming" },
+      { name: "visit", path: "/visit" },
     ],
     // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
     hide: `

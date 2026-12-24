@@ -46,7 +46,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["12"] as const).map(
+const placeholders = (["13"] as const).map(
   (n) =>
     ({
       n,
@@ -717,6 +717,70 @@ export const DEMOS: Demo[] = [
       "The first look page and the guide to bad lighting each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "Every page leads to one short booking form, with the light that bothers them already picked.",
       "Every booking can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "elbow-room",
+    added: "2026-12-24",
+    n: "12",
+    type: "Business website",
+    niche: "builders",
+    name: "Elbow Room",
+    oneLine: "A remodeler site that starts in a kitchen that’s too small. Push the wall back, and everybody gets some room.",
+    bestFor: "Remodelers who open up kitchens and add rooms",
+    liveUrl: "https://home-remodeler-elbow-room.vercel.app",
+    host: "home-remodeler-elbow-room.vercel.app",
+    screenshot: "/images/work/elbow-room-full.jpg",
+    desktopShot: "/images/work/elbow-room-desktop.jpg",
+    mobileShot: "/images/work/elbow-room-mobile.jpg",
+    concept: true,
+    // Captured with scripts/capture-demo.mjs --demo=elbow-room (the "Make it yours" demo button and panel are hidden in the shots).
+    // "How many for dinner" is a section of the home page, "Take a wall out" one of What we do and "Nine weeks" one of
+    // The messy part, shot where they sit.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/elbow-room/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/elbow-room/pages/home-mobile.jpg", device: "mobile" },
+      { label: "How many for dinner", path: "/", shot: "/images/work/elbow-room/pages/dinner.jpg" },
+      { label: "What we do", path: "/what-we-do", shot: "/images/work/elbow-room/pages/what-we-do.jpg" },
+      { label: "Take a wall out", path: "/what-we-do", shot: "/images/work/elbow-room/pages/walls.jpg" },
+      { label: "The messy part", path: "/messy-part", shot: "/images/work/elbow-room/pages/messy-part.jpg" },
+      { label: "Nine weeks", path: "/messy-part", shot: "/images/work/elbow-room/pages/weeks.jpg" },
+      { label: "Who’s coming", path: "/whos-coming", shot: "/images/work/elbow-room/pages/whos-coming.jpg" },
+      { label: "Have us over", path: "/visit", shot: "/images/work/elbow-room/pages/visit.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: company details, jobs, prices, the crew and wording edited in one place"],
+      ["Interactive", "A kitchen wall visitors push back themselves by dragging, scrolling or arrow keys, and a counter that shows how many fit for dinner"],
+      ["Headlines", "Every headline stretches to fill its room, so a longer name or a new line fits without a redesign"],
+      ["Estimates", "A floor plan with walls to take out: the rooms join up and the starting price adds up"],
+      ["Booking", "A free home visit in one form, with the walls they picked already on it. Checks the ZIP code. Optional email alerts (Resend)"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 24, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // performance 93 in all three; accessibility 100, 28 of 28 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 28/28"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Pages for every job, the crew and what living through it is like, plus local SEO basics, so people searching in your area can find you.",
+      "The floor plan and the nine weeks each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "Every page leads to one short form for a free home visit, with the walls they want gone already on it.",
+      "Every request can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],
