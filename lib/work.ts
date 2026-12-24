@@ -46,7 +46,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["13"] as const).map(
+const placeholders = (["14"] as const).map(
   (n) =>
     ({
       n,
@@ -780,6 +780,69 @@ export const DEMOS: Demo[] = [
       "Pages for every job, the crew and what living through it is like, plus local SEO basics, so people searching in your area can find you.",
       "The floor plan and the nine weeks each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "Every page leads to one short form for a free home visit, with the walls they want gone already on it.",
+      "Every request can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "window-seat",
+    added: "2026-12-24",
+    n: "13",
+    type: "Business website",
+    niche: "real-estate",
+    name: "Window Seat",
+    oneLine: "A real estate site that hands visitors a marker. Every house is sold by the one spot everybody wants.",
+    bestFor: "Real estate brokers who want buyers to picture themselves at home",
+    liveUrl: "https://real-estate-window-seat.vercel.app",
+    host: "real-estate-window-seat.vercel.app",
+    screenshot: "/images/work/window-seat-full.jpg",
+    desktopShot: "/images/work/window-seat-desktop.jpg",
+    mobileShot: "/images/work/window-seat-mobile.jpg",
+    concept: true,
+    // Captured with scripts/capture-demo.mjs --demo=window-seat (the "Make it yours" demo button and panel are hidden in the shots).
+    // "Call something" is a section of the home page and "Everybody gets a pen" one of Selling, shot where they sit.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/window-seat/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/window-seat/pages/home-mobile.jpg", device: "mobile" },
+      { label: "Call something", path: "/", shot: "/images/work/window-seat/pages/call.jpg" },
+      { label: "Houses", path: "/houses", shot: "/images/work/window-seat/pages/houses.jpg" },
+      { label: "A house", path: "/houses/far-end-of-the-porch", shot: "/images/work/window-seat/pages/house.jpg" },
+      { label: "Selling", path: "/selling", shot: "/images/work/window-seat/pages/selling.jpg" },
+      { label: "Everybody gets a pen", path: "/selling", shot: "/images/work/window-seat/pages/pens.jpg" },
+      { label: "Who we are", path: "/who-we-are", shot: "/images/work/window-seat/pages/who-we-are.jpg" },
+      { label: "Come and look", path: "/come-and-look", shot: "/images/work/window-seat/pages/come-and-look.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: company details, houses, rooms, colors and wording edited in one place"],
+      ["Interactive", "Four markers to write on the photos with: draw a loop around what you want by mouse, tap or keyboard, and see who’s fighting over what"],
+      ["Listings", "Every house has its own page, built from one list. Search by what you’d want in it and by price"],
+      ["Photos", "The site checks how light each photo is and picks a pen color that can be read on it, so your own photos fit right in"],
+      ["Booking", "A showing request for up to three houses, with the list of who called what already on it. Optional email alerts (Resend)"],
+      ["Motion", "Handwriting that draws itself, plus GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 24, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // home performance 87, 95 and 97; accessibility 100, 27 of 27 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 27/27"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "A page for every house, one for sellers and one for the team, plus local SEO basics, so people searching in your area can find you.",
+      "Each house page gives a Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "Sellers get their own page and form: what they type becomes the headline of their ad while they watch.",
       "Every request can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [

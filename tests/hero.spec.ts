@@ -119,8 +119,8 @@ test.describe("Hero editions: ?edition preview (dev)", () => {
 });
 
 test.describe("Hero: latest demo and demo count", () => {
-  test("latest demo is the highest n with a live site (today: Elbow Room)", () => {
-    expect(latestDemo()?.slug).toBe("elbow-room");
+  test("latest demo is the highest n with a live site (today: Window Seat)", () => {
+    expect(latestDemo()?.slug).toBe("window-seat");
     const fake = [
       { n: "03", slug: "a", name: "A", liveUrl: "https://a.example" },
       { n: "11", slug: "b", name: "B" }, // no live site
@@ -132,36 +132,37 @@ test.describe("Hero: latest demo and demo count", () => {
   });
 
   test("count is spelled out as a word", () => {
-    expect(REAL_DEMOS.length).toBe(12);
+    expect(REAL_DEMOS.length).toBe(13);
     expect(numberWord(9)).toBe("Nine");
     expect(numberWord(10)).toBe("Ten");
     expect(numberWord(11)).toBe("Eleven");
     expect(numberWord(12)).toBe("Twelve");
+    expect(numberWord(13)).toBe("Thirteen");
     expect(numberWord(21)).toBe("Twenty-one");
     expect(numberWord(40)).toBe("Forty");
   });
 
-  test("Latest work slide: Elbow Room, its host, Work page and live site links, no niche words", async ({ page }) => {
+  test("Latest work slide: Window Seat, its host, Work page and live site links, no niche words", async ({ page }) => {
     const h = await openOn(page, "2026-12-10");
     await h.dot(1).click();
     const s = h.slide("Latest work");
     await expect(s).toBeVisible();
     await expect(s.getByText("Just added to our Work page")).toBeVisible();
-    await expect(s.getByRole("heading", { name: "Elbow Room" })).toBeVisible();
-    await expect(s.locator(".hwin-bar")).toHaveText("home-remodeler-elbow-room.vercel.app");
-    await expect(s.getByRole("img", { name: "The Elbow Room website homepage" })).toHaveAttribute("src", /elbow-room-desktop/);
-    await expect(s.getByRole("link", { name: "See it on our Work page" })).toHaveAttribute("href", "/work/elbow-room");
+    await expect(s.getByRole("heading", { name: "Window Seat" })).toBeVisible();
+    await expect(s.locator(".hwin-bar")).toHaveText("real-estate-window-seat.vercel.app");
+    await expect(s.getByRole("img", { name: "The Window Seat website homepage" })).toHaveAttribute("src", /window-seat-desktop/);
+    await expect(s.getByRole("link", { name: "See it on our Work page" })).toHaveAttribute("href", "/work/window-seat");
     const live = s.getByRole("link", { name: /Visit the live site/ });
-    await expect(live).toHaveAttribute("href", "https://home-remodeler-elbow-room.vercel.app");
+    await expect(live).toHaveAttribute("href", "https://real-estate-window-seat.vercel.app");
     await expect(live).toHaveAttribute("target", "_blank");
-    await expect(s.locator(".hwin-txt")).not.toContainText(/remodel|builder/i);
+    await expect(s.locator(".hwin-txt")).not.toContainText(/real estate|broker/i);
   });
 
-  test("Update slide: “Twelve premium websites, and counting.” with a 3 × 3 grid linking to the newest nine", async ({ page }) => {
+  test("Update slide: “Thirteen premium websites, and counting.” with a 3 × 3 grid linking to the newest nine", async ({ page }) => {
     const h = await openOn(page, "2026-12-10");
     await h.dot(2).click();
     const s = h.slide("Update");
-    await expect(s.getByRole("heading", { name: "Twelve premium websites, and counting." })).toBeVisible();
+    await expect(s.getByRole("heading", { name: "Thirteen premium websites, and counting." })).toBeVisible();
     const tiles = s.locator(".hwin-grid a");
     await expect(tiles).toHaveCount(9);
     for (const [k, d] of [...REAL_DEMOS].sort((a, b) => Number(a.n) - Number(b.n)).slice(-9).entries()) {

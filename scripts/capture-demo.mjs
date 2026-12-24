@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper|any-light|elbow-room] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper|any-light|elbow-room|window-seat] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -250,6 +250,28 @@ const DEMOS = {
       { name: "weeks", path: "/messy-part", anchor: "section:has(.weeks)" },
       { name: "whos-coming", path: "/whos-coming" },
       { name: "visit", path: "/visit" },
+    ],
+    // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+    `,
+  },
+  "window-seat": {
+    base: "https://real-estate-window-seat.vercel.app",
+    // The handwriting draws itself letter by letter.
+    settle: 3500,
+    // Photos wait with a clean face until they've been scrolled to.
+    ready: "!document.querySelector('[data-wait]')",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      // Sections, shot where they sit.
+      { name: "call", path: "/", anchor: ".room" },
+      { name: "houses", path: "/houses" },
+      { name: "house", path: "/houses/far-end-of-the-porch" },
+      { name: "selling", path: "/selling" },
+      { name: "pens", path: "/selling", anchor: ".pic:has(+ .split)" },
+      { name: "who-we-are", path: "/who-we-are" },
+      { name: "come-and-look", path: "/come-and-look" },
     ],
     // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
     hide: `
