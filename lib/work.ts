@@ -46,7 +46,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["11"] as const).map(
+const placeholders = (["12"] as const).map(
   (n) =>
     ({
       n,
@@ -653,6 +653,70 @@ export const DEMOS: Demo[] = [
       "Selling, buying and each listing give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "Every page leads to one short, private form. It asks owners and buyers different questions, and knows which listing a buyer came from.",
       "Every message and signed promise can send an email alert so you reply quickly. Automatic replies and follow-up emails can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "any-light",
+    added: "2026-12-24",
+    n: "11",
+    type: "Business website",
+    niche: "med-spas",
+    name: "Any Light",
+    oneLine: "A med spa site lit by one sun. Move it, and the walls, the words and her face all change with it.",
+    bestFor: "Med spas that want to sell confidence before treatments",
+    liveUrl: "https://med-spa-any-light.vercel.app",
+    host: "med-spa-any-light.vercel.app",
+    screenshot: "/images/work/any-light-full.jpg",
+    desktopShot: "/images/work/any-light-desktop.jpg",
+    mobileShot: "/images/work/any-light-mobile.jpg",
+    concept: true,
+    // Captured with scripts/capture-demo.mjs --demo=any-light (the "Make it yours" demo button and panel are hidden in the shots).
+    // "The light you avoid" is a section of the home page and "The party flash" one of The lights, shot where they sit.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/any-light/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/any-light/pages/home-mobile.jpg", device: "mobile" },
+      { label: "The light you avoid", path: "/", shot: "/images/work/any-light/pages/avoid.jpg" },
+      { label: "The lights", path: "/lights", shot: "/images/work/any-light/pages/lights.jpg" },
+      { label: "The party flash", path: "/lights#party-flash", shot: "/images/work/any-light/pages/party-flash.jpg" },
+      { label: "First look", path: "/first-look", shot: "/images/work/any-light/pages/first-look.jpg" },
+      { label: "What we do", path: "/what-we-do", shot: "/images/work/any-light/pages/what-we-do.jpg" },
+      { label: "Who’s here", path: "/whos-here", shot: "/images/work/any-light/pages/whos-here.jpg" },
+      { label: "Book", path: "/book", shot: "/images/work/any-light/pages/book.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: clinic details, hours, treatments, prices and wording edited in one place"],
+      ["Interactive", "Portraits lit live in the browser (WebGL): visitors move a sun, hold a lamp and flip a light switch"],
+      ["Portraits", "One command turns the clinic’s own photo into one the light can move over"],
+      ["Treatments", "The shadow under each name is how long it might show, with prices, results and “not if” for each one"],
+      ["Booking", "The sun is the clock: drag it to pick a time. The light they chose carries over. Optional email alerts (Resend)"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 24, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // performance 59, 62, 63 (the light was drawn in software there, with no graphics chip; on a 2015 Intel laptop chip it moves at about
+      // 40 frames a second); accessibility 100 in all three, 27 of 27 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 27/27"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Pages for the first visit, every treatment and the team, plus local SEO basics, so people searching in your area can find you.",
+      "The first look page and the guide to bad lighting each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "Every page leads to one short booking form, with the light that bothers them already picked.",
+      "Every booking can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],

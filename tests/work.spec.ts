@@ -15,12 +15,12 @@ const at = (page: Page, day: string) => page.clock.install({ time: new Date(`${d
 
 test.describe("Work: billboard", () => {
   test("picks the 3 newest websites with a live site; a new entry takes the first slot", () => {
-    expect(billboardSites().map((d) => d.slug)).toEqual(["brown-paper", "last-one-in", "on-foot"]);
+    expect(billboardSites().map((d) => d.slug)).toEqual(["any-light", "brown-paper", "last-one-in"]);
     const extra: Demo[] = [
-      { slug: "x11", n: "11", type: "Business website", niche: "med-spas", name: "X", liveUrl: "https://x.test", desktopShot: "/x.jpg" },
-      { slug: "x12", n: "12", type: "Business website", niche: "med-spas", name: "No live site", desktopShot: "/y.jpg" },
+      { slug: "x12", n: "12", type: "Business website", niche: "med-spas", name: "X", liveUrl: "https://x.test", desktopShot: "/x.jpg" },
+      { slug: "x13", n: "13", type: "Business website", niche: "med-spas", name: "No live site", desktopShot: "/y.jpg" },
     ];
-    expect(billboardSites([...DEMOS, ...extra]).map((d) => d.slug)).toEqual(["x11", "brown-paper", "last-one-in"]);
+    expect(billboardSites([...DEMOS, ...extra]).map((d) => d.slug)).toEqual(["x12", "any-light", "brown-paper"]);
   });
 
   test("shows the newest site over its own shot, with its info row and buttons", async ({ page }) => {
@@ -28,18 +28,18 @@ test.describe("Work: billboard", () => {
     await page.goto("/work");
     const b = bb(page);
     await expect(b.root.locator(".ws-feat")).toHaveCount(3);
-    await expect(b.on).toHaveAttribute("aria-label", "1 of 3: Brown Paper");
-    await expect(b.on.getByRole("heading", { name: "Brown Paper" })).toBeVisible();
-    await expect(b.on.locator(".ws-tag")).toHaveText("GMAX premium website · Business brokers");
-    await expect(b.on.locator(".ws-meta")).toHaveText(/New\s*Live now\s*Ready to make yours\s*Sample brand\s*10 of 10/);
-    await expect(b.on.getByRole("img", { name: "The Brown Paper homepage" })).toHaveAttribute("src", /brown-paper-desktop/);
+    await expect(b.on).toHaveAttribute("aria-label", "1 of 3: Any Light");
+    await expect(b.on.getByRole("heading", { name: "Any Light" })).toBeVisible();
+    await expect(b.on.locator(".ws-tag")).toHaveText("GMAX premium website · Med spas");
+    await expect(b.on.locator(".ws-meta")).toHaveText(/New\s*Live now\s*Ready to make yours\s*Sample brand\s*11 of 11/);
+    await expect(b.on.getByRole("img", { name: "The Any Light homepage" })).toHaveAttribute("src", /any-light-desktop/);
     const live = b.on.getByRole("link", { name: "Visit the live site" });
-    await expect(live).toHaveAttribute("href", "https://business-broker-brown-paper.vercel.app");
+    await expect(live).toHaveAttribute("href", "https://med-spa-any-light.vercel.app");
     await expect(live).toHaveAttribute("target", "_blank");
-    await expect(b.on.getByRole("link", { name: "More info" })).toHaveAttribute("href", "/work/brown-paper");
+    await expect(b.on.getByRole("link", { name: "More info" })).toHaveAttribute("href", "/work/any-light");
     // The other two slides are out of the tab order and the accessibility tree.
     await expect(b.root.locator(".ws-feat[inert]")).toHaveCount(2);
-    if (test.info().project.name === "desktop") await expect(b.on.locator(".ws-host")).toHaveText("business-broker-brown-paper.vercel.app");
+    if (test.info().project.name === "desktop") await expect(b.on.locator(".ws-host")).toHaveText("med-spa-any-light.vercel.app");
     else await expect(b.on.locator(".ws-host")).toBeHidden();
   });
 
@@ -47,11 +47,11 @@ test.describe("Work: billboard", () => {
     await at(page, "2026-12-24");
     await page.goto("/work");
     const b = bb(page);
-    await expect(b.on).toHaveAttribute("aria-label", /Brown Paper/);
+    await expect(b.on).toHaveAttribute("aria-label", /Any Light/);
     await page.clock.runFor(8100);
-    await expect(b.on).toHaveAttribute("aria-label", "2 of 3: Last One In");
+    await expect(b.on).toHaveAttribute("aria-label", "2 of 3: Brown Paper");
     await b.pips.nth(2).click();
-    await expect(b.on).toHaveAttribute("aria-label", "3 of 3: On Foot");
+    await expect(b.on).toHaveAttribute("aria-label", "3 of 3: Last One In");
     await expect(b.pips.nth(2)).toHaveAttribute("aria-current", "true");
   });
 
@@ -62,12 +62,12 @@ test.describe("Work: billboard", () => {
     const b = bb(page);
     await b.on.locator(".ws-title").hover();
     await page.clock.runFor(20000);
-    await expect(b.on).toHaveAttribute("aria-label", /Brown Paper/);
+    await expect(b.on).toHaveAttribute("aria-label", /Any Light/);
     await page.keyboard.press("ArrowRight");
+    await expect(b.on).toHaveAttribute("aria-label", /Brown Paper/);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
     await expect(b.on).toHaveAttribute("aria-label", /Last One In/);
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("ArrowLeft");
-    await expect(b.on).toHaveAttribute("aria-label", /On Foot/);
   });
 
   test("pauses while keyboard focus is inside", async ({ page }) => {
@@ -80,7 +80,7 @@ test.describe("Work: billboard", () => {
     await page.keyboard.press("Tab");
     await page.mouse.move(0, 0);
     await page.clock.runFor(20000);
-    await expect(b.on).toHaveAttribute("aria-label", /Brown Paper/);
+    await expect(b.on).toHaveAttribute("aria-label", /Any Light/);
   });
 
   test("swipe changes the site", async ({ page }) => {
@@ -97,9 +97,9 @@ test.describe("Work: billboard", () => {
         [from, to],
       );
     await swipe(300, 100);
-    await expect(b.on).toHaveAttribute("aria-label", /Last One In/);
-    await swipe(100, 300);
     await expect(b.on).toHaveAttribute("aria-label", /Brown Paper/);
+    await swipe(100, 300);
+    await expect(b.on).toHaveAttribute("aria-label", /Any Light/);
   });
 
   test.describe("with reduced motion", () => {
@@ -109,10 +109,10 @@ test.describe("Work: billboard", () => {
       await page.goto("/work");
       const b = bb(page);
       await page.clock.runFor(30000);
-      await expect(b.on).toHaveAttribute("aria-label", /Brown Paper/);
+      await expect(b.on).toHaveAttribute("aria-label", /Any Light/);
       await expect(b.on.locator(".ws-art")).toHaveCSS("transform", "none");
       await b.pips.nth(1).click();
-      await expect(b.on).toHaveAttribute("aria-label", /Last One In/);
+      await expect(b.on).toHaveAttribute("aria-label", /Brown Paper/);
     });
   });
 });
@@ -132,8 +132,8 @@ test.describe("Work: intro and rows", () => {
     await page.goto("/work");
     const row = (id: string) => page.locator(`#row-${id}`);
     const expected: [string, string, string[]][] = [
-      ["new", "New on GMAX10 sites", ["brown-paper", "last-one-in", "on-foot", "stay-put", "occasion", "seventy-four", "freeboard", "chalkline", "breezeway", "palmgate"]],
-      ["med-spas", "Med spas2 sites", ["occasion", "breezeway"]],
+      ["new", "New on GMAX11 sites", ["any-light", "brown-paper", "last-one-in", "on-foot", "stay-put", "occasion", "seventy-four", "freeboard", "chalkline", "breezeway", "palmgate"]],
+      ["med-spas", "Med spas3 sites", ["any-light", "occasion", "breezeway"]],
       ["real-estate", "Real estate2 sites", ["on-foot", "freeboard"]],
       ["builders", "Builders & remodelers2 sites", ["stay-put", "chalkline"]],
       ["home-services", "Home services2 sites", ["last-one-in", "seventy-four"]],
@@ -145,8 +145,8 @@ test.describe("Work: intro and rows", () => {
       await expect(row(id).locator(".ws-card-link")).toHaveCount(slugs.length);
       for (const [k, slug] of slugs.entries()) await expect(row(id).locator(".ws-card-link").nth(k)).toHaveAttribute("href", `/work/${slug}`);
     }
-    await expect(row("new").locator(".ws-card").first().locator(".ws-num")).toHaveText("10");
-    await expect(row("new").getByRole("link", { name: "Brown Paper", exact: true })).toBeVisible();
+    await expect(row("new").locator(".ws-card").first().locator(".ws-num")).toHaveText("11");
+    await expect(row("new").getByRole("link", { name: "Any Light", exact: true })).toBeVisible();
     // Niche rows use bigger cards (above 600px; phones show one 86% card per row everywhere).
     if (test.info().project.name !== "desktop") return;
     const small = (await row("new").locator(".ws-card").first().boundingBox())!.width;
@@ -183,8 +183,8 @@ test.describe("Work: intro and rows", () => {
     await card.hover();
     await expect(card.locator(".ws-pop")).toHaveCSS("opacity", "1");
     await expect.poll(async () => (await card.boundingBox())!.width).toBeGreaterThan(before * 1.1);
-    await expect(card.getByRole("link", { name: "Visit the Last One In live site" })).toHaveAttribute("href", "https://home-services-last-one-in.vercel.app");
-    await expect(card.locator(".ws-pop p")).toContainText("A pool care site that sells the jump");
+    await expect(card.getByRole("link", { name: "Visit the Brown Paper live site" })).toHaveAttribute("href", "https://business-broker-brown-paper.vercel.app");
+    await expect(card.locator(".ws-pop p")).toContainText("A broker site that sells one thing: a secret");
   });
 
   test("cards are reachable by keyboard, with the panel and a Teal ring", async ({ page }) => {
@@ -198,7 +198,7 @@ test.describe("Work: intro and rows", () => {
     await expect(link).toHaveCSS("outline-color", "rgb(46, 216, 195)");
     await expect(page.locator("#row-new .ws-card").first().locator(".ws-pop")).toHaveCSS("opacity", "1");
     await page.keyboard.press("Tab");
-    await expect(page.locator("#row-new").getByRole("link", { name: "Visit the Brown Paper live site" })).toBeFocused();
+    await expect(page.locator("#row-new").getByRole("link", { name: "Visit the Any Light live site" })).toBeFocused();
   });
 
   test("no sideways page scroll; rows scroll sideways with snap points", async ({ page }) => {
@@ -215,7 +215,7 @@ test.describe("Work: niche row card widths", () => {
   const rowOf = async (page: Page, n: number) => {
     await page.goto("/work", { waitUntil: "networkidle" });
     // Hydrated first, so React doesn't replace the cloned cards.
-    await expect(page.locator("#row-new .ws-card")).toHaveCount(10);
+    await expect(page.locator("#row-new .ws-card")).toHaveCount(11);
     const row = page.locator("#row-business-brokers");
     await row.evaluate((el, [count, vars]) => {
       const track = el.querySelector(".ws-track")!;
@@ -252,10 +252,19 @@ test.describe("Work: niche row card widths", () => {
     });
   }
 
-  test("real rows: two sites are two half-width cards, ending at the right gutter", async ({ page }) => {
+  test("real rows: three sites are three equal cards, ending at the right gutter", async ({ page }) => {
     test.skip(test.info().project.name !== "desktop", "desktop layout");
     await page.goto("/work");
     const row = page.locator("#row-med-spas");
+    const m = await measure(row);
+    expect(m.w).toBeCloseTo((m.content - 2 * m.gap) / 3, 0);
+    expect(m.scrolls).toBe(false);
+  });
+
+  test("real rows: two sites are two half-width cards, ending at the right gutter", async ({ page }) => {
+    test.skip(test.info().project.name !== "desktop", "desktop layout");
+    await page.goto("/work");
+    const row = page.locator("#row-real-estate");
     const m = await measure(row);
     expect(m.w).toBeCloseTo((m.content - m.gap) / 2, 0);
     const gutter = await row.locator(".ws-track").evaluate((t) => parseFloat(getComputedStyle(t).paddingLeft));
@@ -268,7 +277,7 @@ test.describe("Work: niche row card widths", () => {
   test("wide cards grow less on hover (2 sites: 1.04)", async ({ page }) => {
     test.skip(test.info().project.name !== "desktop", "hover needs a fine pointer");
     await page.goto("/work");
-    const card = page.locator("#row-med-spas .ws-card").last();
+    const card = page.locator("#row-real-estate .ws-card").last();
     await card.scrollIntoViewIfNeeded();
     const before = (await card.boundingBox())!;
     await card.hover();
@@ -289,8 +298,8 @@ test.describe("Work: New badges", () => {
   });
 
   for (const [day, count, billboardNew] of [
-    ["2026-12-24", 10, true],
-    ["2027-01-01", 9, true],
+    ["2026-12-24", 11, true],
+    ["2027-01-01", 10, true],
     ["2027-01-10", 0, false],
   ] as const) {
     test(`on ${day}: ${count} New badges in New on GMAX`, async ({ page }) => {
@@ -686,8 +695,8 @@ test.describe("Work: Brown Paper demo", () => {
     await expect(page.getByText(/^A front window that tears where you point/)).toBeVisible();
     await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 27/27")).toBeVisible();
     await expect(page.getByText("Request a quote")).toBeVisible();
-    // demo-11 is still a placeholder, so there is no "Next website" link
-    await expect(page.getByText("Next website")).toHaveCount(0);
+    // The next one (Any Light) is real, so the "Next website" link shows and goes to it
+    await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/any-light");
     await expect(page.locator("main")).not.toContainText("[");
   });
 
@@ -699,6 +708,45 @@ test.describe("Work: Brown Paper demo", () => {
     await expect(strip.locator(".pg-phone")).toHaveCount(1);
     await expect(strip.locator(".pg-url").first()).toHaveText("business-broker-brown-paper.vercel.app");
     await expect(strip.getByRole("img", { name: "Brown Paper: Who knows page" })).toHaveCount(1);
+  });
+});
+
+test.describe("Work: Any Light demo", () => {
+  test("detail page embeds the live site and resizes it", async ({ page }) => {
+    await page.goto("/work/any-light");
+    await expect(page).toHaveTitle(/Any Light · Premium website/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Any Light");
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
+
+    const frame = page.locator('iframe[title="Any Light live website"]');
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame).toHaveAttribute("src", "https://med-spa-any-light.vercel.app");
+    await expect(frame).not.toHaveAttribute("sandbox", /.*/);
+
+    const open = page.getByRole("link", { name: "Open ↗" });
+    await expect(open).toHaveAttribute("href", "https://med-spa-any-light.vercel.app");
+    await expect(open).toHaveAttribute("target", "_blank");
+    await expect(open).toHaveAttribute("rel", "noopener");
+
+    await page.getByRole("button", { name: "Mobile" }).click();
+    await expect.poll(async () => (await frame.boundingBox())?.width).toBeLessThanOrEqual(400);
+
+    await expect(page.getByText(/^Portraits lit live in the browser/)).toBeVisible();
+    await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 27/27")).toBeVisible();
+    await expect(page.getByText("Request a quote")).toBeVisible();
+    // demo-12 is still a placeholder, so there is no "Next website" link
+    await expect(page.getByText("Next website")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("[");
+  });
+
+  test("page strip shows every captured page in order, with real addresses", async ({ page }) => {
+    await page.goto("/work/any-light");
+    const strip = page.locator(".pg-strip");
+    await strip.scrollIntoViewIfNeeded();
+    await expect(strip.locator("figure")).toHaveCount(9);
+    await expect(strip.locator(".pg-phone")).toHaveCount(1);
+    await expect(strip.locator(".pg-url").first()).toHaveText("med-spa-any-light.vercel.app");
+    await expect(strip.getByRole("img", { name: "Any Light: First look page" })).toHaveCount(1);
   });
 });
 
@@ -747,7 +795,7 @@ test.describe("Work: depth scene slideshow", () => {
     await page.goto("/work");
     const s = scene(page);
     await s.caption.scrollIntoViewIfNeeded();
-    await expect(s.region.locator(".ds-dot")).toHaveCount(10);
+    await expect(s.region.locator(".ds-dot")).toHaveCount(11);
     await s.dot("Freeboard").click();
     await expect(s.shots.nth(0)).toHaveAttribute("src", /freeboard-desktop/);
     await expect(s.shots.nth(1)).toHaveAttribute("src", /freeboard-mobile/);
@@ -809,6 +857,19 @@ test.describe("Work: depth scene slideshow", () => {
     await expect(s.caption).toHaveAttribute("href", "/work/brown-paper");
   });
 
+  test("includes Any Light, right after Brown Paper", async ({ page }) => {
+    await page.goto("/work");
+    const s = scene(page);
+    await s.caption.scrollIntoViewIfNeeded();
+    await expect(s.region.locator(".ds-dot").nth(10)).toHaveAttribute("aria-label", "Show Any Light");
+    await s.dot("Any Light").click();
+    await expect(s.shots.nth(0)).toHaveAttribute("src", /any-light-desktop/);
+    await expect(s.shots.nth(1)).toHaveAttribute("src", /any-light-mobile/);
+    await expect(s.shots.nth(1)).toHaveAttribute("alt", "Any Light website on a phone");
+    await expect(s.caption).toHaveText(/Any Light\s*Med spas/i);
+    await expect(s.caption).toHaveAttribute("href", "/work/any-light");
+  });
+
   test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
     test("nothing advances by itself", async ({ page }) => {
@@ -836,7 +897,7 @@ test.describe("Work: Palmgate page strip", () => {
   });
 
   test("other demos keep the strip placeholder", async ({ page }) => {
-    await page.goto("/work/demo-11");
+    await page.goto("/work/demo-12");
     await expect(page.locator(".pg-strip")).toHaveCount(0);
     await expect(page.getByText("[YOUR PRICE]")).toBeVisible();
     await expect(page.getByText("Next website")).toBeVisible();
@@ -848,7 +909,7 @@ test.describe("Brand language: ready-made websites, never demos", () => {
   // Visitor-facing copy only: page text, headings, buttons, labels, alt text, titles and meta descriptions.
   // Links (hrefs), slugs and code names are free to keep "demo".
   const BANNED = /\bdemos?\b|concept|fictional|made[- ]up|not a client/i;
-  for (const path of ["/", "/work", "/work/palmgate", "/work/last-one-in", "/work/brown-paper", "/services", "/services/web-design", "/about", "/case-studies", "/contact", "/terms", "/privacy"]) {
+  for (const path of ["/", "/work", "/work/palmgate", "/work/last-one-in", "/work/brown-paper", "/work/any-light", "/services", "/services/web-design", "/about", "/case-studies", "/contact", "/terms", "/privacy"]) {
     test(`${path} has no demo/concept wording`, async ({ page }) => {
       await page.goto(path);
       const copy = await page.evaluate(() => {

@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper|any-light] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -214,6 +214,27 @@ const DEMOS = {
       body > [data-demo-banner] { display: none !important; }
     `,
   },
+  "any-light": {
+    base: "https://med-spa-any-light.vercel.app",
+    // The day runs from dawn to mid-afternoon once, about 5 s after the portrait can be lit.
+    settle: 6000,
+    ready: "[...document.querySelectorAll('.face:has(> canvas)')].every((f) => f.hasAttribute('data-lit'))",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      // The five everyday lights: on the home page, and in the guide on The lights. Shot where they sit.
+      { name: "avoid", path: "/", anchor: ".booth" },
+      { name: "lights", path: "/lights" },
+      { name: "party-flash", path: "/lights", anchor: "#party-flash" },
+      { name: "first-look", path: "/first-look" },
+      { name: "what-we-do", path: "/what-we-do" },
+      { name: "whos-here", path: "/whos-here" },
+      { name: "book", path: "/book" },
+    ],
+    // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+    `,
+  },
 };
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -360,7 +381,8 @@ async function capturePages(browser) {
   console.log(`pages: saved ${saved.length} in public/images/work/${NAME}/pages${skipped.length ? `; skipped ${skipped.length}:\n    ${skipped.join("\n    ")}` : ""}`);
 }
 
-const browser = await chromium.launch();
+// Any Light draws its portraits with WebGL, which headless Chromium only does in software when it is asked to.
+const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
   await mkdir(out, { recursive: true });
   if (only !== "pages") await captureHero(browser);
