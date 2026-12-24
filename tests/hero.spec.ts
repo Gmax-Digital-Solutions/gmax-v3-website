@@ -16,9 +16,9 @@ const hero = (page: Page) => {
   return {
     win,
     section: page.locator("[data-hero]"),
-    label: win.locator(".hw-lb"),
+    label: win.locator(".hwin-lb"),
     slide: (name: string) => win.getByRole("group", { name }),
-    dot: (n: number) => win.locator(".hw-dot").nth(n),
+    dot: (n: number) => win.locator(".hwin-dot").nth(n),
     next: win.getByRole("button", { name: "Next slide" }),
     prev: win.getByRole("button", { name: "Previous slide" }),
   };
@@ -64,7 +64,7 @@ test.describe("Hero editions: dates (America/New_York)", () => {
   test("Dec 1: Christmas card, the bauble on the header wordmark, label Season", async ({ page }) => {
     const h = await openOn(page, "2026-12-01");
     await expect(h.section).toHaveAttribute("data-edition", "christmas");
-    const card = h.slide("Season").locator(".hw-card:visible");
+    const card = h.slide("Season").locator(".hwin-card:visible");
     await expect(card).toHaveCount(1);
     await expect(card.getByRole("heading", { name: "Your new homepage, under the tree." })).toBeVisible();
     await expect(card.getByText("Christmas at GMAX")).toBeVisible();
@@ -80,7 +80,7 @@ test.describe("Hero editions: dates (America/New_York)", () => {
   test("Dec 27: New Year card with its placeholder, no bauble", async ({ page }) => {
     const h = await openOn(page, "2026-12-27");
     await expect(h.section).toHaveAttribute("data-edition", "new-year");
-    const card = h.slide("Season").locator(".hw-card:visible");
+    const card = h.slide("Season").locator(".hwin-card:visible");
     await expect(card.getByRole("heading", { name: "Start 2027 with a site that sells." })).toBeVisible();
     await expect(card.getByText("[New Year offer details and end date]")).toBeVisible();
     await expect(card.getByRole("link", { name: /Book a call/ })).toHaveAttribute("href", "/contact");
@@ -91,7 +91,7 @@ test.describe("Hero editions: dates (America/New_York)", () => {
   test("Jan 16: no promotion, the hero loop with no card, label Featured", async ({ page }) => {
     const h = await openOn(page, "2027-01-16");
     await expect(h.section).toHaveAttribute("data-edition", "default");
-    await expect(h.slide("Featured").locator(".hw-card:visible")).toHaveCount(0);
+    await expect(h.slide("Featured").locator(".hwin-card:visible")).toHaveCount(0);
     await expect(h.slide("Featured").getByRole("img", { name: /Waterfront home in Florida at blue hour/ }).locator("visible=true")).toHaveCount(1);
     await expect.poll(() => shown(h.label)).toBe("Featured");
     await expect(page.locator(".gx-nav .gx-bauble")).toHaveCSS("opacity", "0");
@@ -108,7 +108,7 @@ test.describe("Hero editions: ?edition preview (dev)", () => {
   test("?edition=default on a Christmas day shows no card and no bauble", async ({ page }) => {
     const h = await openOn(page, "2026-12-10", "/?edition=default");
     await expect(h.section).toHaveAttribute("data-edition", "default");
-    await expect(h.win.locator(".hw-card:visible")).toHaveCount(0);
+    await expect(h.win.locator(".hwin-card:visible")).toHaveCount(0);
     await expect(page.locator(".gx-nav .gx-bauble")).toHaveCSS("opacity", "0");
   });
 
@@ -146,13 +146,13 @@ test.describe("Hero: latest demo and demo count", () => {
     await expect(s).toBeVisible();
     await expect(s.getByText("Just added to our Work page")).toBeVisible();
     await expect(s.getByRole("heading", { name: "Last One In" })).toBeVisible();
-    await expect(s.locator(".hw-bar")).toHaveText("home-services-last-one-in.vercel.app");
+    await expect(s.locator(".hwin-bar")).toHaveText("home-services-last-one-in.vercel.app");
     await expect(s.getByRole("img", { name: "The Last One In website homepage" })).toHaveAttribute("src", /last-one-in-desktop/);
     await expect(s.getByRole("link", { name: "See it on our Work page" })).toHaveAttribute("href", "/work/last-one-in");
     const live = s.getByRole("link", { name: /Visit the live site/ });
     await expect(live).toHaveAttribute("href", "https://home-services-last-one-in.vercel.app");
     await expect(live).toHaveAttribute("target", "_blank");
-    await expect(s.locator(".hw-txt")).not.toContainText(/pool|home services/i);
+    await expect(s.locator(".hwin-txt")).not.toContainText(/pool|home services/i);
   });
 
   test("Update slide: “Nine premium websites, and counting.” with a 3 × 3 grid linking to each demo", async ({ page }) => {
@@ -160,7 +160,7 @@ test.describe("Hero: latest demo and demo count", () => {
     await h.dot(2).click();
     const s = h.slide("Update");
     await expect(s.getByRole("heading", { name: "Nine premium websites, and counting." })).toBeVisible();
-    const tiles = s.locator(".hw-grid a");
+    const tiles = s.locator(".hwin-grid a");
     await expect(tiles).toHaveCount(9);
     for (const [k, d] of [...REAL_DEMOS].sort((a, b) => Number(a.n) - Number(b.n)).entries()) {
       await expect(tiles.nth(k)).toHaveAttribute("href", `/work/${d.slug}`);
@@ -193,7 +193,7 @@ test.describe("Hero: slide controls", () => {
     await page.keyboard.press("ArrowLeft");
     await expect.poll(() => shown(h.label)).toBe("Season");
     // Only the active slide is reachable.
-    await expect(h.win.locator(".hw-slide[inert]")).toHaveCount(2);
+    await expect(h.win.locator(".hwin-slide[inert]")).toHaveCount(2);
   });
 
   test("auto-advances every 7 s, and pauses while the pointer is over it", async ({ page }) => {
@@ -282,7 +282,7 @@ test.describe("Hero: slide controls", () => {
       await expect.poll(() => shown(h.label)).toBe("Season");
       await expect(h.win).toHaveClass(/is-paused/);
       // No zoom: the photo sits at its final scale.
-      await expect(h.slide("Season").locator(".hw-ph").first()).toHaveCSS("transform", "none");
+      await expect(h.slide("Season").locator(".hwin-ph").first()).toHaveCSS("transform", "none");
       await h.next.click();
       await expect.poll(() => shown(h.label)).toBe("Latest work");
       await h.dot(2).click();

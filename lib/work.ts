@@ -5,7 +5,7 @@
  */
 export type DemoType = "Business website" | "Online store" | "Landing page";
 
-/** The niche a demo is built for. Drives the /work filters (and the ?niche= deep link). */
+/** The niche a demo is built for. Drives the /work rows (and the ?niche= deep link). */
 export type Niche = "med-spas" | "real-estate" | "builders" | "home-services" | "business-brokers";
 
 export type Demo = {
@@ -13,6 +13,8 @@ export type Demo = {
   n: string;
   type: DemoType;
   niche: Niche;
+  /** The day it went up on /work (YYYY-MM-DD, from its commit). Drives the "New" badge (NEW_DAYS). */
+  added?: string;
   /** Real demo fields (optional). */
   name?: string;
   oneLine?: string;
@@ -57,6 +59,7 @@ const placeholders = (["10"] as const).map(
 export const DEMOS: Demo[] = [
   {
     slug: "palmgate",
+    added: "2026-12-18",
     n: "01",
     type: "Business website",
     niche: "business-brokers",
@@ -116,6 +119,7 @@ export const DEMOS: Demo[] = [
   },
   {
     slug: "breezeway",
+    added: "2026-12-22",
     n: "02",
     type: "Business website",
     niche: "med-spas",
@@ -173,6 +177,7 @@ export const DEMOS: Demo[] = [
   },
   {
     slug: "chalkline",
+    added: "2026-12-22",
     n: "03",
     type: "Business website",
     niche: "builders",
@@ -233,6 +238,7 @@ export const DEMOS: Demo[] = [
   },
   {
     slug: "freeboard",
+    added: "2026-12-22",
     n: "04",
     type: "Business website",
     niche: "real-estate",
@@ -292,6 +298,7 @@ export const DEMOS: Demo[] = [
   },
   {
     slug: "seventy-four",
+    added: "2026-12-23",
     n: "05",
     type: "Business website",
     niche: "home-services",
@@ -356,6 +363,7 @@ export const DEMOS: Demo[] = [
   },
   {
     slug: "occasion",
+    added: "2026-12-23",
     n: "06",
     type: "Business website",
     niche: "med-spas",
@@ -415,6 +423,7 @@ export const DEMOS: Demo[] = [
   },
   {
     slug: "stay-put",
+    added: "2026-12-23",
     n: "07",
     type: "Business website",
     niche: "builders",
@@ -476,6 +485,7 @@ export const DEMOS: Demo[] = [
   },
   {
     slug: "on-foot",
+    added: "2026-12-23",
     n: "08",
     type: "Business website",
     niche: "real-estate",
@@ -536,6 +546,7 @@ export const DEMOS: Demo[] = [
   },
   {
     slug: "last-one-in",
+    added: "2026-12-23",
     n: "09",
     type: "Business website",
     niche: "home-services",
@@ -599,19 +610,18 @@ export const DEMOS: Demo[] = [
 ];
 
 /**
- * Filters on /work, in order. "All" lists every demo; each niche lists only its own. Every niche shows,
- * even with no demos yet (count 0, and an empty state that invites them to be first).
- * `slug` is the ?niche= value in the URL; `one` names a single demo in the empty state ("No med spa website yet.").
+ * Niches on /work, in order (the first entry, "All", is the "New on GMAX" row's stand-in and has no niche).
+ * `slug` is the ?niche= value in the URL (it scrolls to that niche's row, #row-<slug>) and the row id.
  */
-export type WorkFilter = { label: string; niche?: Niche; slug?: Niche; one?: string };
+export type WorkFilter = { label: string; niche?: Niche; slug?: Niche };
 
 export const FILTERS: WorkFilter[] = [
   { label: "All" },
-  { label: "Med spas", niche: "med-spas", slug: "med-spas", one: "med spa" },
-  { label: "Real estate", niche: "real-estate", slug: "real-estate", one: "real estate" },
-  { label: "Builders & remodelers", niche: "builders", slug: "builders", one: "builder or remodeler" },
-  { label: "Home services", niche: "home-services", slug: "home-services", one: "home services" },
-  { label: "Business brokers", niche: "business-brokers", slug: "business-brokers", one: "business broker" },
+  { label: "Med spas", niche: "med-spas", slug: "med-spas" },
+  { label: "Real estate", niche: "real-estate", slug: "real-estate" },
+  { label: "Builders & remodelers", niche: "builders", slug: "builders" },
+  { label: "Home services", niche: "home-services", slug: "home-services" },
+  { label: "Business brokers", niche: "business-brokers", slug: "business-brokers" },
 ];
 
 /** Demos shown in the /work grid: only those with real content. Placeholders keep their data (and detail page) until then. */
@@ -624,28 +634,47 @@ export const REAL_DEMOS: Demo[] = LISTED.filter((d) => d.liveUrl);
 export const latestDemo = (demos: Demo[] = DEMOS): Demo | undefined =>
   demos.filter((d) => d.name && d.liveUrl).reduce<Demo | undefined>((a, d) => (!a || Number(d.n) > Number(a.n) ? d : a), undefined);
 
-/** Listed demos for a filter ("All" or no niche: every listed demo). */
-export const demosFor = (f: WorkFilter) => (f.niche ? LISTED.filter((d) => d.niche === f.niche) : LISTED);
+/** Highest n first: the newest site leads. */
+export const newestFirst = (demos: Demo[]) => [...demos].sort((x, y) => Number(y.n) - Number(x.n));
 
-/** Index into FILTERS for a ?niche= value. Missing or unknown values fall back to All (0). */
-export const filterIndex = (slug: string | null | undefined) => Math.max(0, FILTERS.findIndex((f) => f.slug && f.slug === slug));
+/** /work billboard: the newest sites with a live site and a desktop shot. A new entry takes the first slot by itself. */
+export const billboardSites = (demos: Demo[] = DEMOS, count = 3) =>
+  newestFirst(demos.filter((d) => d.name && d.liveUrl && d.desktopShot)).slice(0, count);
+
+/** A site shows "New" for this many days after its `added` date. */
+export const NEW_DAYS = 14;
+const DAY = 86_400_000;
+/** Whether a site is still new at `now` (local midnight of its `added` day, for NEW_DAYS days). */
+export const isNew = (d: Demo, now: number = Date.now()) => {
+  if (!d.added) return false;
+  const t = Date.parse(`${d.added}T00:00:00`);
+  return now >= t && now - t < NEW_DAYS * DAY;
+};
+
+/** /work rows: "New on GMAX" (every listed site), then one per niche that has sites, in FILTERS order. Newest first. */
+export type WorkRow = { id: string; title: string; niche?: Niche; demos: Demo[] };
+export const workRows = (demos: Demo[] = LISTED): WorkRow[] => [
+  { id: "new", title: "New on GMAX", demos: newestFirst(demos) },
+  ...FILTERS.filter((f) => f.niche)
+    .map((f) => ({ id: f.slug as string, title: f.label, niche: f.niche, demos: newestFirst(demos.filter((d) => d.niche === f.niche)) }))
+    .filter((r) => r.demos.length > 0),
+];
+export const rowId = (id: string) => `row-${id}`;
+export const nicheLabel = (d: Demo) => FILTERS.find((f) => f.niche === d.niche)?.label ?? "";
 
 /**
- * /work is pre-rendered with "All", so a ?niche= deep link would otherwise swap the grid after hydration and shift the
- * page. This inline script runs while the HTML is parsed (before the grid, before first paint) and, for a known niche,
- * adds a <style id="wk-pre"> that shows only that niche's cards ([data-niche]) and its empty state ([data-empty]).
- * WorkGrid removes it once React shows the same filter, so nothing moves.
+ * /work is static, so "New" can't be decided at build time (it would go stale between deploys). This inline script runs
+ * first inside <main> and writes the slugs that are new today to main[data-new]; NEW_CSS shows their badges
+ * (.ws-new[data-for]). Without JavaScript no badge shows. The same NEW_DAYS rule as isNew.
  */
-const PRE_PAINT_CSS = Object.fromEntries(
-  FILTERS.filter((f) => f.slug).map((f) => [
-    f.slug,
-    `.wk-grid>[data-niche]:not([data-niche="${f.slug}"]),.wk-grid>[data-empty]:not([data-empty="${f.slug}"]){display:none!important}` +
-      `.wk-grid>[data-empty="${f.slug}"]{display:flex!important}`,
-  ]),
-);
-export const NICHE_PRE_PAINT_SCRIPT =
-  `(function(){try{var m=${JSON.stringify(PRE_PAINT_CSS)};var s=new URLSearchParams(location.search).get("niche");` +
-  `if(s&&Object.prototype.hasOwnProperty.call(m,s)){var e=document.createElement("style");e.id="wk-pre";e.textContent=m[s];document.head.appendChild(e)}}catch(e){}})()`;
+const ADDED = Object.fromEntries(LISTED.filter((d) => d.added).map((d) => [d.slug, d.added]));
+export const NEW_PRE_PAINT_SCRIPT =
+  `(function(){try{var a=${JSON.stringify(ADDED)},n=Date.now(),s=[];for(var k in a){var t=Date.parse(a[k]+"T00:00:00");` +
+  `if(n>=t&&n-t<${NEW_DAYS * DAY})s.push(k)}document.currentScript.parentElement.setAttribute("data-new",s.join(" "))}catch(e){}})()`;
+export const NEW_CSS =
+  Object.keys(ADDED)
+    .map((k) => `[data-new~="${k}"] .ws-new[data-for="${k}"]`)
+    .join(",") + "{display:inline-block}";
 
 export const demoHref = (d: Demo) => `/work/${d.slug}`;
 export const demoName = (d: Demo) => d.name ?? `[Website name ${d.n}]`;

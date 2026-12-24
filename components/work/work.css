@@ -1,43 +1,5 @@
 /* ===== Work (design/Work.dc.html) ===== */
 
-/* filter with a sliding pill */
-/* One row always: when the six niche filters don't fit (tablets, phones) the pill scrolls sideways instead of wrapping
-   into a tall oval. The highlight is positioned inside it, so it scrolls with the buttons. */
-.flt { position: relative; display: inline-flex; flex-wrap: nowrap; gap: 4px; padding: 6px; border-radius: 999px; border: 1px solid #25276e; background: rgba(18, 19, 29, .6); align-self: flex-start; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.flt::-webkit-scrollbar { display: none; }
-.flt-pill { position: absolute; top: 6px; height: 44px; border-radius: 999px; background: #f8f9ff; transition: left .6s var(--eo), width .6s var(--eo), top .6s var(--eo); }
-.flt button { position: relative; z-index: 1; flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: #b0beff; cursor: pointer; transition: color .4s; }
-.flt button[aria-pressed="true"] { color: #090a13; }
-.flt button:hover { color: #f8f9ff; }
-.flt button[aria-pressed="true"]:hover { color: #090a13; }
-.flt sup { font: 500 10px/1 var(--font-geist-mono), monospace; opacity: .6; vertical-align: top; }
-
-/* demo cards */
-.wk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 72px 24px; }
-.wk { display: flex; flex-direction: column; gap: 20px; }
-.wk-frame { position: relative; display: block; border-radius: 20px; background: #12131d; border: 1px solid #25276e; overflow: hidden; transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--eo), border-color .4s, box-shadow .6s var(--eo); }
-.wk-frame:hover { border-color: #585de1; box-shadow: 0 40px 80px rgba(0, 0, 0, .45); }
-.wk-bar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-bottom: 1px solid #25276e; background: #20212b; }
-.wk-bar i { width: 9px; height: 9px; border-radius: 50%; background: #56575f; }
-.wk-url { flex: 1; margin-left: 12px; height: 22px; border-radius: 999px; background: #12131d; display: flex; align-items: center; padding: 0 12px; color: #56575f; font: 500 11px/1 var(--font-geist-mono), monospace; letter-spacing: .04em; }
-.wk-view { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
-.wk-shot { position: absolute; left: 0; right: 0; top: 0; height: 300%; display: flex; flex-direction: column; gap: 14px; padding: 20px; box-sizing: border-box; transition: transform 1.4s var(--eo); background: linear-gradient(180deg, #12131d 0%, #171933 100%); }
-.wk-frame:hover .wk-shot { transform: translateY(-66.667%); transition: transform 6s cubic-bezier(.45, 0, .3, 1); }
-.wk-shot b { display: block; border-radius: 10px; background: rgba(176, 190, 255, .07); border: 1px dashed rgba(176, 190, 255, .16); }
-.wk-label { position: absolute; inset: auto 16px 16px auto; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; color: #b0beff; }
-.wk-badge { position: absolute; top: 16px; left: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(9, 10, 19, .8); border: 1px solid #25276e; color: #f8f9ff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.wk-name { font-size: clamp(28px, 2.6vw, 36px); line-height: 1.05; font-weight: 600; letter-spacing: -.025em; }
-.wk-name a { color: #f8f9ff; background: linear-gradient(#2ed8c3, #2ed8c3) 0 100% / 0 2px no-repeat; transition: background-size .6s var(--eo), color .4s; }
-.wk-name a:hover { color: #f8f9ff; background-size: 100% 2px; }
-.wk-price { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid #25276e; color: #2ed8c3; }
-/* real screenshot: the full page scrolls top to bottom on hover (100cqh = the 4:3 window) */
-.wk-view:has(.wk-shot-img) { container-type: size; }
-.wk-shot-img { height: auto; padding: 0; display: block; background: #12131d; }
-.wk-shot-img img { display: block; width: 100%; height: auto; }
-.wk-frame:hover .wk-shot-img { transform: translateY(calc(-100% + 100cqh)); transition: transform 6s cubic-bezier(.33, 0, .2, 1); }
-.wk-concept { position: absolute; top: 16px; right: 16px; z-index: 2; padding: 6px 12px; border-radius: 999px; background: rgba(9, 10, 19, .8); border: 1px solid rgba(176, 190, 255, .5); color: #b0beff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-@container (max-width: 480px) { .wk-concept { top: auto; right: auto; bottom: 16px; left: 16px; } }
-
 /* how it works: a line draws across and lights each step */
 .hw { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 24px; padding-top: 40px; }
 .hw-line { position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 2px; background: #e3e4ed; overflow: hidden; }
@@ -55,16 +17,8 @@
 
 @media (max-width: 900px) { .hw-dot { display: none; } }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* the grid itself doesn't move: its cards rise in one by one, and again after a filter change */
-  .fx-root .wk-grid[data-reveal] { opacity: 1; transform: none; }
-  .wk { transition: opacity .8s var(--eo) calc(var(--i, 0) * 90ms), transform .9s var(--eo) calc(var(--i, 0) * 90ms); }
-  :where(.fx-reveal) .fx-root .wk-grid:not(.is-in) .wk, .fx-root .wk-grid.out .wk { opacity: 0; transform: translateY(40px); }
-  .fx-root .wk-grid.out .wk { transition: opacity .25s, transform .25s; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .wk-shot, .wk-frame, .cust::before, .hw-dot, .hw-n, .flt-pill { transition: none; }
-  .wk-frame:hover .wk-shot { transform: none; }
+  .cust::before, .hw-dot, .hw-n { transition: none; }
 }
 
 /* ===== Work detail (design/WorkDetail.dc.html) ===== */

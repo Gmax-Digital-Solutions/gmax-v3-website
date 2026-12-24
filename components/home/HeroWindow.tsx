@@ -34,8 +34,8 @@ const LABELS: Record<Exclude<SlideId, "season">, string> = { latest: "Latest wor
 
 // Show only the active edition's parts ([data-ed]); no data-edition (no JavaScript) falls back to the default.
 const EDITION_CSS =
-  EDITIONS.map((e) => `[data-edition="${e.id}"] .hw [data-ed="${e.id}"]`).join(",") +
-  `,[data-hero]:not([data-edition]) .hw [data-ed="default"]{display:revert}`;
+  EDITIONS.map((e) => `[data-edition="${e.id}"] .hwin [data-ed="${e.id}"]`).join(",") +
+  `,[data-hero]:not([data-edition]) .hwin [data-ed="default"]{display:revert}`;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const subscribeReduced = (cb: () => void) => {
@@ -52,7 +52,7 @@ const body = (parts: BodyPart[]) =>
     typeof p === "string" ? (
       p
     ) : (
-      <span key={k} className="hw-ph-x">
+      <span key={k} className="hwin-ph-x">
         {p.placeholder}
       </span>
     ),
@@ -122,7 +122,7 @@ export function HeroWindow() {
       role="region"
       aria-roledescription="carousel"
       aria-label="What’s new at GMAX"
-      className={`hw hero-media${playing ? "" : " is-paused"}`}
+      className={`hwin hero-media${playing ? "" : " is-paused"}`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => {
         setHover(false);
@@ -135,20 +135,20 @@ export function HeroWindow() {
       onTouchEnd={onTouchEnd}
     >
       <style>{EDITION_CSS}</style>
-      <div className="hw-slides" aria-live={playing ? "off" : "polite"}>
+      <div className="hwin-slides" aria-live={playing ? "off" : "polite"}>
         {SLIDES.map((s, k) => (
           <div
             key={s}
             role="group"
             aria-roledescription="slide"
             aria-label={label(s)}
-            className={`hw-slide hw-${s}${k === i ? " is-on" : ""}`}
+            className={`hwin-slide hwin-${s}${k === i ? " is-on" : ""}`}
             inert={k !== i}
           >
             {s === "season" &&
               EDITIONS.map((e) => (
-                <div key={e.id} className="hw-ed" data-ed={e.id}>
-                  <div className="hw-ph">
+                <div key={e.id} className="hwin-ed" data-ed={e.id}>
+                  <div className="hwin-ph">
                     {e.image ? (
                       <Image src={e.image.src} alt={e.image.alt} fill quality={85} sizes="(max-width: 1440px) 100vw, 1440px" className="object-cover" />
                     ) : (
@@ -156,8 +156,8 @@ export function HeroWindow() {
                     )}
                   </div>
                   {e.card && (
-                    <div className="hw-card">
-                      <div className="mono hw-kick">{e.card.kicker}</div>
+                    <div className="hwin-card">
+                      <div className="mono hwin-kick">{e.card.kicker}</div>
                       <h2>{e.card.title}</h2>
                       <p>{body(e.card.body)}</p>
                       <Btn href={e.card.cta.href} arrow>
@@ -170,12 +170,12 @@ export function HeroWindow() {
 
             {s === "latest" && LATEST?.desktopShot && (
               <>
-                <div className="hw-txt">
-                  <div className="mono hw-kick">Just added to our Work page</div>
+                <div className="hwin-txt">
+                  <div className="mono hwin-kick">Just added to our Work page</div>
                   <h2>{LATEST.name}</h2>
                   <p>Our newest premium website, live and working. Pick one you like and we’ll make it yours: your brand, your content, your domain.</p>
-                  <div className="hw-row">
-                    <Btn href={demoHref(LATEST)} variant="ghost" className="hw-light">
+                  <div className="hwin-row">
+                    <Btn href={demoHref(LATEST)} variant="ghost" className="hwin-light">
                       See it on our Work page
                     </Btn>
                     {LATEST.liveUrl && (
@@ -185,8 +185,8 @@ export function HeroWindow() {
                     )}
                   </div>
                 </div>
-                <div className="hw-browser">
-                  <div className="hw-bar" aria-hidden="true">
+                <div className="hwin-browser">
+                  <div className="hwin-bar" aria-hidden="true">
                     <i />
                     <i />
                     <i />
@@ -199,15 +199,15 @@ export function HeroWindow() {
 
             {s === "update" && (
               <>
-                <div className="hw-txt">
-                  <div className="mono hw-kick">Update</div>
+                <div className="hwin-txt">
+                  <div className="mono hwin-kick">Update</div>
                   <h2>{COUNT} premium websites, and counting.</h2>
                   <p>Real, working sites you can open today. Find one close to your business and we’ll start from there.</p>
                   <Btn href={routes.work} arrow>
                     Browse the work
                   </Btn>
                 </div>
-                <div className="hw-grid">
+                <div className="hwin-grid">
                   {GRID.map((d, g) => (
                     <Link key={d.slug} href={demoHref(d)} aria-label={d.name} style={{ transitionDelay: `${(0.15 + 0.05 * g).toFixed(2)}s` }}>
                       <Image src={d.desktopShot!} alt="" width={1440} height={900} sizes="(max-width: 900px) 30vw, 200px" />
@@ -220,8 +220,8 @@ export function HeroWindow() {
         ))}
       </div>
 
-      <div className="hw-ctl">
-        <span className="mono hw-lb" aria-hidden="true">
+      <div className="hwin-ctl">
+        <span className="mono hwin-lb" aria-hidden="true">
           {SLIDES[i] === "season"
             ? EDITIONS.map((e) => (
                 <span key={e.id} data-ed={e.id}>
@@ -234,20 +234,20 @@ export function HeroWindow() {
           <button
             key={s}
             type="button"
-            className={`hw-dot${k < i ? " is-done" : ""}${k === i ? " is-on" : ""}`}
+            className={`hwin-dot${k < i ? " is-done" : ""}${k === i ? " is-on" : ""}`}
             aria-label={`Show slide ${k + 1}: ${label(s)}`}
             aria-current={k === i ? "true" : undefined}
             onClick={() => go(k)}
           >
-            <span className="hw-track">
-              <span key={k === i ? `${i}-${lap}` : "idle"} className="hw-fill" />
+            <span className="hwin-track">
+              <span key={k === i ? `${i}-${lap}` : "idle"} className="hwin-fill" />
             </span>
           </button>
         ))}
-        <button type="button" className="hw-arw" aria-label="Previous slide" onClick={() => go(i - 1)}>
+        <button type="button" className="hwin-arw" aria-label="Previous slide" onClick={() => go(i - 1)}>
           ‹
         </button>
-        <button type="button" className="hw-arw" aria-label="Next slide" onClick={() => go(i + 1)}>
+        <button type="button" className="hwin-arw" aria-label="Next slide" onClick={() => go(i + 1)}>
           ›
         </button>
       </div>

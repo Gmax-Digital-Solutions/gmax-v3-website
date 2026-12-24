@@ -1,70 +1,242 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { DEMOS, billboardSites, isNew, workRows, type Demo } from "@/lib/work";
 
 // Every test starts as a visitor who already chose cookies, so the cookie banner (bottom of the screen on phones)
-// doesn't sit over the filter buttons and catch taps meant for them.
+// doesn't sit over the buttons and catch taps meant for them.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("gx-consent", JSON.stringify({ v: 1, analytics: false, at: "2026-12-22T00:00:00.000Z" })));
 });
 
-test.describe("Work: Palmgate demo", () => {
-  test("card shows the real demo and links to its page", async ({ page }) => {
-    await page.goto("/work");
-    const card = page.locator("article.wk").first();
-    await expect(card.locator(".wk-url")).toHaveText("business-broker-two.vercel.app");
-    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
-    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /palmgate-full/);
-    await expect(card.getByRole("heading", { name: "Palmgate Business Advisors" })).toBeVisible();
-    await expect(card.getByText("Business website · Business brokers and M&A advisors")).toBeVisible();
-    await expect(card.getByText("Request a quote")).toBeVisible();
-    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/palmgate");
-  });
+const bb = (page: Page) => {
+  const root = page.getByRole("region", { name: "Featured at GMAX" });
+  return { root, on: root.locator(".ws-feat.is-on"), pips: root.getByRole("button", { name: /^Show / }) };
+};
+const at = (page: Page, day: string) => page.clock.install({ time: new Date(`${day}T12:00:00`) });
 
-  test("grid lists only demos with real content; every niche filter shows, with counts", async ({ page }) => {
-    await page.goto("/work");
-    await expect(page.locator("article.wk")).toHaveCount(9);
-    await expect(page.getByText("[Website name 10]")).toHaveCount(0);
-    await expect(page.getByText("Showing 9 websites", { exact: true })).toBeAttached();
-    const filters = page.getByRole("group", { name: "Filter websites" }).getByRole("button");
-    await expect(filters).toHaveText([
-      /^All\s*9$/,
-      /^Med spas\s*2$/,
-      /^Real estate\s*2$/,
-      /^Builders & remodelers\s*2$/,
-      /^Home services\s*2$/,
-      /^Business brokers\s*1$/,
-    ]);
-    await expect(filters.first()).toHaveAttribute("aria-pressed", "true");
-  });
-
-  test("cards actually fade in, on load, after scrolling and after every filter", async ({ page }) => {
-    // toBeVisible() ignores opacity, so check the computed value. An empty niche fades its empty state in instead.
-    // Wait for the swap (item count and first item's text) before reading opacity, so the old cards fading out don't count.
-    const shown = async (count: number, first: string) => {
-      const items = page.locator(".wk-grid > .wk:visible");
-      await expect(items).toHaveCount(count);
-      await expect(items.first()).toContainText(first);
-      await expect
-        .poll(() => items.first().evaluate((el) => (el.scrollIntoView({ block: "center" }), getComputedStyle(el).opacity)), { timeout: 5000 })
-        .toBe("1");
-    };
-    await page.goto("/work");
-    await shown(9, "Palmgate Business Advisors");
-    const group = page.getByRole("group", { name: "Filter websites" });
-    const steps: [string, number, string][] = [
-      ["Med spas", 2, "Breezeway Skin Clinic"],
-      ["Real estate", 2, "Freeboard"],
-      ["Builders & remodelers", 2, "Chalkline"],
-      ["Home services", 2, "Seventy-four"],
-      ["Business brokers", 1, "Palmgate Business Advisors"],
-      ["All", 9, "Palmgate Business Advisors"],
+test.describe("Work: billboard", () => {
+  test("picks the 3 newest websites with a live site; a new entry takes the first slot", () => {
+    expect(billboardSites().map((d) => d.slug)).toEqual(["last-one-in", "on-foot", "stay-put"]);
+    const extra: Demo[] = [
+      { slug: "x10", n: "10", type: "Business website", niche: "med-spas", name: "X", liveUrl: "https://x.test", desktopShot: "/x.jpg" },
+      { slug: "x11", n: "11", type: "Business website", niche: "med-spas", name: "No live site", desktopShot: "/y.jpg" },
     ];
-    for (const [name, count, first] of steps) {
-      await group.getByRole("button", { name: new RegExp(`^${name}`) }).click();
-      await expect(group.getByRole("button", { name: new RegExp(`^${name}`) })).toHaveAttribute("aria-pressed", "true");
-      await shown(count, first);
-    }
+    expect(billboardSites([...DEMOS, ...extra]).map((d) => d.slug)).toEqual(["x10", "last-one-in", "on-foot"]);
   });
 
+  test("shows the newest site over its own shot, with its info row and buttons", async ({ page }) => {
+    await at(page, "2026-12-23");
+    await page.goto("/work");
+    const b = bb(page);
+    await expect(b.root.locator(".ws-feat")).toHaveCount(3);
+    await expect(b.on).toHaveAttribute("aria-label", "1 of 3: Last One In");
+    await expect(b.on.getByRole("heading", { name: "Last One In" })).toBeVisible();
+    await expect(b.on.locator(".ws-tag")).toHaveText("GMAX premium website · Home services");
+    await expect(b.on.locator(".ws-meta")).toHaveText(/New\s*Live now\s*Ready to make yours\s*Sample brand\s*09 of 09/);
+    await expect(b.on.getByRole("img", { name: "The Last One In homepage" })).toHaveAttribute("src", /last-one-in-desktop/);
+    const live = b.on.getByRole("link", { name: "Visit the live site" });
+    await expect(live).toHaveAttribute("href", "https://home-services-last-one-in.vercel.app");
+    await expect(live).toHaveAttribute("target", "_blank");
+    await expect(b.on.getByRole("link", { name: "More info" })).toHaveAttribute("href", "/work/last-one-in");
+    // The other two slides are out of the tab order and the accessibility tree.
+    await expect(b.root.locator(".ws-feat[inert]")).toHaveCount(2);
+    if (test.info().project.name === "desktop") await expect(b.on.locator(".ws-host")).toHaveText("home-services-last-one-in.vercel.app");
+    else await expect(b.on.locator(".ws-host")).toBeHidden();
+  });
+
+  test("turns over every 8 s, and the pips pick a site", async ({ page }) => {
+    await at(page, "2026-12-23");
+    await page.goto("/work");
+    const b = bb(page);
+    await expect(b.on).toHaveAttribute("aria-label", /Last One In/);
+    await page.clock.runFor(8100);
+    await expect(b.on).toHaveAttribute("aria-label", "2 of 3: On Foot");
+    await b.pips.nth(2).click();
+    await expect(b.on).toHaveAttribute("aria-label", "3 of 3: Stay Put");
+    await expect(b.pips.nth(2)).toHaveAttribute("aria-current", "true");
+  });
+
+  test("pauses on hover; arrow keys change the site while hovered", async ({ page }) => {
+    test.skip(test.info().project.name !== "desktop", "hover needs a mouse");
+    await at(page, "2026-12-23");
+    await page.goto("/work");
+    const b = bb(page);
+    await b.on.locator(".ws-title").hover();
+    await page.clock.runFor(20000);
+    await expect(b.on).toHaveAttribute("aria-label", /Last One In/);
+    await page.keyboard.press("ArrowRight");
+    await expect(b.on).toHaveAttribute("aria-label", /On Foot/);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await expect(b.on).toHaveAttribute("aria-label", /Stay Put/);
+  });
+
+  test("pauses while keyboard focus is inside", async ({ page }) => {
+    test.skip(test.info().project.name !== "desktop", "keyboard");
+    await at(page, "2026-12-23");
+    await page.goto("/work");
+    const b = bb(page);
+    await b.on.getByRole("link", { name: "More info" }).focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await page.mouse.move(0, 0);
+    await page.clock.runFor(20000);
+    await expect(b.on).toHaveAttribute("aria-label", /Last One In/);
+  });
+
+  test("swipe changes the site", async ({ page }) => {
+    test.skip(test.info().project.name !== "phone", "touch");
+    await page.goto("/work");
+    const b = bb(page);
+    const swipe = (from: number, to: number) =>
+      b.root.evaluate(
+        (el, [a, z]) => {
+          const t = (x: number) => new Touch({ identifier: 1, target: el, clientX: x, clientY: 300 });
+          el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [t(a)], changedTouches: [t(a)] }));
+          el.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [t(z)] }));
+        },
+        [from, to],
+      );
+    await swipe(300, 100);
+    await expect(b.on).toHaveAttribute("aria-label", /On Foot/);
+    await swipe(100, 300);
+    await expect(b.on).toHaveAttribute("aria-label", /Last One In/);
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("doesn't advance or zoom, but the pips still work", async ({ page }) => {
+      await at(page, "2026-12-23");
+      await page.goto("/work");
+      const b = bb(page);
+      await page.clock.runFor(30000);
+      await expect(b.on).toHaveAttribute("aria-label", /Last One In/);
+      await expect(b.on.locator(".ws-art")).toHaveCSS("transform", "none");
+      await b.pips.nth(1).click();
+      await expect(b.on).toHaveAttribute("aria-label", /On Foot/);
+    });
+  });
+});
+
+test.describe("Work: intro and rows", () => {
+  test("one h1, the intro and a jump link per row", async ({ page }) => {
+    await page.goto("/work");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText("Premium websites, ready to be yours.");
+    await expect(page.getByText("Every site here is a real, working website we designed and built, shown with a sample brand.")).toBeVisible();
+    const jump = page.getByRole("navigation", { name: "Jump to a row" }).getByRole("link");
+    await expect(jump).toHaveText(["New on GMAX", "Med spas", "Real estate", "Builders & remodelers", "Home services", "Business brokers"]);
+    await expect(jump.nth(2)).toHaveAttribute("href", "#row-real-estate");
+  });
+
+  test("rows and counts per niche, newest first, each card linking to its page", async ({ page }) => {
+    await page.goto("/work");
+    const row = (id: string) => page.locator(`#row-${id}`);
+    const expected: [string, string, string[]][] = [
+      ["new", "New on GMAX9 sites", ["last-one-in", "on-foot", "stay-put", "occasion", "seventy-four", "freeboard", "chalkline", "breezeway", "palmgate"]],
+      ["med-spas", "Med spas2 sites", ["occasion", "breezeway"]],
+      ["real-estate", "Real estate2 sites", ["on-foot", "freeboard"]],
+      ["builders", "Builders & remodelers2 sites", ["stay-put", "chalkline"]],
+      ["home-services", "Home services2 sites", ["last-one-in", "seventy-four"]],
+      ["business-brokers", "Business brokers1 site", ["palmgate"]],
+    ];
+    await expect(page.locator(".ws-row")).toHaveCount(expected.length);
+    for (const [id, heading, slugs] of expected) {
+      await expect(row(id).getByRole("heading", { level: 2 })).toHaveText(heading);
+      await expect(row(id).locator(".ws-card-link")).toHaveCount(slugs.length);
+      for (const [k, slug] of slugs.entries()) await expect(row(id).locator(".ws-card-link").nth(k)).toHaveAttribute("href", `/work/${slug}`);
+    }
+    await expect(row("new").locator(".ws-card").first().locator(".ws-num")).toHaveText("09");
+    await expect(row("new").getByRole("link", { name: "Last One In", exact: true })).toBeVisible();
+    // Niche rows use bigger cards.
+    const small = (await row("new").locator(".ws-card").first().boundingBox())!.width;
+    const big = (await row("med-spas").locator(".ws-card").first().boundingBox())!.width;
+    expect(big).toBeGreaterThan(small);
+  });
+
+  test("a niche with no sites gets no row (and no placeholder)", () => {
+    const only = DEMOS.filter((d) => d.niche === "med-spas" && d.name);
+    expect(workRows(only).map((r) => r.id)).toEqual(["new", "med-spas"]);
+  });
+
+  test("?niche=real-estate opens at the Real estate row; unknown values stay at the top", async ({ page }) => {
+    await page.goto("/work?niche=real-estate");
+    await expect.poll(async () => Math.round((await page.locator("#row-real-estate").boundingBox())!.y)).toBeLessThan(120);
+    await expect.poll(async () => Math.round((await page.locator("#row-real-estate").boundingBox())!.y)).toBeGreaterThanOrEqual(0);
+    await page.goto("/work?niche=nope");
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
+
+  test("a jump link scrolls to its row", async ({ page }) => {
+    await page.goto("/work");
+    await page.getByRole("navigation", { name: "Jump to a row" }).getByRole("link", { name: "Business brokers" }).click();
+    await expect.poll(async () => Math.round((await page.locator("#row-business-brokers").boundingBox())!.y), { timeout: 5000 }).toBeLessThan(120);
+  });
+
+  test("hovering a card grows it and shows ▶ live site, ⓘ and the pitch", async ({ page }) => {
+    test.skip(test.info().project.name !== "desktop", "hover needs a fine pointer");
+    await page.goto("/work");
+    const card = page.locator("#row-new .ws-card").nth(1);
+    await card.scrollIntoViewIfNeeded();
+    const before = (await card.boundingBox())!.width;
+    await card.hover();
+    await expect(card.locator(".ws-pop")).toHaveCSS("opacity", "1");
+    await expect.poll(async () => (await card.boundingBox())!.width).toBeGreaterThan(before * 1.1);
+    await expect(card.getByRole("link", { name: "Visit the On Foot live site" })).toHaveAttribute("href", "https://real-estate-on-foot.vercel.app");
+    await expect(card.locator(".ws-pop p")).toContainText("A real estate site that sells what");
+  });
+
+  test("cards are reachable by keyboard, with the panel and a Teal ring", async ({ page }) => {
+    test.skip(test.info().project.name !== "desktop", "keyboard");
+    await page.goto("/work");
+    const link = page.locator("#row-new .ws-card-link").first();
+    await link.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS("outline-color", "rgb(46, 216, 195)");
+    await expect(page.locator("#row-new .ws-card").first().locator(".ws-pop")).toHaveCSS("opacity", "1");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#row-new").getByRole("link", { name: "Visit the Last One In live site" })).toBeFocused();
+  });
+
+  test("no sideways page scroll; rows scroll sideways with snap points", async ({ page }) => {
+    await page.goto("/work");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    const track = page.locator("#row-new .ws-track");
+    await expect(track).toHaveCSS("scroll-snap-type", "x mandatory");
+    expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  });
+});
+
+test.describe("Work: New badges", () => {
+  test("isNew: 14 days from the added day", () => {
+    const d = { added: "2026-12-18" } as Demo;
+    expect(isNew(d, new Date("2026-12-18T00:00:00").getTime())).toBe(true);
+    expect(isNew(d, new Date("2026-12-31T23:59:00").getTime())).toBe(true);
+    expect(isNew(d, new Date("2027-01-01T00:00:00").getTime())).toBe(false);
+    expect(isNew(d, new Date("2026-12-17T12:00:00").getTime())).toBe(false);
+    expect(isNew({} as Demo)).toBe(false);
+  });
+
+  for (const [day, count, billboardNew] of [
+    ["2026-12-23", 9, true],
+    ["2027-01-01", 8, true],
+    ["2027-01-10", 0, false],
+  ] as const) {
+    test(`on ${day}: ${count} New badges in New on GMAX`, async ({ page }) => {
+      await at(page, day);
+      await page.goto("/work");
+      await expect(page.locator("#row-new .ws-badge:visible")).toHaveCount(count);
+      if (day === "2027-01-01") await expect(page.locator('#row-new .ws-badge[data-for="palmgate"]')).toBeHidden();
+      const tag = bb(page).on.locator(".ws-new-txt");
+      if (billboardNew) await expect(tag).toBeVisible();
+      else await expect(tag).toBeHidden();
+    });
+  }
+});
+
+test.describe("Work: Palmgate demo", () => {
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/palmgate");
     await expect(page).toHaveTitle(/Palmgate Business Advisors · Premium website/);
@@ -96,96 +268,7 @@ test.describe("Work: Palmgate demo", () => {
   });
 });
 
-test.describe("Work: niche filters", () => {
-  const filter = (page: import("@playwright/test").Page, name: string) =>
-    page.getByRole("group", { name: "Filter websites" }).getByRole("button", { name: new RegExp(`^${name}`) });
-
-  test("Business brokers shows only Palmgate, and writes ?niche= to the address", async ({ page }) => {
-    await page.goto("/work");
-    await filter(page, "Business brokers").click();
-    await expect(filter(page, "Business brokers")).toHaveAttribute("aria-pressed", "true");
-    await expect(filter(page, "All")).toHaveAttribute("aria-pressed", "false");
-    await expect(page.locator("article.wk")).toHaveCount(1);
-    await expect(page.locator("article.wk").getByRole("heading", { name: "Palmgate Business Advisors" })).toBeVisible();
-    await expect(page.getByText("Showing 1 website", { exact: true })).toBeAttached();
-    await expect(page).toHaveURL(/\/work\?niche=business-brokers$/);
-    // Back to All removes the parameter
-    await filter(page, "All").click();
-    await expect(page.locator("article.wk")).toHaveCount(9);
-    await expect(page).toHaveURL(/\/work$/);
-  });
-
-  // Every niche has a demo now, so the empty state ("No … website yet.") can't be reached with the real data.
-  test("Home services shows Seventy-four, then Last One In, with no empty state", async ({ page }) => {
-    await page.goto("/work");
-    await filter(page, "Home services").click();
-    await expect(page.locator("article.wk")).toHaveCount(2);
-    await expect(page.locator("article.wk").nth(0).getByRole("heading", { name: "Seventy-four" })).toBeVisible();
-    await expect(page.locator("article.wk").nth(1).getByRole("heading", { name: "Last One In" })).toBeVisible();
-    await expect(page.getByText("No home services website yet.")).toHaveCount(0);
-    await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
-    await expect(page).toHaveURL(/\?niche=home-services$/);
-  });
-
-  test("/work?niche=business-brokers opens with that filter active", async ({ page }) => {
-    await page.goto("/work?niche=business-brokers");
-    await expect(filter(page, "Business brokers")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article.wk")).toHaveCount(1);
-    await expect(page.locator("article.wk").getByRole("heading", { name: "Palmgate Business Advisors" })).toBeVisible();
-    await expect(page.getByText("Showing 1 website", { exact: true })).toBeAttached();
-  });
-
-  test("/work?niche=builders opens with both builder demos, Chalkline first", async ({ page }) => {
-    await page.goto("/work?niche=builders");
-    await expect(filter(page, "Builders & remodelers")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article.wk")).toHaveCount(2);
-    await expect(page.locator("article.wk").nth(0).getByRole("heading", { name: "Chalkline" })).toBeVisible();
-    await expect(page.locator("article.wk").nth(1).getByRole("heading", { name: "Stay Put" })).toBeVisible();
-    await expect(page.getByText("No builder or remodeler website yet.")).toHaveCount(0);
-    await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
-  });
-
-  test("/work?niche=real-estate opens with both real estate demos, Freeboard first", async ({ page }) => {
-    await page.goto("/work?niche=real-estate");
-    await expect(filter(page, "Real estate")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article.wk")).toHaveCount(2);
-    await expect(page.locator("article.wk").nth(0).getByRole("heading", { name: "Freeboard" })).toBeVisible();
-    await expect(page.locator("article.wk").nth(1).getByRole("heading", { name: "On Foot" })).toBeVisible();
-    await expect(page.getByText("No real estate website yet.")).toHaveCount(0);
-    await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
-  });
-
-  test("an unknown ?niche falls back to All", async ({ page }) => {
-    await page.goto("/work?niche=space-tourism");
-    await expect(filter(page, "All")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article.wk")).toHaveCount(9);
-    await expect(page).toHaveURL(/\/work$/);
-  });
-
-  test("filters work from the keyboard", async ({ page }) => {
-    await page.goto("/work");
-    await filter(page, "All").focus();
-    await page.keyboard.press("Tab");
-    await expect(filter(page, "Med spas")).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(filter(page, "Med spas")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article.wk").getByRole("heading", { name: "Breezeway Skin Clinic" })).toBeVisible();
-  });
-});
-
 test.describe("Work: Breezeway demo", () => {
-  test("card shows the real demo and links to its page", async ({ page }) => {
-    await page.goto("/work");
-    const card = page.locator("article.wk").nth(1);
-    await expect(card.locator(".wk-url")).toHaveText("med-spa-sigma.vercel.app");
-    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
-    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /breezeway-full/);
-    await expect(card.getByRole("heading", { name: "Breezeway Skin Clinic" })).toBeVisible();
-    await expect(card.getByText("Business website · Med spas and aesthetic clinics")).toBeVisible();
-    await expect(card.getByText("Request a quote")).toBeVisible();
-    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/breezeway");
-  });
-
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/breezeway");
     await expect(page).toHaveTitle(/Breezeway Skin Clinic · Premium website/);
@@ -226,18 +309,6 @@ test.describe("Work: Breezeway demo", () => {
 });
 
 test.describe("Work: Chalkline demo", () => {
-  test("card shows the real demo and links to its page", async ({ page }) => {
-    await page.goto("/work");
-    const card = page.locator("article.wk").nth(2);
-    await expect(card.locator(".wk-url")).toHaveText("home-builder-ten.vercel.app");
-    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
-    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /chalkline-full/);
-    await expect(card.getByRole("heading", { name: "Chalkline" })).toBeVisible();
-    await expect(card.getByText("Business website · Home builders and remodelers")).toBeVisible();
-    await expect(card.getByText("Request a quote")).toBeVisible();
-    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/chalkline");
-  });
-
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/chalkline");
     await expect(page).toHaveTitle(/Chalkline · Premium website/);
@@ -279,18 +350,6 @@ test.describe("Work: Chalkline demo", () => {
 });
 
 test.describe("Work: Freeboard demo", () => {
-  test("card shows the real demo and links to its page", async ({ page }) => {
-    await page.goto("/work");
-    const card = page.locator("article.wk").nth(3);
-    await expect(card.locator(".wk-url")).toHaveText("real-estate-xi-teal.vercel.app");
-    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
-    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /freeboard-full/);
-    await expect(card.getByRole("heading", { name: "Freeboard" })).toBeVisible();
-    await expect(card.getByText("Business website · Real estate brokers and agents")).toBeVisible();
-    await expect(card.getByText("Request a quote")).toBeVisible();
-    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/freeboard");
-  });
-
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/freeboard");
     await expect(page).toHaveTitle(/Freeboard · Premium website/);
@@ -332,18 +391,6 @@ test.describe("Work: Freeboard demo", () => {
 });
 
 test.describe("Work: Seventy-four demo", () => {
-  test("card shows the real demo and links to its page", async ({ page }) => {
-    await page.goto("/work");
-    const card = page.locator("article.wk").nth(4);
-    await expect(card.locator(".wk-url")).toHaveText("home-services-sigma-five.vercel.app");
-    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
-    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /seventy-four-full/);
-    await expect(card.getByRole("heading", { name: "Seventy-four" })).toBeVisible();
-    await expect(card.getByText("Business website · Air conditioning and home service companies")).toBeVisible();
-    await expect(card.getByText("Request a quote")).toBeVisible();
-    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/seventy-four");
-  });
-
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/seventy-four");
     await expect(page).toHaveTitle(/Seventy-four · Premium website/);
@@ -388,26 +435,6 @@ test.describe("Work: Seventy-four demo", () => {
 });
 
 test.describe("Work: Occasion demo", () => {
-  test("card shows the real demo and links to its page", async ({ page }) => {
-    await page.goto("/work");
-    const card = page.locator("article.wk").nth(5);
-    await expect(card.locator(".wk-url")).toHaveText("med-spa-occasion.vercel.app");
-    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
-    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /occasion-full/);
-    await expect(card.getByRole("heading", { name: "Occasion" })).toBeVisible();
-    await expect(card.getByText("Business website · Med spas with clients getting ready for an event")).toBeVisible();
-    await expect(card.getByText("Request a quote")).toBeVisible();
-    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/occasion");
-  });
-
-  test("Med spas lists both med spa demos, Breezeway first", async ({ page }) => {
-    await page.goto("/work?niche=med-spas");
-    await expect(page.locator("article.wk")).toHaveCount(2);
-    await expect(page.locator("article.wk").nth(0).getByRole("heading", { name: "Breezeway Skin Clinic" })).toBeVisible();
-    await expect(page.locator("article.wk").nth(1).getByRole("heading", { name: "Occasion" })).toBeVisible();
-    await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
-  });
-
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/occasion");
     await expect(page).toHaveTitle(/Occasion · Premium website/);
@@ -448,18 +475,6 @@ test.describe("Work: Occasion demo", () => {
 });
 
 test.describe("Work: Stay Put demo", () => {
-  test("card shows the real demo and links to its page", async ({ page }) => {
-    await page.goto("/work");
-    const card = page.locator("article.wk").nth(6);
-    await expect(card.locator(".wk-url")).toHaveText("home-remodeler-stay-put.vercel.app");
-    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
-    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /stay-put-full/);
-    await expect(card.getByRole("heading", { name: "Stay Put" })).toBeVisible();
-    await expect(card.getByText("Business website · Remodelers who work in older, lived-in homes")).toBeVisible();
-    await expect(card.getByText("Request a quote")).toBeVisible();
-    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/stay-put");
-  });
-
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/stay-put");
     await expect(page).toHaveTitle(/Stay Put · Premium website/);
@@ -500,18 +515,6 @@ test.describe("Work: Stay Put demo", () => {
 });
 
 test.describe("Work: On Foot demo", () => {
-  test("card shows the real demo and links to its page", async ({ page }) => {
-    await page.goto("/work");
-    const card = page.locator("article.wk").nth(7);
-    await expect(card.locator(".wk-url")).toHaveText("real-estate-on-foot.vercel.app");
-    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
-    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /on-foot-full/);
-    await expect(card.getByRole("heading", { name: "On Foot" })).toBeVisible();
-    await expect(card.getByText("Business website · Brokerages and agents in walkable neighborhoods")).toBeVisible();
-    await expect(card.getByText("Request a quote")).toBeVisible();
-    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/on-foot");
-  });
-
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/on-foot");
     await expect(page).toHaveTitle(/On Foot · Premium website/);
@@ -553,18 +556,6 @@ test.describe("Work: On Foot demo", () => {
 });
 
 test.describe("Work: Last One In demo", () => {
-  test("card shows the real demo and links to its page", async ({ page }) => {
-    await page.goto("/work");
-    const card = page.locator("article.wk").nth(8);
-    await expect(card.locator(".wk-url")).toHaveText("home-services-last-one-in.vercel.app");
-    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
-    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /last-one-in-full/);
-    await expect(card.getByRole("heading", { name: "Last One In" })).toBeVisible();
-    await expect(card.getByText("Business website · Pool care and other weekly home service companies")).toBeVisible();
-    await expect(card.getByText("Request a quote")).toBeVisible();
-    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/last-one-in");
-  });
-
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/last-one-in");
     await expect(page).toHaveTitle(/Last One In · Premium website/);
@@ -753,11 +744,12 @@ test.describe("Brand language: ready-made websites, never demos", () => {
     });
   }
 
-  test("each Work card and detail page carries one Sample brand tag", async ({ page }) => {
+  test("each billboard slide, Work card and detail page carries one Sample brand tag", async ({ page }) => {
     await page.goto("/work");
-    const cards = page.locator("article.wk");
-    const n = await cards.count();
-    for (let i = 0; i < n; i++) await expect(cards.nth(i).getByText("Sample brand", { exact: true })).toHaveCount(1);
+    const slides = page.locator(".ws-feat");
+    for (let i = 0; i < (await slides.count()); i++) await expect(slides.nth(i).getByText("Sample brand", { exact: true })).toHaveCount(1);
+    const cards = page.locator(".ws-card");
+    for (let i = 0; i < (await cards.count()); i++) await expect(cards.nth(i).getByText("Sample brand", { exact: true })).toHaveCount(1);
     await page.goto("/work/on-foot");
     await expect(page.locator("main").getByText("Sample brand", { exact: true })).toHaveCount(1);
     await expect(page.getByText("Shown with a sample brand and content. Your version uses your name, content and domain.")).toHaveCount(1);

@@ -3,17 +3,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { Arrow } from "@/components/site/Arrow";
 import { Btn } from "@/components/site/Btn";
-import { MaskedHeadline } from "@/components/site/MaskedHeadline";
 import { Roll } from "@/components/site/Roll";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
 import { ImDepth } from "@/components/immersive/ImDepth";
 import { HowItWorks } from "@/components/work/HowItWorks";
 import { DeviceShowcase } from "@/components/work/DeviceShowcase";
-import { WorkCatalog } from "@/components/work/WorkGrid";
+import { WorkBillboard } from "@/components/work/WorkBillboard";
+import { WorkRows } from "@/components/work/WorkRows";
 import { routes } from "@/lib/links";
-import { NICHE_PRE_PAINT_SCRIPT } from "@/lib/work";
+import { NEW_CSS, NEW_PRE_PAINT_SCRIPT } from "@/lib/work";
 import "@/components/work/work.css";
+import "@/components/work/work-stream.css";
 
 export const metadata: Metadata = {
   title: "Work",
@@ -26,37 +27,15 @@ const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
 export default function Work() {
   return (
     <>
-      <main id="main">
-        {/* Applies a ?niche= deep link before first paint (see NICHE_PRE_PAINT_SCRIPT in lib/work.ts). */}
-        <script dangerouslySetInnerHTML={{ __html: NICHE_PRE_PAINT_SCRIPT }} />
-        <WorkCatalog
-          hero={
-            <>
-              <SiteNav current="work" />
-              <div className="flex flex-wrap items-end justify-between gap-12">
-                <div className="flex min-w-0 flex-[1_1_640px] flex-col gap-8">
-                  <span
-                    className="mono inline-flex items-center gap-2 self-start rounded-full border border-indigo-800 py-2 pr-4 pl-3 text-indigo-300"
-                    data-load=""
-                    style={d(150)}
-                  >
-                    <span className="live-dot" />
-                    Work · Ready-made websites
-                  </span>
-                  <MaskedHeadline
-                    className="text-[clamp(52px,7.4vw,112px)] leading-[.95]"
-                    style={{ ["--w0" as string]: "400ms" }}
-                    words={["Premium", "websites,", "ready", "to", "be", "yours."]}
-                  />
-                </div>
-                <p className="m-0 min-w-0 flex-[0_1_400px] text-[20px] leading-8 text-indigo-300" data-load="" style={d(800)}>
-                  Every site here is a real, working website we designed and built, shown with a sample brand. Pick one, and we
-                  make it yours with your brand, content and domain.
-                </p>
-              </div>
-            </>
-          }
-        />
+      <main id="main" className="ws" suppressHydrationWarning>
+        {/* Marks which sites are "New" today, before first paint (see NEW_PRE_PAINT_SCRIPT in lib/work.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: NEW_PRE_PAINT_SCRIPT }} />
+        <style>{NEW_CSS}</style>
+        <div className="ws-top">
+          <SiteNav current="work" />
+        </div>
+        <WorkBillboard />
+        <WorkRows />
 
         {/* EVERY SCREEN COVERED (depth scene) */}
         <section className="flex flex-col gap-14 px-gutter py-section">

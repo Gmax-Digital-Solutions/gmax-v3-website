@@ -103,14 +103,17 @@ Placeholders: `[Timeframe]`, `[hello@yourdomain.com]`, `[Your typical timeline, 
 
 Sections, top to bottom:
 
-- HERO
-- DEMO WEBSITES
+Code-first redesign (Dec 23, 2026; spec `work-page-preview.html`, see `docs/DESIGN-CHANGES.md`). The canvas still shows the old hero + filter grid.
+
+- BILLBOARD: the 3 newest websites (highest n with a live site), one at a time over their desktop shot, every 8 s; the nav floats over it
+- INTRO (the page's h1) + jump links, overlapping the bottom of the billboard
+- ROWS: "New on GMAX" (every site, newest first, "New" for 14 days after `added`), then one row per niche that has sites; `?niche=<slug>` opens at that row
 - IMMERSIVE: layered scene, each layer moves at its own depth with the cursor
 - HOW IT WORKS
 - MOBILE MENU (below 900px): full-screen panel that opens from the menu button
 - SITE-WIDE: page-open curtain + mini nav (appears when scrolling back up)
 
-Placeholders: `[YOUR PRICE]`, `[Best for: type of business]`, `[Timeframe]`, `[hello@yourdomain.com]`
+Placeholders: `[YOUR PRICE]`, `[Timeframe]`, `[hello@yourdomain.com]`
 
 ### Work detail (one ready-made website) — `/work/[demo]` — `design/WorkDetail.dc.html`
 

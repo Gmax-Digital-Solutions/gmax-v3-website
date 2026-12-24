@@ -1,0 +1,130 @@
+/* ===== Work: streaming-style billboard + rows (spec: work-page-preview.html, logged in docs/DESIGN-CHANGES.md) ===== */
+
+.ws { position: relative; }
+
+/* the site nav floats over the billboard on a soft top gradient */
+.ws-top { position: absolute; z-index: 20; left: 0; right: 0; top: 0; padding: 24px var(--gutter) 56px; background: linear-gradient(rgba(9, 10, 19, .75), rgba(9, 10, 19, 0)); pointer-events: none; }
+.ws-top > * { pointer-events: auto; }
+
+/* billboard */
+.ws-bb { position: relative; height: min(92vh, 860px); min-height: 640px; overflow: hidden; }
+.ws-slides { position: absolute; inset: 0; }
+.ws-feat { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1s var(--eo), visibility 0s 1s; }
+.ws-feat.is-on { opacity: 1; visibility: visible; transition: opacity 1s var(--eo); }
+/* the site's desktop shot, full-bleed on the right, shifted up so its own menu bar is hidden; the left edge fades out */
+.ws-art { position: absolute; left: 20%; right: 0; top: -92px; bottom: 0; transform: scale(1.08); transition: transform 9s linear; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%); mask-image: linear-gradient(90deg, transparent 0, #000 24%); }
+.ws-art img { object-fit: cover; object-position: left top; }
+.ws-feat.is-on .ws-art { transform: scale(1); }
+.ws-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #090a13 0%, rgba(9, 10, 19, .9) 24%, rgba(9, 10, 19, .5) 46%, rgba(9, 10, 19, 0) 70%), linear-gradient(0deg, #090a13 0%, #090a13 12%, rgba(9, 10, 19, 0) 46%); }
+.ws-copy { position: absolute; left: var(--gutter); bottom: 200px; width: min(640px, 46%); }
+.ws-tag { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font: 500 13px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #b0beff; }
+.ws-g { width: 22px; height: 22px; flex: none; }
+.ws-title { margin: 0 0 18px; font: 700 clamp(56px, 7.6vw, 124px)/.9 var(--font-display); letter-spacing: -.05em; color: #f8f9ff; }
+.ws-title.is-long { font-size: clamp(44px, 5.2vw, 80px); line-height: .96; }
+.ws-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; font: 500 15px/1.4 var(--font-sans); color: #d7d8e6; }
+.ws-new-txt { color: #2ed8c3; }
+.ws-box { display: inline-block; border: 1px solid rgba(176, 190, 255, .45); border-radius: 4px; padding: 1px 7px; font: 500 12px/18px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: #d7d8e6; white-space: nowrap; }
+.ws-desc { margin: 0 0 26px; max-width: 560px; font: 400 clamp(16px, 1.35vw, 20px)/1.5 var(--font-sans); color: #e3e4ef; }
+.ws-acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.ws-btn { min-height: 50px; height: 50px; gap: 10px; padding: 0 24px; border: 0; white-space: nowrap; }
+.ws-btn-w { background: #f8f9ff; color: #090a13; }
+.ws-btn-w:hover { color: #090a13; }
+.ws-btn-g { background: rgba(176, 190, 255, .16); color: #f8f9ff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ws-btn-g:hover { color: #f8f9ff; }
+.ws-ic { width: 18px; height: 18px; flex: none; }
+/* text rises in after each change */
+.ws-copy > * { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--eo), transform .8s var(--eo); }
+.ws-feat.is-on .ws-copy > * { opacity: 1; transform: none; }
+.ws-feat.is-on .ws-copy > :nth-child(2) { transition-delay: .08s; }
+.ws-feat.is-on .ws-copy > :nth-child(3) { transition-delay: .16s; }
+.ws-feat.is-on .ws-copy > :nth-child(4) { transition-delay: .24s; }
+.ws-feat.is-on .ws-copy > :nth-child(5) { transition-delay: .32s; }
+/* the site's address at the right edge (desktop only) */
+.ws-host { position: absolute; right: 0; bottom: 200px; display: flex; align-items: center; padding: 10px 26px 10px 18px; border-left: 3px solid #2ed8c3; background: rgba(18, 19, 29, .6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 500 13px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: #d7d8e6; }
+
+/* progress pips (each has a 44px-tall hit area) */
+.ws-pips { position: absolute; z-index: 6; left: var(--gutter); bottom: 160px; display: flex; gap: 8px; }
+.ws-pip { position: relative; width: 44px; height: 4px; padding: 0; border: 0; border-radius: 4px; background: rgba(176, 190, 255, .25); cursor: pointer; }
+.ws-pip::before { content: ""; position: absolute; inset: -20px -4px; }
+.ws-pip::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #f8f9ff; transform: scaleX(0); transform-origin: 0 50%; }
+.ws-pip.is-on::after { animation: ws-fill 8s linear forwards; }
+.ws-pip.is-done::after { transform: scaleX(1); }
+.ws-bb.is-paused .ws-pip.is-on::after { animation-play-state: paused; }
+@keyframes ws-fill { to { transform: scaleX(1); } }
+
+/* "New" badges: hidden until main[data-new] names the site (NEW_CSS) */
+.ws-new { display: none; }
+
+/* intro + rows, overlapping the bottom of the billboard */
+.ws-rows { position: relative; z-index: 8; margin-top: -90px; padding-bottom: 80px; }
+.ws-intro { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 20px 48px; align-items: end; margin: 0 0 40px; padding: 0 var(--gutter); }
+.ws-intro h1 { margin: 0; font: 700 clamp(34px, 3.6vw, 54px)/1 var(--font-display); letter-spacing: -.04em; }
+.ws-intro p { margin: 0; font: 400 17px/1.6 var(--font-sans); color: #b0beff; }
+.ws-jump { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ws-jump a { display: inline-flex; align-items: center; padding: 9px 16px; border: 1px solid #25276e; border-radius: 999px; font: 500 14px/20px var(--font-sans); color: #d7d8e6; transition: background .2s, color .2s; }
+.ws-jump a:hover { background: #f8f9ff; color: #090a13; }
+
+.ws-row { margin-bottom: 46px; scroll-margin-top: 30px; }
+.ws-row h2 { display: flex; align-items: baseline; gap: 14px; margin: 0 0 14px; padding: 0 var(--gutter); font: 700 24px/1.2 var(--font-display); letter-spacing: -.02em; }
+.ws-cnt { font: 500 13px/1 var(--font-mono); letter-spacing: .04em; color: #8b8ca0; }
+/* Sideways rows. Extra padding (taken back with negative margins) gives a hovered card room to grow and show its panel
+   inside the scroll box, which would otherwise clip it. Snap points line up with the page gutter. */
+.ws-track { --room-top: 34px; --room-bottom: 30px; display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: var(--room-top) var(--gutter) var(--room-bottom); margin: calc(-1 * var(--room-top)) 0 calc(-1 * var(--room-bottom)); scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.ws-track::-webkit-scrollbar { display: none; }
+
+.ws-card { position: relative; flex: 0 0 clamp(230px, 19vw, 300px); aspect-ratio: 16 / 10; border-radius: 10px; scroll-snap-align: start; transition: transform .35s var(--eo), z-index 0s .35s; }
+.ws-row.is-niche .ws-card { flex-basis: clamp(280px, 30vw, 460px); }
+.ws-card-link { position: absolute; inset: 0; display: block; border-radius: 10px; color: #f8f9ff; }
+.ws-card-link:hover { color: #f8f9ff; }
+.ws-img { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: #20212b; box-shadow: 0 0 0 1px rgba(176, 190, 255, .12); }
+.ws-img img { object-fit: cover; object-position: top; }
+.ws-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9, 10, 19, .85), rgba(9, 10, 19, 0) 55%); }
+.ws-nm { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 10px; font: 700 18px/1.15 var(--font-display); letter-spacing: -.02em; text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
+.ws-row.is-niche .ws-nm { font-size: clamp(18px, 1.5vw, 22px); left: 14px; bottom: 12px; }
+.ws-badge { position: absolute; z-index: 3; top: 10px; left: 10px; padding: 3px 7px; border-radius: 4px; background: #2ed8c3; color: #090a13; font: 500 11px/14px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.ws-num { position: absolute; z-index: 3; top: 8px; right: 12px; font: 500 12px/1.4 var(--font-mono); color: #fff; opacity: .85; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+/* hover panel: ▶ live site, ⓘ detail page, the one-line pitch */
+.ws-pop { position: absolute; left: 0; right: 0; top: 100%; margin-top: -6px; padding: 14px; border-radius: 0 0 10px 10px; background: #20212b; box-shadow: 0 30px 50px -20px #000; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.ws-pop-r { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ws-pop-r .ws-box { margin-left: auto; font-size: 10px; line-height: 16px; padding: 0 6px; }
+.ws-pic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(176, 190, 255, .4); color: #fff; }
+.ws-pic:hover { color: #fff; border-color: #f8f9ff; }
+.ws-pic .ws-ic { width: 16px; height: 16px; }
+.ws-pic-p, .ws-pic-p:hover { background: #f8f9ff; border-color: #f8f9ff; color: #090a13; }
+.ws-pop p { margin: 0; font: 400 13px/1.45 var(--font-sans); color: #cfd0dc; }
+/* keyboard focus inside a card shows its panel too (no scale) */
+.ws-card:has(:focus-visible) { z-index: 10; }
+.ws-card:has(:focus-visible) .ws-pop { opacity: 1; pointer-events: auto; }
+.ws-card:has(:focus-visible) .ws-img { border-radius: 10px 10px 0 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .ws-track { --room-bottom: 190px; }
+  .ws-card:hover { z-index: 10; transform: scale(1.18) translateY(-14px); transition: transform .35s var(--eo) .15s; }
+  .ws-card:hover .ws-pop { opacity: 1; pointer-events: auto; transition-delay: .25s; }
+  .ws-card:hover .ws-img { border-radius: 10px 10px 0 0; }
+}
+
+@media (max-width: 900px) {
+  .ws-bb { height: min(88vh, 760px); min-height: 600px; }
+  .ws-art { left: 0; top: -64px; -webkit-mask-image: none; mask-image: none; }
+  .ws-art img { object-position: 62% top; }
+  .ws-shade { background: linear-gradient(0deg, #090a13 0%, rgba(9, 10, 19, .92) 26%, rgba(9, 10, 19, .55) 52%, rgba(9, 10, 19, .1) 72%, rgba(9, 10, 19, .55) 100%); }
+  .ws-copy { left: var(--gutter); right: var(--gutter); width: auto; bottom: 118px; }
+  .ws-title { font-size: clamp(44px, 13vw, 64px); }
+  .ws-title.is-long { font-size: clamp(38px, 10vw, 56px); }
+  .ws-desc { margin-bottom: 20px; font-size: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ws-btn { min-height: 46px; height: 46px; padding: 0 18px; }
+  .ws-host { display: none; }
+  .ws-pips { bottom: 88px; }
+  .ws-rows { margin-top: -50px; }
+  .ws-intro { grid-template-columns: 1fr; }
+  .ws-jump a { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-feat, .ws-feat.is-on, .ws-art, .ws-copy > *, .ws-card, .ws-pop, .ws-jump a { transition: none !important; }
+  .ws-art, .ws-feat.is-on .ws-art { transform: none; }
+  .ws-copy > * { opacity: 1; transform: none; }
+  .ws-pip.is-on::after { animation: none; transform: scaleX(1); }
+  .ws-card:hover { transform: none; }
+}
