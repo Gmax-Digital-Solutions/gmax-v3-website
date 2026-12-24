@@ -1,0 +1,94 @@
+/* ===== Home hero window (HeroWindow.tsx). Spec: seasonal-hero-preview.html; sizes, radii, colours and timings as there. ===== */
+.hw { position: relative; height: min(64vw, 640px); border-radius: 30px; overflow: hidden; background: #12131d; border: 1px solid rgba(37, 39, 110, .7); isolation: isolate; text-align: left; color: #f8f9ff; }
+.hw-slides { position: absolute; inset: 0; }
+.hw-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .9s var(--eo), visibility 0s .9s; }
+.hw-slide.is-on { opacity: 1; visibility: visible; transition: opacity .9s var(--eo); }
+/* Edition parts: hidden unless the hero's data-edition matches (rules generated from EDITIONS in HeroWindow). */
+.hw [data-ed] { display: none; }
+.hw-ed { position: absolute; inset: 0; }
+.hw-kick { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.hw .btn { min-height: 50px; padding: 0 22px; gap: 10px; }
+.hw .hw-light, .hw .hw-light:hover { background: #f8f9ff; color: #090a13; border-color: transparent; }
+.hw-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* 1 · Season: full-bleed photo with a slow zoom-out, Canvas card at the bottom left (no darkening under the text). */
+.hw-ph { position: absolute; inset: 0; transform: scale(1.06); transition: transform 7.5s linear; }
+.hw-slide.is-on .hw-ph { transform: scale(1); }
+.hw-card { position: absolute; left: 28px; bottom: 28px; width: min(480px, calc(100% - 56px)); background: #f8f9ff; color: #090a13; border-radius: 22px; padding: 30px 30px 28px; transform: translateY(16px); opacity: 0; transition: transform .8s var(--eo) .25s, opacity .8s var(--eo) .25s; }
+.hw-slide.is-on .hw-card { transform: none; opacity: 1; }
+.hw-card .hw-kick { color: #4748c5; }
+.hw-card h2 { margin: 0 0 12px; font: 700 clamp(30px, 3.2vw, 44px)/1.02 var(--font-display); letter-spacing: -.035em; }
+.hw-card p { margin: 0 0 22px; font: 400 17px/1.55 var(--font-sans); color: #56575f; }
+/* [Bracketed] placeholder until the real copy exists. */
+.hw-ph-x { background: #e3e4ed; border-radius: 6px; padding: 1px 6px; color: #25276e; font-size: .92em; }
+
+/* 2 · Latest work: text left, the demo in a tilted dark browser frame on the right. */
+.hw-latest { background: radial-gradient(90% 120% at 85% 10%, #1b1d3a 0, #12131d 55%); }
+.hw-latest .hw-txt { position: absolute; left: 48px; top: 50%; transform: translateY(-50%); width: 34%; }
+.hw-latest .hw-kick { color: #b0beff; }
+.hw-latest h2 { margin: 0 0 14px; font: 700 clamp(40px, 4.6vw, 68px)/.98 var(--font-display); letter-spacing: -.045em; }
+.hw-latest p { margin: 0 0 26px; font: 400 17px/1.55 var(--font-sans); color: #b0beff; }
+.hw-browser { position: absolute; right: -6%; top: 13%; width: 62%; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(176, 190, 255, .18); transform: translateX(40px) rotate(-1.2deg); opacity: 0; transition: transform 1s var(--eo) .2s, opacity 1s var(--eo) .2s; }
+.hw-slide.is-on .hw-browser { transform: rotate(-1.2deg); opacity: 1; }
+.hw-bar { height: 34px; background: #20212b; display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+.hw-bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a3b4a; flex: none; }
+.hw-bar span { margin-left: 14px; flex: 1; min-width: 0; max-width: 330px; height: 20px; border-radius: 999px; background: #12131d; font: 500 11px/20px var(--font-mono); color: #8391ff; padding: 0 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-browser img { display: block; width: 100%; height: auto; }
+
+/* 3 · Update: light panel, the count, and a 3 × 3 grid of demo homepages. */
+.hw-update { background: #f8f9ff; color: #090a13; }
+.hw-update .hw-txt { position: absolute; left: 48px; top: 48px; width: 44%; }
+.hw-update .hw-kick { color: #4748c5; }
+.hw-update h2 { margin: 0 0 14px; font: 700 clamp(40px, 4.8vw, 72px)/.96 var(--font-display); letter-spacing: -.045em; }
+.hw-update p { margin: 0 0 26px; font: 400 17px/1.55 var(--font-sans); color: #56575f; max-width: 420px; }
+.hw-grid { position: absolute; right: 40px; top: 40px; bottom: 40px; width: 46%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: center; }
+.hw-grid a { display: block; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px #e3e4ed; transform: translateY(14px); opacity: 0; transition: transform .7s var(--eo), opacity .7s var(--eo); }
+.hw-slide.is-on .hw-grid a { transform: none; opacity: 1; }
+.hw-grid img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+
+/* Controls: label, a dot per slide that fills over 7 s, ‹ ›. */
+.hw-ctl { position: absolute; right: 24px; bottom: 24px; z-index: 5; display: flex; align-items: center; gap: 10px; background: rgba(9, 10, 19, .72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(176, 190, 255, .18); border-radius: 999px; padding: 8px 10px 8px 16px; }
+.hw-lb { color: #b0beff; min-width: 110px; white-space: nowrap; }
+.hw-dot { position: relative; display: flex; align-items: center; width: 34px; height: 24px; margin: -10px 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.hw-track { position: relative; display: block; width: 100%; height: 4px; border-radius: 4px; background: rgba(176, 190, 255, .25); overflow: hidden; }
+.hw-fill { position: absolute; inset: 0; background: #2ed8c3; transform: scaleX(0); transform-origin: 0 50%; }
+.hw-dot.is-on .hw-fill { animation: hw-fill 7s linear forwards; }
+.hw.is-paused .hw-dot.is-on .hw-fill { animation-play-state: paused; }
+.hw-dot.is-done .hw-fill { transform: scaleX(1); }
+@keyframes hw-fill { to { transform: scaleX(1); } }
+.hw-arw { position: relative; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid rgba(176, 190, 255, .25); background: transparent; color: #f8f9ff; cursor: pointer; font: 500 15px/1 var(--font-sans); flex: none; }
+
+@media (max-width: 900px) {
+  /* Stacked: text above the frame or grid, the card above the controls, the controls full width. */
+  .hw { height: auto; min-height: 640px; }
+  .hw-latest .hw-txt, .hw-update .hw-txt { position: relative; left: auto; top: auto; transform: none; width: auto; padding: 32px 24px 0; }
+  .hw-browser { position: relative; right: auto; top: auto; width: calc(100% - 48px); margin: 26px 24px 90px; }
+  .hw-grid { position: relative; inset: auto; width: auto; margin: 22px 24px 90px; }
+  .hw-card { left: 16px; right: 16px; bottom: 84px; width: auto; }
+  .hw-ctl { left: 16px; right: 16px; bottom: 16px; justify-content: space-between; }
+  /* 44px tap targets (CLAUDE.md) without changing how the controls look. On narrow phones the row is too wide for the
+     pill and the dots shrink (as in the spec); their hit area is 44px tall and reaches halfway into the 10px gaps. */
+  .hw-lb { min-width: 0; }
+  .hw-dot { height: 44px; margin: -20px 0; }
+  .hw-dot::before, .hw-arw::before { content: ""; position: absolute; inset: 0 -5px; }
+  .hw-arw::before { inset: -5px; }
+}
+
+/* ===== Christmas ornament: the header wordmark's dot becomes a glossy teal bauble on an Indigo 300 thread. =====
+   SiteNav renders .gx-bauble (Home only); it shows while the hero has data-ornament. The wordmark is 22px tall
+   (.gx-logo), so the dot's centre is 22 × 419.86/103.15 across and 22 × 90.16/103.15 down (viewBox 430.77 × 103.15). */
+.gx-bauble { position: absolute; left: calc(22px * 419.86 / 103.15 - 1px); top: calc(22px * 90.16 / 103.15); width: 2px; transform-origin: 50% 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
+[data-ornament] .gx-bauble { opacity: 1; animation: gx-sway 5s ease-in-out infinite alternate; }
+.gx-bauble i { position: absolute; left: 0; top: 0; width: 1px; height: 44px; background: linear-gradient(#b0beff, rgba(176, 190, 255, .5)); }
+.gx-bauble b { position: absolute; left: -10px; top: 42px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0, #c9fbf4 10%, #5fe6d5 28%, #2ed8c3 50%, #13a594 82%, #0b7a6e 100%); box-shadow: 0 8px 14px -6px rgba(46, 216, 195, .6); }
+.gx-bauble b::before { content: ""; position: absolute; left: 7px; top: -5px; width: 8px; height: 6px; border-radius: 2px; background: linear-gradient(90deg, #8d8f9c, #e9eaf2 45%, #7b7d8a); }
+/* Only the header wordmark (the mobile menu and quick nav logos keep their dot). */
+[data-ornament] .gx-nav > a > .gx-logo circle { opacity: 0; }
+@keyframes gx-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hw *, .gx-bauble { animation: none !important; transition: none !important; }
+  .hw-ph { transform: none !important; }
+  /* No fill animation: the current dot shows full so the position stays readable. */
+  .hw-dot.is-on .hw-fill { transform: scaleX(1); }
+}

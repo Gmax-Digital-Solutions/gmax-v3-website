@@ -4,8 +4,7 @@ import { MaskedHeadline } from "@/components/site/MaskedHeadline";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
 import { AlwaysOpenVideo } from "@/components/home/AlwaysOpenVideo";
-import { HeroMedia } from "@/components/home/HeroMedia";
-import { HeroScene } from "@/components/home/HeroScene";
+import { HeroWindow } from "@/components/home/HeroWindow";
 import { EngineLinesBg, HeroRibbonBg } from "@/components/home/BackgroundFx";
 import { EngineOverlay } from "@/components/home/EngineOverlay";
 import { Faq } from "@/components/home/Faq";
@@ -19,6 +18,7 @@ import { SitePreview } from "@/components/home/SitePreview";
 import { WhyGmax } from "@/components/home/WhyGmax";
 import { ImDrift } from "@/components/immersive/ImDrift";
 import { ImZoom } from "@/components/immersive/ImZoom";
+import { EDITION_PRE_PAINT_SCRIPT } from "@/content/hero/editions";
 import { routes } from "@/lib/links";
 import "@/components/home/home.css";
 
@@ -72,9 +72,12 @@ export default function Home() {
     <>
       <main id="main">
         {/* HERO */}
-        <section className="relative isolate flex flex-col gap-[clamp(48px,6vw,88px)] px-gutter pt-6 pb-24">
+        {/* data-hero: the script below sets data-edition (and data-ornament) here before first paint, so the attributes differ from the server HTML. */}
+        <section data-hero="" suppressHydrationWarning className="relative isolate flex flex-col gap-[clamp(48px,6vw,88px)] px-gutter pt-6 pb-24">
+          {/* Picks the hero window's seasonal edition from today's date in New York (see content/hero/editions.ts). */}
+          <script dangerouslySetInnerHTML={{ __html: EDITION_PRE_PAINT_SCRIPT }} />
           <HeroRibbonBg />
-          <SiteNav />
+          <SiteNav ornament />
 
           <div className="flex flex-wrap items-end justify-between gap-12">
             <div className="flex min-w-0 flex-[1_1_640px] flex-col gap-8">
@@ -107,9 +110,7 @@ export default function Home() {
             </div>
           </div>
 
-          <HeroMedia className="h-[clamp(360px,44vw,640px)] border-indigo-800 bg-[rgba(32,33,43,.4)]">
-            <HeroScene />
-          </HeroMedia>
+          <HeroWindow />
         </section>
 
         <Marquee words={["Diagnose", "Build", "Market", "Analyse & iterate"]} />

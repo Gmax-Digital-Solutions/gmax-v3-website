@@ -30,9 +30,13 @@ const videoSrc = () => {
   return window.matchMedia(WIDE).matches ? "/videos/hero-loop-2560.mp4" : "/videos/hero-loop-1280.mp4";
 };
 
-/** Home hero visual: a waterfront home at blue hour. */
-export function HeroScene() {
-  const src = useSyncExternalStore(subscribe, videoSrc, () => null);
+/**
+ * The hero loop: a waterfront home at blue hour. Slide 1 of the Home hero window when there is no seasonal edition.
+ * The video plays only when `video` is set (the default edition is showing) and the window is on screen.
+ */
+export function HeroScene({ video: wanted = true }: { video?: boolean }) {
+  const loop = useSyncExternalStore(subscribe, videoSrc, () => null);
+  const src = wanted ? loop : null;
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
 
@@ -50,34 +54,30 @@ export function HeroScene() {
   }, [src]);
 
   return (
-    <div ref={root} className="hs">
-      <div className="hs-media">
-        <Image
-          src="/images/hero/hero-poster.jpg"
-          alt="Waterfront home in Florida at blue hour, lit from inside, with a pool and a dock"
-          fill
-          priority
-          quality={90}
-          sizes="100vw"
-          className="object-cover"
+    <div ref={root} className="hs-media">
+      <Image
+        src="/images/hero/hero-poster.jpg"
+        alt="Waterfront home in Florida at blue hour, lit from inside, with a pool and a dock"
+        fill
+        quality={90}
+        sizes="(max-width: 1440px) 100vw, 1440px"
+        className="object-cover"
+      />
+      {src ? (
+        <video
+          key={src}
+          ref={video}
+          src={src}
+          poster="/images/hero/hero-poster.jpg"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          tabIndex={-1}
         />
-        {src ? (
-          <video
-            key={src}
-            ref={video}
-            src={src}
-            poster="/images/hero/hero-poster.jpg"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-hidden="true"
-            tabIndex={-1}
-          />
-        ) : null}
-      </div>
-      <div className="hs-shade" />
+      ) : null}
     </div>
   );
 }

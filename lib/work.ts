@@ -617,6 +617,13 @@ export const FILTERS: WorkFilter[] = [
 /** Demos shown in the /work grid: only those with real content. Placeholders keep their data (and detail page) until then. */
 export const LISTED: Demo[] = DEMOS.filter((d) => d.name);
 
+/** Real demos: listed, with a live site. Their count is the Home hero's "<Count> demo websites, and counting." */
+export const REAL_DEMOS: Demo[] = LISTED.filter((d) => d.liveUrl);
+
+/** The newest real demo: the highest n with a live site (Home hero, "Just added to our Work page"). */
+export const latestDemo = (demos: Demo[] = DEMOS): Demo | undefined =>
+  demos.filter((d) => d.name && d.liveUrl).reduce<Demo | undefined>((a, d) => (!a || Number(d.n) > Number(a.n) ? d : a), undefined);
+
 /** Listed demos for a filter ("All" or no niche: every listed demo). */
 export const demosFor = (f: WorkFilter) => (f.niche ? LISTED.filter((d) => d.niche === f.niche) : LISTED);
 

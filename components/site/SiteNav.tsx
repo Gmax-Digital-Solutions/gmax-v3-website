@@ -21,10 +21,15 @@ type Props = {
   style?: CSSProperties;
   /** "Book a call" style. Ghost where the hero has its own Teal button (Services). */
   cta?: "teal" | "ghost";
+  /**
+   * Home only: render the Christmas bauble on the wordmark. It shows (and the teal dot hides) only while the hero's
+   * edition sets data-ornament (see content/hero/editions.ts and components/home/hero-window.css).
+   */
+  ornament?: boolean;
 };
 
 /** Main nav pill at the top of every page's hero. */
-export function SiteNav({ current, delay = 0, style, cta = "teal" }: Props) {
+export function SiteNav({ current, delay = 0, style, cta = "teal", ornament = false }: Props) {
   return (
     <nav
       data-load=""
@@ -32,8 +37,14 @@ export function SiteNav({ current, delay = 0, style, cta = "teal" }: Props) {
       className="gx-nav flex flex-wrap items-center justify-between gap-4 rounded-full border border-indigo-800 bg-[rgba(32,33,43,.6)] py-2.5 pr-2.5 pl-7"
       style={{ ["--d" as string]: `${delay}ms`, ...style }}
     >
-      <Link href={routes.home} className="flex items-center text-canvas hover:text-canvas" aria-label="GMAX home">
+      <Link href={routes.home} className="relative flex items-center text-canvas hover:text-canvas" aria-label="GMAX home">
         <Logo className="gx-logo" />
+        {ornament && (
+          <span className="gx-bauble" aria-hidden="true">
+            <i />
+            <b />
+          </span>
+        )}
       </Link>
       <div className="gx-nav-links flex flex-wrap gap-8">
         {LINKS.map((l) => (

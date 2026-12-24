@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
  * Ported unchanged from docs/reference/background-effects-preview.html (two ribbons, 34 + 18 lines,
  * one Teal edge line, dark fade behind the headline, narrow layout below aspect 0.9, dither).
  * The ribbon is laid out in first-screen units (VH = viewport height, capped at the canvas height), anchored to the
- * top of the hero, so it fills the first screen whatever the section's full height (the hero also holds HeroMedia).
+ * top of the hero, so it fills the first screen whatever the section's full height (the hero also holds the hero window).
  * BASE / LIFT keep it sweeping up the empty right side; a soft shade behind the headline keeps the copy readable.
  */
 
