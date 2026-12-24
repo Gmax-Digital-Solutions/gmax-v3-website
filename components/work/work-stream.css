@@ -73,7 +73,10 @@
 .ws-track::-webkit-scrollbar { display: none; }
 
 .ws-card { position: relative; flex: 0 0 clamp(230px, 19vw, 300px); aspect-ratio: 16 / 10; border-radius: 10px; scroll-snap-align: start; transition: transform .35s var(--eo), z-index 0s .35s; }
-.ws-row.is-niche .ws-card { flex-basis: clamp(280px, 30vw, 460px); }
+/* niche rows: up to 4 cards share the row width ((row − gaps) / n); with more they keep the 4-up width and scroll.
+   --n, --ar and --hs come from the row's site count (rowLayout in lib/work.ts). 100% = the track's content box. */
+.ws-row.is-niche .ws-track { --gap: 10px; --k: min(var(--n, 4), 4); gap: var(--gap); }
+.ws-row.is-niche .ws-card { flex: 0 0 calc((100% - (var(--k) - 1) * var(--gap)) / var(--k)); aspect-ratio: var(--ar, 16 / 10); }
 .ws-card-link { position: absolute; inset: 0; display: block; border-radius: 10px; color: #f8f9ff; }
 .ws-card-link:hover { color: #f8f9ff; }
 .ws-img { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: #20212b; box-shadow: 0 0 0 1px rgba(176, 190, 255, .12); }
@@ -97,11 +100,30 @@
 .ws-card:has(:focus-visible) .ws-pop { opacity: 1; pointer-events: auto; }
 .ws-card:has(:focus-visible) .ws-img { border-radius: 10px 10px 0 0; }
 
+/* a row with more sites than fit: soft fade at the right edge (gone at the end) and ‹ › paging buttons */
+.ws-rail { position: relative; }
+.ws-rail[data-pager]::after { content: ""; position: absolute; z-index: 9; top: 0; right: 0; bottom: 0; width: calc(var(--gutter) + 72px); background: linear-gradient(90deg, rgba(9, 10, 19, 0), #090a13 85%); pointer-events: none; transition: opacity .3s; }
+.ws-rail[data-end]::after { opacity: 0; }
+.ws-arw { position: absolute; z-index: 12; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0 0 3px; border: 1px solid #25276e; border-radius: 50%; background: rgba(9, 10, 19, .78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #f8f9ff; font: 400 26px/1 var(--font-sans); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .25s, background .2s, color .2s; }
+.ws-arw:hover { background: #f8f9ff; color: #090a13; }
+.ws-arw-prev { left: max(8px, calc(var(--gutter) - 22px)); }
+.ws-arw-next { right: max(8px, calc(var(--gutter) - 22px)); }
+.ws-arw:disabled { visibility: hidden; }
+
+@media not ((hover: hover) and (pointer: fine)) { .ws-arw { display: none; } }
+
 @media (hover: hover) and (pointer: fine) {
   .ws-track { --room-bottom: 190px; }
-  .ws-card:hover { z-index: 10; transform: scale(1.18) translateY(-14px); transition: transform .35s var(--eo) .15s; }
+  .ws-rail:hover .ws-arw, .ws-arw:focus-visible { opacity: 1; pointer-events: auto; }
+  /* scrolling rows grow 1.18; wide niche cards less (--hs), so they never spill off the screen edge */
+  .ws-card:hover { z-index: 10; transform: scale(var(--hs, 1.18)) translateY(calc((var(--hs, 1.18) - 1) * -78px)); transition: transform .35s var(--eo) .15s; }
   .ws-card:hover .ws-pop { opacity: 1; pointer-events: auto; transition-delay: .25s; }
   .ws-card:hover .ws-img { border-radius: 10px 10px 0 0; }
+}
+
+/* phones: every row shows one card at 86% with the next one peeking in, and swipes */
+@media (max-width: 600px) {
+  .ws-card, .ws-row.is-niche .ws-card { flex: 0 0 86%; aspect-ratio: 16 / 10; }
 }
 
 @media (max-width: 900px) {
@@ -127,4 +149,5 @@
   .ws-copy > * { opacity: 1; transform: none; }
   .ws-pip.is-on::after { animation: none; transform: scaleX(1); }
   .ws-card:hover { transform: none; }
+  .ws-rail[data-pager]::after, .ws-arw { transition: none; }
 }

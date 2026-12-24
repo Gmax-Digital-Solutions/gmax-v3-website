@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { DEMOS, billboardSites, isNew, workRows, type Demo } from "@/lib/work";
+import { DEMOS, billboardSites, isNew, rowLayout, workRows, type Demo } from "@/lib/work";
 
 // Every test starts as a visitor who already chose cookies, so the cookie banner (bottom of the screen on phones)
 // doesn't sit over the buttons and catch taps meant for them.
@@ -147,7 +147,8 @@ test.describe("Work: intro and rows", () => {
     }
     await expect(row("new").locator(".ws-card").first().locator(".ws-num")).toHaveText("09");
     await expect(row("new").getByRole("link", { name: "Last One In", exact: true })).toBeVisible();
-    // Niche rows use bigger cards.
+    // Niche rows use bigger cards (above 600px; phones show one 86% card per row everywhere).
+    if (test.info().project.name !== "desktop") return;
     const small = (await row("new").locator(".ws-card").first().boundingBox())!.width;
     const big = (await row("med-spas").locator(".ws-card").first().boundingBox())!.width;
     expect(big).toBeGreaterThan(small);
@@ -206,6 +207,73 @@ test.describe("Work: intro and rows", () => {
     const track = page.locator("#row-new .ws-track");
     await expect(track).toHaveCSS("scroll-snap-type", "x mandatory");
     expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  });
+});
+
+test.describe("Work: niche row card widths", () => {
+  /** Business brokers (1 site) grown to n cards in the DOM, with the row style React sets for n (rowLayout). */
+  const rowOf = async (page: Page, n: number) => {
+    await page.goto("/work", { waitUntil: "networkidle" });
+    // Hydrated first, so React doesn't replace the cloned cards.
+    await expect(page.locator("#row-new .ws-card")).toHaveCount(9);
+    const row = page.locator("#row-business-brokers");
+    await row.evaluate((el, [count, vars]) => {
+      const track = el.querySelector(".ws-track")!;
+      const card = track.querySelector(".ws-card")!;
+      for (let k = 1; k < (count as number); k++) track.appendChild(card.cloneNode(true));
+      for (const [key, v] of Object.entries(vars as Record<string, string | number>)) (el as HTMLElement).style.setProperty(key, String(v));
+    }, [n, rowLayout(n)] as const);
+    return row;
+  };
+  const measure = (row: ReturnType<Page["locator"]>) =>
+    row.evaluate((el) => {
+      const t = el.querySelector(".ws-track") as HTMLElement;
+      const pad = parseFloat(getComputedStyle(t).paddingLeft);
+      const cards = [...t.querySelectorAll(".ws-card")].map((c) => c.getBoundingClientRect());
+      return { content: t.clientWidth - 2 * pad, gap: parseFloat(getComputedStyle(t).columnGap), w: cards[0].width, h: cards[0].height, scrolls: t.scrollWidth > t.clientWidth + 1 };
+    });
+
+  for (const n of [1, 2, 4, 5]) {
+    test(`${n} site${n === 1 ? "" : "s"}: ${n <= 4 ? "cards share the full row width" : "4-up width, and the row scrolls"}`, async ({ page }) => {
+      const m = await measure(await rowOf(page, n));
+      if (test.info().project.name === "phone") {
+        // ≤ 600px: one card at 86% with the next peeking in.
+        expect(m.w).toBeCloseTo(m.content * 0.86, 0);
+        expect(m.scrolls).toBe(n > 1);
+        return;
+      }
+      const k = Math.min(n, 4);
+      expect(m.w).toBeCloseTo((m.content - (k - 1) * m.gap) / k, 0);
+      expect(m.scrolls).toBe(n > 4);
+      // 16:9 when two or fewer share the row, 16:10 otherwise.
+      expect(m.w / m.h).toBeCloseTo(n <= 2 ? 16 / 9 : 16 / 10, 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    });
+  }
+
+  test("real rows: two sites are two half-width cards, ending at the right gutter", async ({ page }) => {
+    test.skip(test.info().project.name !== "desktop", "desktop layout");
+    await page.goto("/work");
+    const row = page.locator("#row-med-spas");
+    const m = await measure(row);
+    expect(m.w).toBeCloseTo((m.content - m.gap) / 2, 0);
+    const gutter = await row.locator(".ws-track").evaluate((t) => parseFloat(getComputedStyle(t).paddingLeft));
+    const [first, last] = await Promise.all([row.locator(".ws-card").first().boundingBox(), row.locator(".ws-card").last().boundingBox()]);
+    expect(first!.x).toBeCloseTo(gutter, 0);
+    expect(last!.x + last!.width).toBeCloseTo(page.viewportSize()!.width - gutter, 0);
+    await expect(row.locator(".ws-arw")).toHaveCount(0);
+  });
+
+  test("wide cards grow less on hover (2 sites: 1.04)", async ({ page }) => {
+    test.skip(test.info().project.name !== "desktop", "hover needs a fine pointer");
+    await page.goto("/work");
+    const card = page.locator("#row-med-spas .ws-card").last();
+    await card.scrollIntoViewIfNeeded();
+    const before = (await card.boundingBox())!;
+    await card.hover();
+    await expect.poll(async () => (await card.boundingBox())!.width / before.width, { timeout: 3000 }).toBeCloseTo(1.04, 2);
+    const after = (await card.boundingBox())!;
+    expect(after.x + after.width).toBeLessThan(page.viewportSize()!.width);
   });
 });
 

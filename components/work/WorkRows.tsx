@@ -2,22 +2,25 @@ import Image from "next/image";
 import Link from "next/link";
 import { InfoIcon, PlayIcon } from "@/components/work/StreamIcons";
 import { NicheScroll } from "@/components/work/NicheScroll";
-import { demoHref, rowId, workRows, type Demo } from "@/lib/work";
+import { RowRail } from "@/components/work/RowRail";
+import type { CSSProperties } from "react";
+import { ROW_FIT, demoHref, rowId, rowLayout, workRows, type Demo } from "@/lib/work";
 
 /**
  * /work intro + rows (spec: work-page-preview.html). The intro overlaps the bottom of the billboard and holds the page's
  * only h1. Rows: "New on GMAX" (every site, newest first), then one per niche that has sites, with bigger cards.
- * Rows scroll sideways with snap points. "New" badges are shown by NEW_CSS from main[data-new] (see lib/work.ts).
+ * Niche cards share the row width ((row − gaps) / n, up to 4; more scroll, with ‹ ›), sized in CSS from the row's --n
+ * (rowLayout), so a new site resizes its row by itself. Rows scroll sideways with snap points. "New" badges are shown by NEW_CSS from main[data-new] (see lib/work.ts).
  */
 
 const ROWS = workRows();
 
-function Card({ d, big }: { d: Demo; big: boolean }) {
+function Card({ d, sizes }: { d: Demo; sizes: string }) {
   return (
     <div className="ws-card">
       <Link href={demoHref(d)} className="ws-card-link" aria-label={d.name} data-cursor="view" data-cursor-label="Open">
         <span className="ws-img">
-          <Image src={d.desktopShot!} alt="" fill sizes={big ? "(max-width: 900px) 280px, 30vw" : "(max-width: 900px) 230px, 19vw"} />
+          <Image src={d.desktopShot!} alt="" fill sizes={sizes} />
         </span>
         <span className="ws-new ws-badge" data-for={d.slug}>
           New
@@ -65,18 +68,24 @@ export function WorkRows() {
         const big = Boolean(r.niche);
         const count = r.demos.length;
         return (
-          <section key={r.id} id={rowId(r.id)} className={`ws-row${big ? " is-niche" : ""}`} aria-labelledby={`${rowId(r.id)}-h`}>
+          <section
+            key={r.id}
+            id={rowId(r.id)}
+            className={`ws-row${big ? " is-niche" : ""}`}
+            aria-labelledby={`${rowId(r.id)}-h`}
+            style={big ? (rowLayout(count) as CSSProperties) : undefined}
+          >
             <h2 id={`${rowId(r.id)}-h`}>
               {r.title}
               <span className="ws-cnt">
                 {count} {count === 1 ? "site" : "sites"}
               </span>
             </h2>
-            <div className="ws-track">
+            <RowRail pager={big && count > ROW_FIT} label={r.title}>
               {r.demos.map((d) => (
-                <Card key={d.slug} d={d} big={big} />
+                <Card key={d.slug} d={d} sizes={big ? `(max-width: 600px) 86vw, ${Math.round(100 / Math.min(count, ROW_FIT))}vw` : "(max-width: 600px) 86vw, 19vw"} />
               ))}
-            </div>
+            </RowRail>
           </section>
         );
       })}

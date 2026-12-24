@@ -660,6 +660,19 @@ export const workRows = (demos: Demo[] = LISTED): WorkRow[] => [
     .filter((r) => r.demos.length > 0),
 ];
 export const rowId = (id: string) => `row-${id}`;
+
+/** Niche rows show up to this many cards side by side; with more, cards keep that width and the row scrolls. */
+export const ROW_FIT = 4;
+/**
+ * Layout of a niche row from its site count, as CSS custom properties on the row (see work-stream.css): --n sets the
+ * card width ((row − gaps) / min(n, 4)), --ar the aspect ratio (16:9 when two or fewer share the row, so a half-width
+ * card isn't too tall) and --hs the hover scale (wide cards grow less, so they never spill off the screen).
+ */
+export const rowLayout = (n: number) => ({
+  "--n": n,
+  "--ar": n <= 2 ? "16 / 9" : "16 / 10",
+  "--hs": n <= 2 ? 1.04 : n <= ROW_FIT ? 1.08 : 1.18,
+});
 export const nicheLabel = (d: Demo) => FILTERS.find((f) => f.niche === d.niche)?.label ?? "";
 
 /**
