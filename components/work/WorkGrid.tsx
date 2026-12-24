@@ -38,7 +38,7 @@ export function WorkCatalog({ hero }: { hero: ReactNode }) {
         {hero}
         <WorkFilter active={active} onPick={pick} />
       </section>
-      <section className="px-gutter pb-section" aria-label="Demo websites">
+      <section className="px-gutter pb-section" aria-label="Premium websites">
         {/* Until a click, a change can only be the jump to a deep-linked niche on load: that swap skips the fade. */}
         <DemoGrid active={active} instant={picked === null} />
       </section>
@@ -168,7 +168,7 @@ function DemoGrid({ active, instant }: { active: number; instant: boolean }) {
             niche and only the active one is shown, so a ?niche= deep link can show it before hydration (NICHE_PRE_PAINT_SCRIPT). */}
         {EMPTY.map((f) => (
           <div key={f.slug} className="wk wk-none" data-empty={f.slug} hidden={f !== filter} style={{ ["--i" as string]: 0 }}>
-            <p className="disp wk-name text-canvas">No {f.one ?? f.label.toLowerCase()} demo yet.</p>
+            <p className="disp wk-name text-canvas">No {f.one ?? f.label.toLowerCase()} website yet.</p>
             <p className="m-0 text-[18px] leading-7 text-indigo-300">
               <Link href={routes.contact} className="text-teal underline underline-offset-4 hover:text-canvas">
                 We can build yours first.
@@ -178,19 +178,19 @@ function DemoGrid({ active, instant }: { active: number; instant: boolean }) {
         ))}
         {list.map((d, i) => (
           <article key={d.slug} className="wk" data-niche={d.niche} style={{ ["--i" as string]: i }}>
-            <Link className="wk-frame" href={demoHref(d)} data-cursor="view" data-cursor-label="Preview" aria-label={`Preview ${d.name ?? `demo website ${d.n}`}`}>
+            <Link className="wk-frame" href={demoHref(d)} data-cursor="view" data-cursor-label="Preview" aria-label={`Preview ${d.name ?? `website ${d.n}`}`}>
               <span className="wk-bar" aria-hidden="true">
                 <i />
                 <i />
                 <i />
-                <span className="wk-url">{d.host ?? `[demo-${d.n} web address]`}</span>
+                <span className="wk-url">{d.host ?? `[website ${d.n} web address]`}</span>
               </span>
               <span className="wk-view">
                 <span className="mono wk-badge">
                   <span className="live-dot" />
                   Available
                 </span>
-                {d.concept && <span className="mono wk-concept">Concept demo · fictional firm</span>}
+                {d.concept && <span className="mono wk-concept">Sample brand</span>}
                 {d.screenshot ? (
                   <span className="wk-shot wk-shot-img" aria-hidden="true">
                     <Image
@@ -221,7 +221,7 @@ function DemoGrid({ active, instant }: { active: number; instant: boolean }) {
                 )}
                 {!d.screenshot && (
                   <span className="wk-label">
-                    <span className="mono">Full-page screenshot · demo {d.n}</span>
+                    <span className="mono">Full-page screenshot · website {d.n}</span>
                     <span className="text-[12px] opacity-75">Tall, about 1440 × 4000 · scrolls on hover</span>
                   </span>
                 )}

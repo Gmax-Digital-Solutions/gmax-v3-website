@@ -601,7 +601,7 @@ export const DEMOS: Demo[] = [
 /**
  * Filters on /work, in order. "All" lists every demo; each niche lists only its own. Every niche shows,
  * even with no demos yet (count 0, and an empty state that invites them to be first).
- * `slug` is the ?niche= value in the URL; `one` names a single demo in the empty state ("No med spa demo yet.").
+ * `slug` is the ?niche= value in the URL; `one` names a single demo in the empty state ("No med spa website yet.").
  */
 export type WorkFilter = { label: string; niche?: Niche; slug?: Niche; one?: string };
 
@@ -617,7 +617,7 @@ export const FILTERS: WorkFilter[] = [
 /** Demos shown in the /work grid: only those with real content. Placeholders keep their data (and detail page) until then. */
 export const LISTED: Demo[] = DEMOS.filter((d) => d.name);
 
-/** Real demos: listed, with a live site. Their count is the Home hero's "<Count> demo websites, and counting." */
+/** Real demos: listed, with a live site. Their count is the Home hero's "<Count> premium websites, and counting." */
 export const REAL_DEMOS: Demo[] = LISTED.filter((d) => d.liveUrl);
 
 /** The newest real demo: the highest n with a live site (Home hero, "Just added to our Work page"). */
@@ -648,5 +648,5 @@ export const NICHE_PRE_PAINT_SCRIPT =
   `if(s&&Object.prototype.hasOwnProperty.call(m,s)){var e=document.createElement("style");e.id="wk-pre";e.textContent=m[s];document.head.appendChild(e)}}catch(e){}})()`;
 
 export const demoHref = (d: Demo) => `/work/${d.slug}`;
-export const demoName = (d: Demo) => d.name ?? `[Demo name ${d.n}]`;
+export const demoName = (d: Demo) => d.name ?? `[Website name ${d.n}]`;
 export const demoBestFor = (d: Demo) => d.bestFor ?? "[Best for: type of business]";

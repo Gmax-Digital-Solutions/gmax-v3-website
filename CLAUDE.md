@@ -100,6 +100,7 @@ Rules:
 
 - **No industry/niche language on the site except About → "Who we help".** Home, Services, etc. speak to businesses in general.
 - **Never invent images or illustrations.** Use labelled placeholders (what the shot is + size) until Billy supplies real assets.
+- **Never call the ready-made websites 'demos' or 'concepts' in visitor-facing copy; say premium or ready-made websites, and mark each with a 'Sample brand' tag.** Each Work card and detail page carries one outlined "Sample brand" tag, and each detail page says once: "Shown with a sample brand and content. Your version uses your name, content and domain." The businesses are invented: never present them as clients, case studies or results. Code names (variables, files, slugs, routes, test IDs, `capture:demo`) can keep "demo". `tests/work.spec.ts` checks every page for the old words.
 - **Never invent numbers, results, testimonials or client names.** Keep `[bracketed]` placeholders until real data exists. The full list is in `docs/HANDOFF.md`.
 - The guarantee wording is not final (see Open decisions in HANDOFF). Don't hard-code a promise.
 - Plain, short sentences. US English. Keep the copy that's in `design/` word for word unless asked.

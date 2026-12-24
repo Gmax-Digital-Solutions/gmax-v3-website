@@ -109,7 +109,7 @@ export function DeviceShowcase() {
       className="ds"
       role="region"
       aria-roledescription="carousel"
-      aria-label="Demo previews"
+      aria-label="Website previews"
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}

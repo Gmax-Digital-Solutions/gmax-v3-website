@@ -11,7 +11,7 @@ test.describe("Work: Palmgate demo", () => {
     await page.goto("/work");
     const card = page.locator("article.wk").first();
     await expect(card.locator(".wk-url")).toHaveText("business-broker-two.vercel.app");
-    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /palmgate-full/);
     await expect(card.getByRole("heading", { name: "Palmgate Business Advisors" })).toBeVisible();
     await expect(card.getByText("Business website · Business brokers and M&A advisors")).toBeVisible();
@@ -22,7 +22,7 @@ test.describe("Work: Palmgate demo", () => {
   test("grid lists only demos with real content; every niche filter shows, with counts", async ({ page }) => {
     await page.goto("/work");
     await expect(page.locator("article.wk")).toHaveCount(9);
-    await expect(page.getByText("[Demo name 10]")).toHaveCount(0);
+    await expect(page.getByText("[Website name 10]")).toHaveCount(0);
     await expect(page.getByText("Showing 9 websites", { exact: true })).toBeAttached();
     const filters = page.getByRole("group", { name: "Filter websites" }).getByRole("button");
     await expect(filters).toHaveText([
@@ -67,11 +67,11 @@ test.describe("Work: Palmgate demo", () => {
 
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/palmgate");
-    await expect(page).toHaveTitle(/Palmgate Business Advisors · Demo website/);
+    await expect(page).toHaveTitle(/Palmgate Business Advisors · Premium website/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Palmgate Business Advisors");
-    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
 
-    const frame = page.locator('iframe[title="Palmgate Business Advisors live demo"]');
+    const frame = page.locator('iframe[title="Palmgate Business Advisors live website"]');
     await frame.scrollIntoViewIfNeeded();
     await expect(frame).toHaveAttribute("src", "https://business-broker-two.vercel.app");
     await expect(frame).not.toHaveAttribute("sandbox", /.*/);
@@ -87,7 +87,8 @@ test.describe("Work: Palmgate demo", () => {
     await expect(page.getByText("Google Analytics 4, connected at launch")).toBeVisible();
     await expect(page.getByText("64/100 on mobile (Lighthouse)")).toHaveCount(0);
     await expect(page.getByText("Request a quote")).toBeVisible();
-    await expect(page.getByText("Concept demo · fictional firm").first()).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Shown with a sample brand and content. Your version uses your name, content and domain.")).toHaveCount(1);
     // The next demo (Breezeway) is real, so the "Next website" link shows and goes to it
     await expect(page.getByText("Next website")).toBeVisible();
     await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/breezeway");
@@ -114,14 +115,14 @@ test.describe("Work: niche filters", () => {
     await expect(page).toHaveURL(/\/work$/);
   });
 
-  // Every niche has a demo now, so the empty state ("No … demo yet.") can't be reached with the real data.
+  // Every niche has a demo now, so the empty state ("No … website yet.") can't be reached with the real data.
   test("Home services shows Seventy-four, then Last One In, with no empty state", async ({ page }) => {
     await page.goto("/work");
     await filter(page, "Home services").click();
     await expect(page.locator("article.wk")).toHaveCount(2);
     await expect(page.locator("article.wk").nth(0).getByRole("heading", { name: "Seventy-four" })).toBeVisible();
     await expect(page.locator("article.wk").nth(1).getByRole("heading", { name: "Last One In" })).toBeVisible();
-    await expect(page.getByText("No home services demo yet.")).toHaveCount(0);
+    await expect(page.getByText("No home services website yet.")).toHaveCount(0);
     await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
     await expect(page).toHaveURL(/\?niche=home-services$/);
   });
@@ -140,7 +141,7 @@ test.describe("Work: niche filters", () => {
     await expect(page.locator("article.wk")).toHaveCount(2);
     await expect(page.locator("article.wk").nth(0).getByRole("heading", { name: "Chalkline" })).toBeVisible();
     await expect(page.locator("article.wk").nth(1).getByRole("heading", { name: "Stay Put" })).toBeVisible();
-    await expect(page.getByText("No builder or remodeler demo yet.")).toHaveCount(0);
+    await expect(page.getByText("No builder or remodeler website yet.")).toHaveCount(0);
     await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
   });
 
@@ -150,7 +151,7 @@ test.describe("Work: niche filters", () => {
     await expect(page.locator("article.wk")).toHaveCount(2);
     await expect(page.locator("article.wk").nth(0).getByRole("heading", { name: "Freeboard" })).toBeVisible();
     await expect(page.locator("article.wk").nth(1).getByRole("heading", { name: "On Foot" })).toBeVisible();
-    await expect(page.getByText("No real estate demo yet.")).toHaveCount(0);
+    await expect(page.getByText("No real estate website yet.")).toHaveCount(0);
     await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
   });
 
@@ -177,7 +178,7 @@ test.describe("Work: Breezeway demo", () => {
     await page.goto("/work");
     const card = page.locator("article.wk").nth(1);
     await expect(card.locator(".wk-url")).toHaveText("med-spa-sigma.vercel.app");
-    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /breezeway-full/);
     await expect(card.getByRole("heading", { name: "Breezeway Skin Clinic" })).toBeVisible();
     await expect(card.getByText("Business website · Med spas and aesthetic clinics")).toBeVisible();
@@ -187,11 +188,11 @@ test.describe("Work: Breezeway demo", () => {
 
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/breezeway");
-    await expect(page).toHaveTitle(/Breezeway Skin Clinic · Demo website/);
+    await expect(page).toHaveTitle(/Breezeway Skin Clinic · Premium website/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Breezeway Skin Clinic");
-    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
 
-    const frame = page.locator('iframe[title="Breezeway Skin Clinic live demo"]');
+    const frame = page.locator('iframe[title="Breezeway Skin Clinic live website"]');
     await frame.scrollIntoViewIfNeeded();
     await expect(frame).toHaveAttribute("src", "https://med-spa-sigma.vercel.app");
     await expect(frame).not.toHaveAttribute("sandbox", /.*/);
@@ -229,7 +230,7 @@ test.describe("Work: Chalkline demo", () => {
     await page.goto("/work");
     const card = page.locator("article.wk").nth(2);
     await expect(card.locator(".wk-url")).toHaveText("home-builder-ten.vercel.app");
-    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /chalkline-full/);
     await expect(card.getByRole("heading", { name: "Chalkline" })).toBeVisible();
     await expect(card.getByText("Business website · Home builders and remodelers")).toBeVisible();
@@ -239,11 +240,11 @@ test.describe("Work: Chalkline demo", () => {
 
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/chalkline");
-    await expect(page).toHaveTitle(/Chalkline · Demo website/);
+    await expect(page).toHaveTitle(/Chalkline · Premium website/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Chalkline");
-    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
 
-    const frame = page.locator('iframe[title="Chalkline live demo"]');
+    const frame = page.locator('iframe[title="Chalkline live website"]');
     await frame.scrollIntoViewIfNeeded();
     await expect(frame).toHaveAttribute("src", "https://home-builder-ten.vercel.app");
     await expect(frame).not.toHaveAttribute("sandbox", /.*/);
@@ -282,7 +283,7 @@ test.describe("Work: Freeboard demo", () => {
     await page.goto("/work");
     const card = page.locator("article.wk").nth(3);
     await expect(card.locator(".wk-url")).toHaveText("real-estate-xi-teal.vercel.app");
-    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /freeboard-full/);
     await expect(card.getByRole("heading", { name: "Freeboard" })).toBeVisible();
     await expect(card.getByText("Business website · Real estate brokers and agents")).toBeVisible();
@@ -292,11 +293,11 @@ test.describe("Work: Freeboard demo", () => {
 
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/freeboard");
-    await expect(page).toHaveTitle(/Freeboard · Demo website/);
+    await expect(page).toHaveTitle(/Freeboard · Premium website/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Freeboard");
-    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
 
-    const frame = page.locator('iframe[title="Freeboard live demo"]');
+    const frame = page.locator('iframe[title="Freeboard live website"]');
     await frame.scrollIntoViewIfNeeded();
     await expect(frame).toHaveAttribute("src", "https://real-estate-xi-teal.vercel.app");
     await expect(frame).not.toHaveAttribute("sandbox", /.*/);
@@ -335,7 +336,7 @@ test.describe("Work: Seventy-four demo", () => {
     await page.goto("/work");
     const card = page.locator("article.wk").nth(4);
     await expect(card.locator(".wk-url")).toHaveText("home-services-sigma-five.vercel.app");
-    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /seventy-four-full/);
     await expect(card.getByRole("heading", { name: "Seventy-four" })).toBeVisible();
     await expect(card.getByText("Business website · Air conditioning and home service companies")).toBeVisible();
@@ -345,12 +346,12 @@ test.describe("Work: Seventy-four demo", () => {
 
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/seventy-four");
-    await expect(page).toHaveTitle(/Seventy-four · Demo website/);
+    await expect(page).toHaveTitle(/Seventy-four · Premium website/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seventy-four");
-    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(page.getByText("from 96° at the top to 74° at the bottom")).toBeVisible();
 
-    const frame = page.locator('iframe[title="Seventy-four live demo"]');
+    const frame = page.locator('iframe[title="Seventy-four live website"]');
     await frame.scrollIntoViewIfNeeded();
     await expect(frame).toHaveAttribute("src", "https://home-services-sigma-five.vercel.app");
     await expect(frame).not.toHaveAttribute("sandbox", /.*/);
@@ -391,7 +392,7 @@ test.describe("Work: Occasion demo", () => {
     await page.goto("/work");
     const card = page.locator("article.wk").nth(5);
     await expect(card.locator(".wk-url")).toHaveText("med-spa-occasion.vercel.app");
-    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /occasion-full/);
     await expect(card.getByRole("heading", { name: "Occasion" })).toBeVisible();
     await expect(card.getByText("Business website · Med spas with clients getting ready for an event")).toBeVisible();
@@ -409,11 +410,11 @@ test.describe("Work: Occasion demo", () => {
 
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/occasion");
-    await expect(page).toHaveTitle(/Occasion · Demo website/);
+    await expect(page).toHaveTitle(/Occasion · Premium website/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Occasion");
-    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
 
-    const frame = page.locator('iframe[title="Occasion live demo"]');
+    const frame = page.locator('iframe[title="Occasion live website"]');
     await frame.scrollIntoViewIfNeeded();
     await expect(frame).toHaveAttribute("src", "https://med-spa-occasion.vercel.app");
     await expect(frame).not.toHaveAttribute("sandbox", /.*/);
@@ -451,7 +452,7 @@ test.describe("Work: Stay Put demo", () => {
     await page.goto("/work");
     const card = page.locator("article.wk").nth(6);
     await expect(card.locator(".wk-url")).toHaveText("home-remodeler-stay-put.vercel.app");
-    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /stay-put-full/);
     await expect(card.getByRole("heading", { name: "Stay Put" })).toBeVisible();
     await expect(card.getByText("Business website · Remodelers who work in older, lived-in homes")).toBeVisible();
@@ -461,11 +462,11 @@ test.describe("Work: Stay Put demo", () => {
 
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/stay-put");
-    await expect(page).toHaveTitle(/Stay Put · Demo website/);
+    await expect(page).toHaveTitle(/Stay Put · Premium website/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Stay Put");
-    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
 
-    const frame = page.locator('iframe[title="Stay Put live demo"]');
+    const frame = page.locator('iframe[title="Stay Put live website"]');
     await frame.scrollIntoViewIfNeeded();
     await expect(frame).toHaveAttribute("src", "https://home-remodeler-stay-put.vercel.app");
     await expect(frame).not.toHaveAttribute("sandbox", /.*/);
@@ -503,7 +504,7 @@ test.describe("Work: On Foot demo", () => {
     await page.goto("/work");
     const card = page.locator("article.wk").nth(7);
     await expect(card.locator(".wk-url")).toHaveText("real-estate-on-foot.vercel.app");
-    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /on-foot-full/);
     await expect(card.getByRole("heading", { name: "On Foot" })).toBeVisible();
     await expect(card.getByText("Business website · Brokerages and agents in walkable neighborhoods")).toBeVisible();
@@ -513,11 +514,11 @@ test.describe("Work: On Foot demo", () => {
 
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/on-foot");
-    await expect(page).toHaveTitle(/On Foot · Demo website/);
+    await expect(page).toHaveTitle(/On Foot · Premium website/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("On Foot");
-    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
 
-    const frame = page.locator('iframe[title="On Foot live demo"]');
+    const frame = page.locator('iframe[title="On Foot live website"]');
     await frame.scrollIntoViewIfNeeded();
     await expect(frame).toHaveAttribute("src", "https://real-estate-on-foot.vercel.app");
     await expect(frame).not.toHaveAttribute("sandbox", /.*/);
@@ -556,7 +557,7 @@ test.describe("Work: Last One In demo", () => {
     await page.goto("/work");
     const card = page.locator("article.wk").nth(8);
     await expect(card.locator(".wk-url")).toHaveText("home-services-last-one-in.vercel.app");
-    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.getByText("Sample brand", { exact: true })).toBeVisible();
     await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /last-one-in-full/);
     await expect(card.getByRole("heading", { name: "Last One In" })).toBeVisible();
     await expect(card.getByText("Business website · Pool care and other weekly home service companies")).toBeVisible();
@@ -566,11 +567,11 @@ test.describe("Work: Last One In demo", () => {
 
   test("detail page embeds the live site and resizes it", async ({ page }) => {
     await page.goto("/work/last-one-in");
-    await expect(page).toHaveTitle(/Last One In · Demo website/);
+    await expect(page).toHaveTitle(/Last One In · Premium website/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Last One In");
-    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
 
-    const frame = page.locator('iframe[title="Last One In live demo"]');
+    const frame = page.locator('iframe[title="Last One In live website"]');
     await frame.scrollIntoViewIfNeeded();
     await expect(frame).toHaveAttribute("src", "https://home-services-last-one-in.vercel.app");
     await expect(frame).not.toHaveAttribute("sandbox", /.*/);
@@ -604,7 +605,7 @@ test.describe("Work: Last One In demo", () => {
 
 test.describe("Work: depth scene slideshow", () => {
   const scene = (page: import("@playwright/test").Page) => {
-    const region = page.getByRole("region", { name: "Demo previews" });
+    const region = page.getByRole("region", { name: "Website previews" });
     return {
       region,
       shots: region.locator(".ds-slide.is-on img"),
@@ -727,6 +728,38 @@ test.describe("Work: Palmgate page strip", () => {
     await expect(page.locator(".pg-strip")).toHaveCount(0);
     await expect(page.getByText("[YOUR PRICE]")).toBeVisible();
     await expect(page.getByText("Next website")).toBeVisible();
-    await expect(page.getByText("Site strip · every page of this demo laid out side by side")).toBeVisible();
+    await expect(page.getByText("Site strip · every page of this website laid out side by side")).toBeVisible();
+  });
+});
+
+test.describe("Brand language: ready-made websites, never demos", () => {
+  // Visitor-facing copy only: page text, headings, buttons, labels, alt text, titles and meta descriptions.
+  // Links (hrefs), slugs and code names are free to keep "demo".
+  const BANNED = /\bdemos?\b|concept|fictional|made[- ]up|not a client/i;
+  for (const path of ["/", "/work", "/work/palmgate", "/work/last-one-in", "/services", "/services/web-design", "/about", "/case-studies", "/contact", "/terms", "/privacy"]) {
+    test(`${path} has no demo/concept wording`, async ({ page }) => {
+      await page.goto(path);
+      const copy = await page.evaluate(() => {
+        const attrs = [...document.querySelectorAll("[alt],[aria-label],[title],[placeholder]")].flatMap((el) =>
+          ["alt", "aria-label", "title", "placeholder"].map((a) => el.getAttribute(a) ?? ""),
+        );
+        const meta = document.querySelector('meta[name="description"]')?.getAttribute("content") ?? "";
+        const body = document.body.cloneNode(true) as HTMLElement;
+        body.querySelectorAll("script, style, noscript, template").forEach((el) => el.remove());
+        return [document.title, meta, body.textContent ?? "", ...attrs].join("\n");
+      });
+      const hits = copy.split("\n").filter((l) => BANNED.test(l)).map((l) => l.trim().slice(0, 160));
+      expect(hits).toEqual([]);
+    });
+  }
+
+  test("each Work card and detail page carries one Sample brand tag", async ({ page }) => {
+    await page.goto("/work");
+    const cards = page.locator("article.wk");
+    const n = await cards.count();
+    for (let i = 0; i < n; i++) await expect(cards.nth(i).getByText("Sample brand", { exact: true })).toHaveCount(1);
+    await page.goto("/work/on-foot");
+    await expect(page.locator("main").getByText("Sample brand", { exact: true })).toHaveCount(1);
+    await expect(page.getByText("Shown with a sample brand and content. Your version uses your name, content and domain.")).toHaveCount(1);
   });
 });

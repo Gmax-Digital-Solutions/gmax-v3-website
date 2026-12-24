@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const i = find((await params).demo);
   if (i < 0) return {};
   const d = DEMOS[i];
-  return d.name ? { title: `${d.name} · Demo website`, description: d.oneLine } : { title: `Demo website ${d.n}` };
+  return d.name ? { title: `${d.name} · Premium website`, description: d.oneLine } : { title: `Premium website ${d.n}` };
 }
 
 const MARKETING = [
@@ -95,12 +95,13 @@ export default async function WorkDetail({ params }: Params) {
                   <span className="h-2 w-2 rounded-full bg-teal" />
                   Available · {demo.type}
                 </span>
-                {demo.concept && <span className="mono self-start text-indigo-300">Concept demo · fictional firm</span>}
+                {demo.concept && <span className="mono self-start rounded-full border border-indigo-300/50 px-3 py-1.5 text-indigo-300">Sample brand</span>}
                 <h1 className="disp text-[clamp(52px,7vw,104px)] leading-[.95]">{demoName(demo)}</h1>
                 <p className="m-0 max-w-[620px] text-[20px] leading-8 text-indigo-300">
                   {demo.oneLine ??
                     "[One line on who this website is for and what it’s built to do, e.g. turn local visitors into booked appointments.]"}
                 </p>
+                {demo.concept && <p className="m-0 max-w-[620px] text-[14px] leading-[22px] text-indigo-300">Shown with a sample brand and content. Your version uses your name, content and domain.</p>}
               </div>
               <div className="flex min-w-0 flex-[0_1_360px] flex-col gap-5 rounded-3xl border border-indigo-800 bg-panel p-7">
                 {!demo.offer && <span className="mono text-indigo-300">Make it yours from</span>}
@@ -132,11 +133,11 @@ export default async function WorkDetail({ params }: Params) {
         {/* LIVE PREVIEW */}
         <section id="preview" className="wd-anchor flex flex-col items-center gap-8 px-gutter py-[clamp(64px,8vw,112px)]">
           <DevicePreview
-            host={demo.host ?? "[demo-name].gmaxdigital.com"}
+            host={demo.host ?? "[website-name].gmaxdigital.com"}
             openHref={demo.liveUrl ?? demoHref(demo)}
             liveUrl={demo.liveUrl}
             poster={demo.desktopShot}
-            title={demo.name ? `${demo.name} live demo` : undefined}
+            title={demo.name ? `${demo.name} live website` : undefined}
           />
         </section>
 
@@ -148,7 +149,7 @@ export default async function WorkDetail({ params }: Params) {
               <PageStrip host={demo.host ?? ""} pages={demo.pages} name={demoName(demo)} />
             ) : (
               <ImPh
-                label="Site strip · every page of this demo laid out side by side"
+                label="Site strip · every page of this website laid out side by side"
                 note="Extra wide, about 4800 × 1200. Pans slowly sideways as you scroll past."
               />
             )
@@ -259,7 +260,7 @@ export default async function WorkDetail({ params }: Params) {
               <div className="flex flex-col gap-3">
                 <span className="mono text-teal">Next website</span>
                 <span className="disp text-[clamp(32px,3.6vw,52px)] leading-none font-semibold tracking-[-.03em]">
-                  {next.name ?? `[Next demo name · ${next.n}]`}
+                  {next.name ?? `[Next website name · ${next.n}]`}
                 </span>
               </div>
               <span aria-hidden="true" className="flex h-16 w-16 items-center justify-center rounded-full bg-teal text-ink">

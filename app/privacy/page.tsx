@@ -167,7 +167,7 @@ export default function Privacy() {
 
       <LegalSection n="10" id="other-sites" title="Links to other sites">
         <p>
-          Our site links to other websites, such as our social media pages and the demo websites on our{" "}
+          Our site links to other websites, such as our social media pages and the ready-made websites on our{" "}
           <Link href={routes.work}>Work</Link> page. Those sites have their own privacy policies, and we are not responsible for how they
           handle your information.
         </p>

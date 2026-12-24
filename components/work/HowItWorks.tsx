@@ -5,7 +5,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 import { approach, scrollLoop } from "@/lib/scroll";
 
 const STEPS = [
-  { title: "Pick a website", body: "Browse the demos and choose the one that fits your business." },
+  { title: "Pick a website", body: "Browse the websites and choose the one that fits your business." },
   { title: "We make it yours", body: "Your brand, your content, your domain, plus lead capture and tracking set up." },
   { title: "Launch", body: "Go live fast, then add marketing to fill it with leads.", time: "3–4 weeks" },
 ];

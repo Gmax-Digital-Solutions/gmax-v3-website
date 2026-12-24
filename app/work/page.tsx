@@ -18,7 +18,7 @@ import "@/components/work/work.css";
 export const metadata: Metadata = {
   title: "Work",
   description:
-    "Every site here is a real, working website we designed and built. Pick one, and we make it yours with your brand, content and domain.",
+    "Every site here is a real, working website we designed and built, shown with a sample brand. Pick one, and we make it yours with your brand, content and domain.",
 };
 
 const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
@@ -46,12 +46,12 @@ export default function Work() {
                   <MaskedHeadline
                     className="text-[clamp(52px,7.4vw,112px)] leading-[.95]"
                     style={{ ["--w0" as string]: "400ms" }}
-                    words={["Websites", "built", "and", "ready", "to", "be", "yours."]}
+                    words={["Premium", "websites,", "ready", "to", "be", "yours."]}
                   />
                 </div>
                 <p className="m-0 min-w-0 flex-[0_1_400px] text-[20px] leading-8 text-indigo-300" data-load="" style={d(800)}>
-                  Every site here is a real, working website we designed and built. Pick one, and we make it yours with your
-                  brand, content and domain.
+                  Every site here is a real, working website we designed and built, shown with a sample brand. Pick one, and we
+                  make it yours with your brand, content and domain.
                 </p>
               </div>
             </>
@@ -74,7 +74,7 @@ export default function Work() {
               </h2>
             </div>
             <p className="m-0 flex-[0_1_380px] text-[18px] leading-7 text-indigo-300" data-reveal="" style={d(200)}>
-              Every demo is built mobile-first and fast, with lead capture ready to switch on.
+              Every website is built mobile-first and fast, with lead capture ready to switch on.
             </p>
           </div>
           <ImDepth decorative={false}>
@@ -110,7 +110,7 @@ export default function Work() {
               How it works
             </span>
             <h2 className="disp text-[clamp(40px,4.6vw,68px)] leading-[.98] font-semibold tracking-[-.035em]" data-reveal="" style={d(100)}>
-              From demo to your live website.
+              From ready-made to your live website.
             </h2>
           </div>
           <HowItWorks />

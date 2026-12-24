@@ -95,7 +95,7 @@ export function DevicePreview({
             {state !== "failed" && (
               <iframe
                 src={liveUrl}
-                title={title ?? "Live demo website"}
+                title={title ?? "Live website"}
                 loading="lazy"
                 onLoad={() => setState("loaded")}
                 className="absolute inset-0 block h-full w-full border-0 bg-white"
@@ -121,7 +121,7 @@ export function DevicePreview({
           <div className="ph rounded-none border-0 bg-deep text-indigo-300" style={{ height: size.h, transition: `height ${ease}` }}>
             <span className="mono">Live website embed · {device}</span>
             <span className="max-w-[420px] text-[14px] leading-[22px] opacity-80">
-              The real demo site loads here so visitors can browse it before they buy.
+              The real website loads here so visitors can browse it before they buy.
             </span>
           </div>
         )}

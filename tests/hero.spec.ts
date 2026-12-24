@@ -147,7 +147,7 @@ test.describe("Hero: latest demo and demo count", () => {
     await expect(s.getByText("Just added to our Work page")).toBeVisible();
     await expect(s.getByRole("heading", { name: "Last One In" })).toBeVisible();
     await expect(s.locator(".hw-bar")).toHaveText("home-services-last-one-in.vercel.app");
-    await expect(s.getByRole("img", { name: "The Last One In demo homepage" })).toHaveAttribute("src", /last-one-in-desktop/);
+    await expect(s.getByRole("img", { name: "The Last One In website homepage" })).toHaveAttribute("src", /last-one-in-desktop/);
     await expect(s.getByRole("link", { name: "See it on our Work page" })).toHaveAttribute("href", "/work/last-one-in");
     const live = s.getByRole("link", { name: /Visit the live site/ });
     await expect(live).toHaveAttribute("href", "https://home-services-last-one-in.vercel.app");
@@ -155,11 +155,11 @@ test.describe("Hero: latest demo and demo count", () => {
     await expect(s.locator(".hw-txt")).not.toContainText(/pool|home services/i);
   });
 
-  test("Update slide: “Nine demo websites, and counting.” with a 3 × 3 grid linking to each demo", async ({ page }) => {
+  test("Update slide: “Nine premium websites, and counting.” with a 3 × 3 grid linking to each demo", async ({ page }) => {
     const h = await openOn(page, "2026-12-10");
     await h.dot(2).click();
     const s = h.slide("Update");
-    await expect(s.getByRole("heading", { name: "Nine demo websites, and counting." })).toBeVisible();
+    await expect(s.getByRole("heading", { name: "Nine premium websites, and counting." })).toBeVisible();
     const tiles = s.locator(".hw-grid a");
     await expect(tiles).toHaveCount(9);
     for (const [k, d] of [...REAL_DEMOS].sort((a, b) => Number(a.n) - Number(b.n)).entries()) {

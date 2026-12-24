@@ -2,6 +2,8 @@
 
 Snapshot of the design canvas, exported for development. Source files live in `design/`. Project rules and tokens are in `CLAUDE.md`.
 
+**Copy rule:** Never call the ready-made websites 'demos' or 'concepts' in visitor-facing copy; say premium or ready-made websites, and mark each with a 'Sample brand' tag. Each detail page also says once: "Shown with a sample brand and content. Your version uses your name, content and domain." Section names below that say "demo" are internal labels, not copy.
+
 ## Open decisions (settle before or during build)
 
 1. **Guarantee wording.** Home promises "[X] qualified leads in 90 days"; About promises "more revenue through your website than your physical location". Pick one and use it everywhere (Home guarantee + FAQ, About mission).
@@ -110,7 +112,7 @@ Sections, top to bottom:
 
 Placeholders: `[YOUR PRICE]`, `[Best for: type of business]`, `[Timeframe]`, `[hello@yourdomain.com]`
 
-### Work detail (one demo website) — `/work/[demo]` — `design/WorkDetail.dc.html`
+### Work detail (one ready-made website) — `/work/[demo]` — `design/WorkDetail.dc.html`
 
 Sections, top to bottom:
 
@@ -124,7 +126,7 @@ Sections, top to bottom:
 - MOBILE MENU (below 900px): full-screen panel that opens from the menu button
 - SITE-WIDE: page-open curtain + mini nav (appears when scrolling back up)
 
-Placeholders: `[Demo name]`, `[One line on who this website is for and what it’s built to do, e.g. turn local visitors into booked appointments.]`, `[YOUR PRICE]`, `[timeframe]`, `[demo-name]`, `[Page structure, local SEO and content set up so customers find you.]`, `[Landing pages and tracking ready for Google and Meta ads.]`, `[Forms, booking and calls to action placed where people decide.]`, `[Automatic replies and nurture emails connected to every form.]`, `[e.g. Next.js]`, `[e.g. CMS name]`, `[e.g. Google Analytics 4]`, `[e.g. CRM integration]`, `[Page speed score]`, `[Standard met, e.g. WCAG 2.2 AA]`, `[Hosting provider]`, `[CDN]`, `[X%]`, `[What’s included]`, `[Monthly plan or included]`, `[how often]`, `[who handles them]`, `[regions covered]`, `[Next demo name]`, `[hello@yourdomain.com]`
+Placeholders: `[Website name]`, `[One line on who this website is for and what it’s built to do, e.g. turn local visitors into booked appointments.]`, `[YOUR PRICE]`, `[timeframe]`, `[website-name]`, `[Page structure, local SEO and content set up so customers find you.]`, `[Landing pages and tracking ready for Google and Meta ads.]`, `[Forms, booking and calls to action placed where people decide.]`, `[Automatic replies and nurture emails connected to every form.]`, `[e.g. Next.js]`, `[e.g. CMS name]`, `[e.g. Google Analytics 4]`, `[e.g. CRM integration]`, `[Page speed score]`, `[Standard met, e.g. WCAG 2.2 AA]`, `[Hosting provider]`, `[CDN]`, `[X%]`, `[What’s included]`, `[Monthly plan or included]`, `[how often]`, `[who handles them]`, `[regions covered]`, `[Next website name]`, `[hello@yourdomain.com]`
 
 ### Case studies — `/case-studies` — `design/CaseStudies.dc.html`
 

@@ -5,7 +5,7 @@ import { routes } from "@/lib/links";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "The rules for using gmaxdigitals.com, our demo websites, free site previews and estimates.",
+  description: "The rules for using gmaxdigitals.com, our ready-made websites, free site previews and estimates.",
 };
 
 const EMAIL = "hello@gmaxdigitals.com";
@@ -60,11 +60,11 @@ export default function Terms() {
         </p>
       </LegalSection>
 
-      <LegalSection n="04" id="demos" title="Demo websites and concepts">
+      <LegalSection n="04" id="demos" title="Ready-made websites and sample brands">
         <p>
-          The websites on our <Link href={routes.work}>Work</Link> page, and the concept designs we share, are demonstrations of what we
-          build. Unless we say otherwise, the businesses named in them are fictional, and the listings, prices, figures and reviews inside
-          them are sample content, not real offers.
+          The websites on our <Link href={routes.work}>Work</Link> page, and the designs we share, show what we build. Each is shown
+          with a sample brand. Unless we say otherwise, the businesses named in them are invented, and the listings, prices, figures and
+          reviews inside them are sample content, not real offers.
         </p>
         <p>Photos of people on this site are licensed stock images of models. They are not our clients or our team.</p>
       </LegalSection>

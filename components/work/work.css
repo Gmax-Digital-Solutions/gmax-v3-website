@@ -35,7 +35,7 @@
 .wk-shot-img { height: auto; padding: 0; display: block; background: #12131d; }
 .wk-shot-img img { display: block; width: 100%; height: auto; }
 .wk-frame:hover .wk-shot-img { transform: translateY(calc(-100% + 100cqh)); transition: transform 6s cubic-bezier(.33, 0, .2, 1); }
-.wk-concept { position: absolute; top: 16px; right: 16px; z-index: 2; padding: 6px 12px; border-radius: 999px; background: rgba(9, 10, 19, .8); border: 1px solid #25276e; color: #b0beff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.wk-concept { position: absolute; top: 16px; right: 16px; z-index: 2; padding: 6px 12px; border-radius: 999px; background: rgba(9, 10, 19, .8); border: 1px solid rgba(176, 190, 255, .5); color: #b0beff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 @container (max-width: 480px) { .wk-concept { top: auto; right: auto; bottom: 16px; left: 16px; } }
 
 /* how it works: a line draws across and lights each step */

@@ -17,7 +17,7 @@ import "./hero-window.css";
  *  1. Season: the edition's photo (slow zoom-out) and its Canvas card, or the hero loop with no card (default edition).
  *     Every edition is in the HTML; the hero's data-edition (set before paint, see content/hero/editions.ts) picks one.
  *  2. Latest work: the newest real demo in its browser frame. Name and screenshot only (Home stays niche-neutral).
- *  3. Update: "<Count> demo websites, and counting." with the newest nine as a 3 × 3 grid.
+ *  3. Update: "<Count> premium websites, and counting." with the newest nine as a 3 × 3 grid.
  * Turns over every 7 s; pauses on hover, keyboard focus inside, and off-screen. Reduced motion: no auto-advance, zoom or sway.
  */
 
@@ -173,7 +173,7 @@ export function HeroWindow() {
                 <div className="hw-txt">
                   <div className="mono hw-kick">Just added to our Work page</div>
                   <h2>{LATEST.name}</h2>
-                  <p>Our newest demo website, live and working. Pick one you like and we’ll make it yours: your brand, your content, your domain.</p>
+                  <p>Our newest premium website, live and working. Pick one you like and we’ll make it yours: your brand, your content, your domain.</p>
                   <div className="hw-row">
                     <Btn href={demoHref(LATEST)} variant="ghost" className="hw-light">
                       See it on our Work page
@@ -192,7 +192,7 @@ export function HeroWindow() {
                     <i />
                     <span>{LATEST.host}</span>
                   </div>
-                  <Image src={LATEST.desktopShot} alt={`The ${LATEST.name} demo homepage`} width={1440} height={900} sizes="(max-width: 900px) 92vw, 820px" />
+                  <Image src={LATEST.desktopShot} alt={`The ${LATEST.name} website homepage`} width={1440} height={900} sizes="(max-width: 900px) 92vw, 820px" />
                 </div>
               </>
             )}
@@ -201,7 +201,7 @@ export function HeroWindow() {
               <>
                 <div className="hw-txt">
                   <div className="mono hw-kick">Update</div>
-                  <h2>{COUNT} demo websites, and counting.</h2>
+                  <h2>{COUNT} premium websites, and counting.</h2>
                   <p>Real, working sites you can open today. Find one close to your business and we’ll start from there.</p>
                   <Btn href={routes.work} arrow>
                     Browse the work
