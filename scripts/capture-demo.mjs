@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -192,6 +192,26 @@ const DEMOS = {
     hide: `
       body > [data-demo-banner] { display: none !important; }
       .sun { visibility: visible !important; }
+    `,
+  },
+  "brown-paper": {
+    base: "https://business-broker-brown-paper.vercel.app",
+    // The paper over the front window rips open in about 1.5 s.
+    settle: 2500,
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      // "One of these is for sale.": the wall of shops on the home page (its heading is #one), shot where it sits.
+      { name: "wall", path: "/", anchor: "#one" },
+      { name: "selling", path: "/selling" },
+      { name: "buying", path: "/buying" },
+      { name: "business", path: "/buying/bakery" },
+      { name: "who-knows", path: "/who-knows" },
+      { name: "who-we-are", path: "/who-we-are" },
+      { name: "talk", path: "/talk" },
+    ],
+    // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
     `,
   },
 };

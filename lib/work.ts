@@ -46,7 +46,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["10"] as const).map(
+const placeholders = (["11"] as const).map(
   (n) =>
     ({
       n,
@@ -590,6 +590,69 @@ export const DEMOS: Demo[] = [
       "Weekly care, green pools and prices each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "Every page leads to one short booking form, with what the visitor said about their pool already filled in.",
       "Every booking can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "brown-paper",
+    added: "2026-12-24",
+    n: "10",
+    type: "Business website",
+    niche: "business-brokers",
+    name: "Brown Paper",
+    oneLine: "A broker site that sells one thing: a secret. Brown paper covers the windows, and visitors get to tear it.",
+    bestFor: "Business brokers whose owners need to keep a sale quiet",
+    liveUrl: "https://business-broker-brown-paper.vercel.app",
+    host: "business-broker-brown-paper.vercel.app",
+    screenshot: "/images/work/brown-paper-full.jpg",
+    desktopShot: "/images/work/brown-paper-desktop.jpg",
+    mobileShot: "/images/work/brown-paper-mobile.jpg",
+    concept: true,
+    // Captured with scripts/capture-demo.mjs --demo=brown-paper (the "Make it yours" demo button and panel are hidden in the shots).
+    // "One of these" is a section of the home page (its heading is #one), shot where it sits rather than at the top.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/brown-paper/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/brown-paper/pages/home-mobile.jpg", device: "mobile" },
+      { label: "One of these is for sale", path: "/#one", shot: "/images/work/brown-paper/pages/wall.jpg" },
+      { label: "Selling", path: "/selling", shot: "/images/work/brown-paper/pages/selling.jpg" },
+      { label: "Buying", path: "/buying", shot: "/images/work/brown-paper/pages/buying.jpg" },
+      { label: "A business for sale", path: "/buying/bakery", shot: "/images/work/brown-paper/pages/business.jpg" },
+      { label: "Who knows", path: "/who-knows", shot: "/images/work/brown-paper/pages/who-knows.jpg" },
+      { label: "Who we are", path: "/who-we-are", shot: "/images/work/brown-paper/pages/who-we-are.jpg" },
+      { label: "Talk to us", path: "/talk", shot: "/images/work/brown-paper/pages/talk.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: company details, listings, fees and wording edited in one place"],
+      ["Interactive", "A front window that tears where you point, and a “Somebody’s coming!” button that covers the whole site at once"],
+      ["Valuation", "“Have a peek”: pick a trade and what you take home, then hold the paper up to see a price range"],
+      ["Listings", "Buyers sign a promise before they see the details. The details stay on the server until then"],
+      ["Lead capture", "One private contact form for owners and buyers. Optional email alerts (Resend)"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 24, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // performance 91, 93, 93; accessibility 100 in all three, 27 of 27 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 27/27"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Separate pages for selling, buying and every listing, plus local SEO basics, so owners and buyers in your area can find you.",
+      "Selling, buying and each listing give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "Every page leads to one short, private form. It asks owners and buyers different questions, and knows which listing a buyer came from.",
+      "Every message and signed promise can send an email alert so you reply quickly. Automatic replies and follow-up emails can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],
