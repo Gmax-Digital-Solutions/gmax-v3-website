@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -171,6 +171,27 @@ const DEMOS = {
     // both in <body> with data-demo-banner (source: src/components/demo/studio.tsx, Dec 23, 2026).
     hide: `
       body > [data-demo-banner] { display: none !important; }
+    `,
+  },
+  "last-one-in": {
+    base: "https://home-services-last-one-in.vercel.app",
+    // The headline drops into the water letter by letter, then bobs.
+    settle: 2000,
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      // "Can we swim yet?": a section of the home page (section#swim), shot where it sits.
+      { name: "swim", path: "/", anchor: "#swim" },
+      { name: "every-week", path: "/every-week" },
+      { name: "green-pools", path: "/green-pools" },
+      { name: "crew", path: "/whos-coming" },
+      { name: "prices", path: "/prices" },
+      { name: "book", path: "/book" },
+    ],
+    // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner. The moving light on the
+    // water hides itself off screen, so show all of it for the full-page shot.
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+      .sun { visibility: visible !important; }
     `,
   },
 };

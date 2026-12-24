@@ -44,7 +44,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["09"] as const).map(
+const placeholders = (["10"] as const).map(
   (n) =>
     ({
       n,
@@ -518,6 +518,67 @@ export const DEMOS: Demo[] = [
       "Separate pages for homes, neighborhoods and selling give every Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "“Book a walk” sits on every page and leads to one short form, with the homes a visitor picked already in it.",
       "Every request can send an email alert so you reply quickly. Automatic replies and follow-up emails can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "last-one-in",
+    n: "09",
+    type: "Business website",
+    niche: "home-services",
+    name: "Last One In",
+    oneLine:
+      "A pool care site that sells the jump, not the chlorine. The page is a pool: start on the deck, get deeper as you scroll, and come up next to a duck.",
+    bestFor: "Pool care and other weekly home service companies",
+    liveUrl: "https://home-services-last-one-in.vercel.app",
+    host: "home-services-last-one-in.vercel.app",
+    screenshot: "/images/work/last-one-in-full.jpg",
+    desktopShot: "/images/work/last-one-in-desktop.jpg",
+    mobileShot: "/images/work/last-one-in-mobile.jpg",
+    concept: true,
+    // Captured with scripts/capture-demo.mjs --demo=last-one-in (the "Make it yours" demo button and panel are hidden in the shots).
+    // "Can we swim yet?" is a section of the home page (section#swim), shot where it sits rather than at the top.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/last-one-in/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/last-one-in/pages/home-mobile.jpg", device: "mobile" },
+      { label: "Can we swim yet?", path: "/#swim", shot: "/images/work/last-one-in/pages/swim.jpg" },
+      { label: "Every week", path: "/every-week", shot: "/images/work/last-one-in/pages/every-week.jpg" },
+      { label: "Green pools", path: "/green-pools", shot: "/images/work/last-one-in/pages/green-pools.jpg" },
+      { label: "Who’s coming", path: "/whos-coming", shot: "/images/work/last-one-in/pages/crew.jpg" },
+      { label: "Prices", path: "/prices", shot: "/images/work/last-one-in/pages/prices.jpg" },
+      { label: "Get in", path: "/book", shot: "/images/work/last-one-in/pages/book.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: company details, prices, crew and wording edited in one place"],
+      ["Interactive", "“Can we swim yet?”: visitors say how the pool looks, then slide through the days until the water clears"],
+      ["Price", "“Draw us your pool”: pick the size, trees and screen, and the drawing and the monthly price change together"],
+      ["Booking", "Five short questions, and a pool that fills up as you answer. Optional email alerts (Resend)"],
+      ["Motion", "GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 23, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // performance 84, 94, 94; accessibility 100 in all three, 25 of 25 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 25/25"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Separate pages for weekly care, green pools and prices, plus local SEO basics, so people searching in your area can find you.",
+      "Weekly care, green pools and prices each give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "Every page leads to one short booking form, with what the visitor said about their pool already filled in.",
+      "Every booking can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [
       ["Host", "Vercel"],

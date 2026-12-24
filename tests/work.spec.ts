@@ -21,16 +21,16 @@ test.describe("Work: Palmgate demo", () => {
 
   test("grid lists only demos with real content; every niche filter shows, with counts", async ({ page }) => {
     await page.goto("/work");
-    await expect(page.locator("article.wk")).toHaveCount(8);
-    await expect(page.getByText("[Demo name 09]")).toHaveCount(0);
-    await expect(page.getByText("Showing 8 websites", { exact: true })).toBeAttached();
+    await expect(page.locator("article.wk")).toHaveCount(9);
+    await expect(page.getByText("[Demo name 10]")).toHaveCount(0);
+    await expect(page.getByText("Showing 9 websites", { exact: true })).toBeAttached();
     const filters = page.getByRole("group", { name: "Filter websites" }).getByRole("button");
     await expect(filters).toHaveText([
-      /^All\s*8$/,
+      /^All\s*9$/,
       /^Med spas\s*2$/,
       /^Real estate\s*2$/,
       /^Builders & remodelers\s*2$/,
-      /^Home services\s*1$/,
+      /^Home services\s*2$/,
       /^Business brokers\s*1$/,
     ]);
     await expect(filters.first()).toHaveAttribute("aria-pressed", "true");
@@ -48,15 +48,15 @@ test.describe("Work: Palmgate demo", () => {
         .toBe("1");
     };
     await page.goto("/work");
-    await shown(8, "Palmgate Business Advisors");
+    await shown(9, "Palmgate Business Advisors");
     const group = page.getByRole("group", { name: "Filter websites" });
     const steps: [string, number, string][] = [
       ["Med spas", 2, "Breezeway Skin Clinic"],
       ["Real estate", 2, "Freeboard"],
       ["Builders & remodelers", 2, "Chalkline"],
-      ["Home services", 1, "Seventy-four"],
+      ["Home services", 2, "Seventy-four"],
       ["Business brokers", 1, "Palmgate Business Advisors"],
-      ["All", 8, "Palmgate Business Advisors"],
+      ["All", 9, "Palmgate Business Advisors"],
     ];
     for (const [name, count, first] of steps) {
       await group.getByRole("button", { name: new RegExp(`^${name}`) }).click();
@@ -110,18 +110,19 @@ test.describe("Work: niche filters", () => {
     await expect(page).toHaveURL(/\/work\?niche=business-brokers$/);
     // Back to All removes the parameter
     await filter(page, "All").click();
-    await expect(page.locator("article.wk")).toHaveCount(8);
+    await expect(page.locator("article.wk")).toHaveCount(9);
     await expect(page).toHaveURL(/\/work$/);
   });
 
   // Every niche has a demo now, so the empty state ("No … demo yet.") can't be reached with the real data.
-  test("Home services shows only Seventy-four, with no empty state", async ({ page }) => {
+  test("Home services shows Seventy-four, then Last One In, with no empty state", async ({ page }) => {
     await page.goto("/work");
     await filter(page, "Home services").click();
-    await expect(page.locator("article.wk")).toHaveCount(1);
-    await expect(page.locator("article.wk").getByRole("heading", { name: "Seventy-four" })).toBeVisible();
+    await expect(page.locator("article.wk")).toHaveCount(2);
+    await expect(page.locator("article.wk").nth(0).getByRole("heading", { name: "Seventy-four" })).toBeVisible();
+    await expect(page.locator("article.wk").nth(1).getByRole("heading", { name: "Last One In" })).toBeVisible();
     await expect(page.getByText("No home services demo yet.")).toHaveCount(0);
-    await expect(page.getByText("Showing 1 website", { exact: true })).toBeAttached();
+    await expect(page.getByText("Showing 2 websites", { exact: true })).toBeAttached();
     await expect(page).toHaveURL(/\?niche=home-services$/);
   });
 
@@ -156,7 +157,7 @@ test.describe("Work: niche filters", () => {
   test("an unknown ?niche falls back to All", async ({ page }) => {
     await page.goto("/work?niche=space-tourism");
     await expect(filter(page, "All")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article.wk")).toHaveCount(8);
+    await expect(page.locator("article.wk")).toHaveCount(9);
     await expect(page).toHaveURL(/\/work$/);
   });
 
@@ -532,8 +533,8 @@ test.describe("Work: On Foot demo", () => {
     await expect(page.getByText(/^An orange walking line that follows the scroll/)).toBeVisible();
     await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 24/24")).toBeVisible();
     await expect(page.getByText("Request a quote")).toBeVisible();
-    // demo-09 is still a placeholder, so there is no "Next website" link
-    await expect(page.getByText("Next website")).toHaveCount(0);
+    // The next demo (Last One In) is real, so the "Next website" link shows and goes to it
+    await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/last-one-in");
     await expect(page.locator("main")).not.toContainText("[");
   });
 
@@ -547,6 +548,57 @@ test.describe("Work: On Foot demo", () => {
     await expect(strip.locator(".pg-url").nth(2)).toHaveText("real-estate-on-foot.vercel.app/homes/the-violet-one");
     await expect(strip.locator(".pg-url").nth(3)).toHaveText("real-estate-on-foot.vercel.app/neighborhoods");
     await expect(strip.getByRole("img", { name: "On Foot: Who walks with you page" })).toHaveCount(1);
+  });
+});
+
+test.describe("Work: Last One In demo", () => {
+  test("card shows the real demo and links to its page", async ({ page }) => {
+    await page.goto("/work");
+    const card = page.locator("article.wk").nth(8);
+    await expect(card.locator(".wk-url")).toHaveText("home-services-last-one-in.vercel.app");
+    await expect(card.getByText("Concept demo · fictional firm")).toBeVisible();
+    await expect(card.locator(".wk-shot-img img")).toHaveAttribute("src", /last-one-in-full/);
+    await expect(card.getByRole("heading", { name: "Last One In" })).toBeVisible();
+    await expect(card.getByText("Business website · Pool care and other weekly home service companies")).toBeVisible();
+    await expect(card.getByText("Request a quote")).toBeVisible();
+    await expect(card.getByRole("link", { name: "View website" })).toHaveAttribute("href", "/work/last-one-in");
+  });
+
+  test("detail page embeds the live site and resizes it", async ({ page }) => {
+    await page.goto("/work/last-one-in");
+    await expect(page).toHaveTitle(/Last One In · Demo website/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Last One In");
+    await expect(page.getByText("Concept demo · fictional firm")).toBeVisible();
+
+    const frame = page.locator('iframe[title="Last One In live demo"]');
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame).toHaveAttribute("src", "https://home-services-last-one-in.vercel.app");
+    await expect(frame).not.toHaveAttribute("sandbox", /.*/);
+
+    const open = page.getByRole("link", { name: "Open ↗" });
+    await expect(open).toHaveAttribute("href", "https://home-services-last-one-in.vercel.app");
+    await expect(open).toHaveAttribute("target", "_blank");
+    await expect(open).toHaveAttribute("rel", "noopener");
+
+    await page.getByRole("button", { name: "Mobile" }).click();
+    await expect.poll(async () => (await frame.boundingBox())?.width).toBeLessThanOrEqual(400);
+
+    await expect(page.getByText(/^“Can we swim yet\?”: visitors say how the pool looks/)).toBeVisible();
+    await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 25/25")).toBeVisible();
+    await expect(page.getByText("Request a quote")).toBeVisible();
+    // demo-10 is still a placeholder, so there is no "Next website" link
+    await expect(page.getByText("Next website")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("[");
+  });
+
+  test("page strip shows every captured page in order, with real addresses", async ({ page }) => {
+    await page.goto("/work/last-one-in");
+    const strip = page.locator(".pg-strip");
+    await strip.scrollIntoViewIfNeeded();
+    await expect(strip.locator("figure")).toHaveCount(8);
+    await expect(strip.locator(".pg-phone")).toHaveCount(1);
+    await expect(strip.locator(".pg-url").first()).toHaveText("home-services-last-one-in.vercel.app");
+    await expect(strip.getByRole("img", { name: "Last One In: Green pools page" })).toHaveCount(1);
   });
 });
 
@@ -595,7 +647,7 @@ test.describe("Work: depth scene slideshow", () => {
     await page.goto("/work");
     const s = scene(page);
     await s.caption.scrollIntoViewIfNeeded();
-    await expect(s.region.locator(".ds-dot")).toHaveCount(8);
+    await expect(s.region.locator(".ds-dot")).toHaveCount(9);
     await s.dot("Freeboard").click();
     await expect(s.shots.nth(0)).toHaveAttribute("src", /freeboard-desktop/);
     await expect(s.shots.nth(1)).toHaveAttribute("src", /freeboard-mobile/);
@@ -631,6 +683,19 @@ test.describe("Work: depth scene slideshow", () => {
     await expect(s.caption).toHaveAttribute("href", "/work/on-foot");
   });
 
+  test("includes Last One In, right after On Foot", async ({ page }) => {
+    await page.goto("/work");
+    const s = scene(page);
+    await s.caption.scrollIntoViewIfNeeded();
+    await expect(s.region.locator(".ds-dot").nth(8)).toHaveAttribute("aria-label", "Show Last One In");
+    await s.dot("Last One In").click();
+    await expect(s.shots.nth(0)).toHaveAttribute("src", /last-one-in-desktop/);
+    await expect(s.shots.nth(1)).toHaveAttribute("src", /last-one-in-mobile/);
+    await expect(s.shots.nth(1)).toHaveAttribute("alt", "Last One In website on a phone");
+    await expect(s.caption).toHaveText(/Last One In\s*Home services/i);
+    await expect(s.caption).toHaveAttribute("href", "/work/last-one-in");
+  });
+
   test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
     test("nothing advances by itself", async ({ page }) => {
@@ -658,7 +723,7 @@ test.describe("Work: Palmgate page strip", () => {
   });
 
   test("other demos keep the strip placeholder", async ({ page }) => {
-    await page.goto("/work/demo-09");
+    await page.goto("/work/demo-10");
     await expect(page.locator(".pg-strip")).toHaveCount(0);
     await expect(page.getByText("[YOUR PRICE]")).toBeVisible();
     await expect(page.getByText("Next website")).toBeVisible();
