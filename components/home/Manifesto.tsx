@@ -39,7 +39,8 @@ export function Manifesto() {
   }, []);
 
   return (
-    <section ref={root} className="flex flex-col gap-10 bg-canvas px-gutter py-section text-deep">
+    // Bottom padding is one normal section break (clamp(72px, 8vw, 120px)): "Sound familiar?" follows with no top padding.
+    <section ref={root} className="flex flex-col gap-10 bg-canvas px-gutter pt-section pb-[clamp(72px,8vw,120px)] text-deep">
       <span className="mono text-indigo-600" data-reveal="">
         The problem
       </span>

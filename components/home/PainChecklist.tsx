@@ -21,17 +21,37 @@ const FIXES = [
   { key: "ana", label: "Analytics & optimisation" },
 ];
 
-/** "Sound familiar?": tick what applies, the matching services light up. */
+const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
+
+/**
+ * "Sound familiar?" as a board (spec: checklist-options-preview.html, option B; logged in docs/DESIGN-CHANGES.md):
+ * header row, six ticks in a 3-column grid, then a full-width Ink board with the headline and the five services as
+ * tiles. A tile lights when any ticked pain maps to it, and says how many ticks it fixes.
+ */
 export function PainChecklist() {
   const [on, setOn] = useState<boolean[]>(() => PAINS.map(() => false));
   const n = on.filter(Boolean).length;
-  const need = new Set(PAINS.flatMap((p, i) => (on[i] ? p.fixes : [])));
+  const hits = (key: string) => PAINS.filter((p, i) => on[i] && p.fixes.includes(key)).length;
   const head =
     n === 0 ? "Tick a few to see where we’d start." : n < 3 ? "Here’s where we’d start." : "You need the whole engine, not a patch.";
 
   return (
-    <div className="pn-grid">
-      <div className="pn-list">
+    <>
+      <div className="pn-head">
+        <div>
+          <span className="mono text-indigo" data-reveal="">
+            Sound familiar?
+          </span>
+          <h2 className="disp pn-title" data-reveal="" style={d(100)}>
+            Tick what sounds like your business.
+          </h2>
+        </div>
+        <p className="pn-lede" data-reveal="" style={d(200)}>
+          We’ll show you where we’d start. No email needed.
+        </p>
+      </div>
+
+      <div className="pn-ticks">
         {PAINS.map((p, i) => (
           <button
             key={p.label}
@@ -39,7 +59,7 @@ export function PainChecklist() {
             className="pn"
             aria-pressed={on[i]}
             data-reveal=""
-            style={{ ["--d" as string]: `${i * 60}ms` }}
+            style={d(i * 60)}
             onClick={() => {
               setOn((s) => s.map((v, j) => (j === i ? !v : v)));
               tick();
@@ -54,21 +74,30 @@ export function PainChecklist() {
           </button>
         ))}
       </div>
-      <aside className="pn-out" data-reveal="" style={{ ["--d" as string]: "150ms" }} aria-live="polite">
-        <span className="mono text-teal">{n ? `${n} ticked` : "Nothing ticked yet"}</span>
-        <p className="disp m-0 text-[clamp(26px,2.4vw,34px)] leading-[1.1] font-semibold tracking-[-.025em]">{head}</p>
-        <div>
-          {FIXES.map((f) => (
-            <div key={f.key} className={`pn-fix${need.has(f.key) ? " on" : ""}`}>
-              <span>{f.label}</span>
-              <em>Fixes this</em>
-            </div>
-          ))}
+
+      <div className="pn-board" data-reveal="" style={d(150)} aria-live="polite">
+        <div className="pn-say">
+          <span className="mono text-teal">{n ? `${n} ticked` : "Nothing ticked yet"}</span>
+          <p className="disp">{head}</p>
+          <Btn href={routes.contact} arrow className="pn-cta">
+            Talk it through with us
+          </Btn>
         </div>
-        <Btn href={routes.contact} arrow className="self-start">
-          Talk it through with us
-        </Btn>
-      </aside>
-    </div>
+        <div className="pn-tiles">
+          {FIXES.map((f, k) => {
+            const h = hits(f.key);
+            return (
+              <div key={f.key} className={`pn-tile${h ? " on" : ""}`} data-fix={f.key}>
+                <span className="mono pn-n">{String(k + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3 className="disp">{f.label}</h3>
+                  <div className="pn-why">{h ? (h === 1 ? "Fixes 1 tick" : `Fixes ${h} ticks`) : ""}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </>
   );
 }

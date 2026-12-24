@@ -117,8 +117,8 @@ export default function Home() {
         <Manifesto />
 
         {/* SOUND FAMILIAR? */}
-        <section className="flex flex-col gap-14 bg-canvas px-gutter py-section text-deep">
-          <Intro tone="light" eyebrow="Sound familiar?" title="Tick what sounds like your business." line="We’ll show you where we’d start. No email needed." />
+        {/* No top padding: the Manifesto's bottom padding is the one section break between them. */}
+        <section className="bg-canvas px-gutter pb-section text-deep">
           <PainChecklist />
         </section>
 
