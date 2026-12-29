@@ -46,7 +46,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["15"] as const).map(
+const placeholders = (["16"] as const).map(
   (n) =>
     ({
       n,
@@ -907,6 +907,68 @@ export const DEMOS: Demo[] = [
       "Separate pages for the roofs, for after a storm and for the crew, plus local SEO basics, so people searching in your area can find you.",
       "After a storm, one page is ready for a Google or Meta ad: what to do tonight, what to look for in the morning, and your number. We connect tracking at launch.",
       "Visitors get an honest answer first, then the right next step: call now, book a check, or go back to bed.",
+      "Every request can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "handover",
+    added: "2026-12-29",
+    n: "15",
+    type: "Business website",
+    niche: "business-brokers",
+    name: "Handover",
+    oneLine: "A warm, simple broker site with two clear ways in: find out what your business is worth, or see what’s for sale.",
+    bestFor: "Business brokers who want owners and buyers to pick up the phone",
+    liveUrl: "https://business-broker-handover.vercel.app",
+    host: "business-broker-handover.vercel.app",
+    screenshot: "/images/work/handover-full.jpg",
+    desktopShot: "/images/work/handover-desktop.jpg",
+    mobileShot: "/images/work/handover-mobile.jpg",
+    concept: true,
+    // Captured with scripts/capture-demo.mjs --demo=handover (the "Make it yours" demo button and panel are hidden in the shots).
+    // "Businesses for sale" is a section of Buying, and "Price and profit" one of the garden center's page, shot where they sit.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/handover/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/handover/pages/home-mobile.jpg", device: "mobile" },
+      { label: "Selling", path: "/selling", shot: "/images/work/handover/pages/selling.jpg" },
+      { label: "Buying", path: "/buying", shot: "/images/work/handover/pages/buying.jpg" },
+      { label: "Businesses for sale", path: "/buying#listings", shot: "/images/work/handover/pages/listings.jpg" },
+      { label: "A business for sale", path: "/buying/garden-center-bonita-springs", shot: "/images/work/handover/pages/business.jpg" },
+      { label: "Price and profit", path: "/buying/garden-center-bonita-springs", shot: "/images/work/handover/pages/numbers.jpg" },
+      { label: "About", path: "/about", shot: "/images/work/handover/pages/about.jpg" },
+      { label: "Contact", path: "/contact", shot: "/images/work/handover/pages/contact.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: company details, listings, photos and wording edited in one place"],
+      ["Listings", "A page for every business for sale, with price, profit, sales and what’s included. Buyers filter by type and price"],
+      ["Lead capture", "One short form that asks sellers and buyers different questions. Optional email alerts (Resend)"],
+      ["On phones", "“Call us” and “Free valuation” stay at the bottom of the screen on every page"],
+      ["Colors", "Four ready color sets, changed with one word"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 29, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // home performance 100 in all three; accessibility 100, 29 of 29 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 29/29"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Separate pages for selling, buying and every business for sale, plus local SEO basics, so owners and buyers in your area can find you.",
+      "The selling page and each listing give a Google or Meta ad a relevant place to land. We connect tracking at launch.",
+      "Every page leads to a phone call or one short form, and the form tells you which listing a buyer is asking about.",
       "Every request can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [

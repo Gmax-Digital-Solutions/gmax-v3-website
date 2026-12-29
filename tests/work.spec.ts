@@ -15,12 +15,12 @@ const at = (page: Page, day: string) => page.clock.install({ time: new Date(`${d
 
 test.describe("Work: billboard", () => {
   test("picks the 3 newest websites with a live site; a new entry takes the first slot", () => {
-    expect(billboardSites().map((d) => d.slug)).toEqual(["heavy-sleeper", "window-seat", "elbow-room"]);
+    expect(billboardSites().map((d) => d.slug)).toEqual(["handover", "heavy-sleeper", "window-seat"]);
     const extra: Demo[] = [
-      { slug: "x15", n: "15", type: "Business website", niche: "med-spas", name: "X", liveUrl: "https://x.test", desktopShot: "/x.jpg" },
-      { slug: "x16", n: "16", type: "Business website", niche: "med-spas", name: "No live site", desktopShot: "/y.jpg" },
+      { slug: "x16", n: "16", type: "Business website", niche: "med-spas", name: "X", liveUrl: "https://x.test", desktopShot: "/x.jpg" },
+      { slug: "x17", n: "17", type: "Business website", niche: "med-spas", name: "No live site", desktopShot: "/y.jpg" },
     ];
-    expect(billboardSites([...DEMOS, ...extra]).map((d) => d.slug)).toEqual(["x15", "heavy-sleeper", "window-seat"]);
+    expect(billboardSites([...DEMOS, ...extra]).map((d) => d.slug)).toEqual(["x16", "handover", "heavy-sleeper"]);
   });
 
   test("shows the newest site over its own shot, with its info row and buttons", async ({ page }) => {
@@ -28,18 +28,18 @@ test.describe("Work: billboard", () => {
     await page.goto("/work");
     const b = bb(page);
     await expect(b.root.locator(".ws-feat")).toHaveCount(3);
-    await expect(b.on).toHaveAttribute("aria-label", "1 of 3: Heavy Sleeper");
-    await expect(b.on.getByRole("heading", { name: "Heavy Sleeper" })).toBeVisible();
-    await expect(b.on.locator(".ws-tag")).toHaveText("GMAX premium website · Home services");
-    await expect(b.on.locator(".ws-meta")).toHaveText(/New\s*Live now\s*Ready to make yours\s*Sample brand\s*14 of 14/);
-    await expect(b.on.getByRole("img", { name: "The Heavy Sleeper homepage" })).toHaveAttribute("src", /heavy-sleeper-desktop/);
+    await expect(b.on).toHaveAttribute("aria-label", "1 of 3: Handover");
+    await expect(b.on.getByRole("heading", { name: "Handover" })).toBeVisible();
+    await expect(b.on.locator(".ws-tag")).toHaveText("GMAX premium website · Business brokers");
+    await expect(b.on.locator(".ws-meta")).toHaveText(/New\s*Live now\s*Ready to make yours\s*Sample brand\s*15 of 15/);
+    await expect(b.on.getByRole("img", { name: "The Handover homepage" })).toHaveAttribute("src", /handover-desktop/);
     const live = b.on.getByRole("link", { name: "Visit the live site" });
-    await expect(live).toHaveAttribute("href", "https://home-services-heavy-sleeper.vercel.app");
+    await expect(live).toHaveAttribute("href", "https://business-broker-handover.vercel.app");
     await expect(live).toHaveAttribute("target", "_blank");
-    await expect(b.on.getByRole("link", { name: "More info" })).toHaveAttribute("href", "/work/heavy-sleeper");
+    await expect(b.on.getByRole("link", { name: "More info" })).toHaveAttribute("href", "/work/handover");
     // The other two slides are out of the tab order and the accessibility tree.
     await expect(b.root.locator(".ws-feat[inert]")).toHaveCount(2);
-    if (test.info().project.name === "desktop") await expect(b.on.locator(".ws-host")).toHaveText("home-services-heavy-sleeper.vercel.app");
+    if (test.info().project.name === "desktop") await expect(b.on.locator(".ws-host")).toHaveText("business-broker-handover.vercel.app");
     else await expect(b.on.locator(".ws-host")).toBeHidden();
   });
 
@@ -47,11 +47,11 @@ test.describe("Work: billboard", () => {
     await at(page, "2026-12-29");
     await page.goto("/work");
     const b = bb(page);
-    await expect(b.on).toHaveAttribute("aria-label", /Heavy Sleeper/);
+    await expect(b.on).toHaveAttribute("aria-label", /Handover/);
     await page.clock.runFor(8100);
-    await expect(b.on).toHaveAttribute("aria-label", "2 of 3: Window Seat");
+    await expect(b.on).toHaveAttribute("aria-label", "2 of 3: Heavy Sleeper");
     await b.pips.nth(2).click();
-    await expect(b.on).toHaveAttribute("aria-label", "3 of 3: Elbow Room");
+    await expect(b.on).toHaveAttribute("aria-label", "3 of 3: Window Seat");
     await expect(b.pips.nth(2)).toHaveAttribute("aria-current", "true");
   });
 
@@ -62,12 +62,12 @@ test.describe("Work: billboard", () => {
     const b = bb(page);
     await b.on.locator(".ws-title").hover();
     await page.clock.runFor(20000);
-    await expect(b.on).toHaveAttribute("aria-label", /Heavy Sleeper/);
+    await expect(b.on).toHaveAttribute("aria-label", /Handover/);
     await page.keyboard.press("ArrowRight");
+    await expect(b.on).toHaveAttribute("aria-label", /Heavy Sleeper/);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
     await expect(b.on).toHaveAttribute("aria-label", /Window Seat/);
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("ArrowLeft");
-    await expect(b.on).toHaveAttribute("aria-label", /Elbow Room/);
   });
 
   test("pauses while keyboard focus is inside", async ({ page }) => {
@@ -80,7 +80,7 @@ test.describe("Work: billboard", () => {
     await page.keyboard.press("Tab");
     await page.mouse.move(0, 0);
     await page.clock.runFor(20000);
-    await expect(b.on).toHaveAttribute("aria-label", /Heavy Sleeper/);
+    await expect(b.on).toHaveAttribute("aria-label", /Handover/);
   });
 
   test("swipe changes the site", async ({ page }) => {
@@ -97,9 +97,9 @@ test.describe("Work: billboard", () => {
         [from, to],
       );
     await swipe(300, 100);
-    await expect(b.on).toHaveAttribute("aria-label", /Window Seat/);
-    await swipe(100, 300);
     await expect(b.on).toHaveAttribute("aria-label", /Heavy Sleeper/);
+    await swipe(100, 300);
+    await expect(b.on).toHaveAttribute("aria-label", /Handover/);
   });
 
   test.describe("with reduced motion", () => {
@@ -109,10 +109,10 @@ test.describe("Work: billboard", () => {
       await page.goto("/work");
       const b = bb(page);
       await page.clock.runFor(30000);
-      await expect(b.on).toHaveAttribute("aria-label", /Heavy Sleeper/);
+      await expect(b.on).toHaveAttribute("aria-label", /Handover/);
       await expect(b.on.locator(".ws-art")).toHaveCSS("transform", "none");
       await b.pips.nth(1).click();
-      await expect(b.on).toHaveAttribute("aria-label", /Window Seat/);
+      await expect(b.on).toHaveAttribute("aria-label", /Heavy Sleeper/);
     });
   });
 });
@@ -132,12 +132,12 @@ test.describe("Work: intro and rows", () => {
     await page.goto("/work");
     const row = (id: string) => page.locator(`#row-${id}`);
     const expected: [string, string, string[]][] = [
-      ["new", "New on GMAX14 sites", ["heavy-sleeper", "window-seat", "elbow-room", "any-light", "brown-paper", "last-one-in", "on-foot", "stay-put", "occasion", "seventy-four", "freeboard", "chalkline", "breezeway", "palmgate"]],
+      ["new", "New on GMAX15 sites", ["handover", "heavy-sleeper", "window-seat", "elbow-room", "any-light", "brown-paper", "last-one-in", "on-foot", "stay-put", "occasion", "seventy-four", "freeboard", "chalkline", "breezeway", "palmgate"]],
       ["med-spas", "Med spas3 sites", ["any-light", "occasion", "breezeway"]],
       ["real-estate", "Real estate3 sites", ["window-seat", "on-foot", "freeboard"]],
       ["builders", "Builders & remodelers3 sites", ["elbow-room", "stay-put", "chalkline"]],
       ["home-services", "Home services3 sites", ["heavy-sleeper", "last-one-in", "seventy-four"]],
-      ["business-brokers", "Business brokers2 sites", ["brown-paper", "palmgate"]],
+      ["business-brokers", "Business brokers3 sites", ["handover", "brown-paper", "palmgate"]],
     ];
     await expect(page.locator(".ws-row")).toHaveCount(expected.length);
     for (const [id, heading, slugs] of expected) {
@@ -145,8 +145,8 @@ test.describe("Work: intro and rows", () => {
       await expect(row(id).locator(".ws-card-link")).toHaveCount(slugs.length);
       for (const [k, slug] of slugs.entries()) await expect(row(id).locator(".ws-card-link").nth(k)).toHaveAttribute("href", `/work/${slug}`);
     }
-    await expect(row("new").locator(".ws-card").first().locator(".ws-num")).toHaveText("14");
-    await expect(row("new").getByRole("link", { name: "Heavy Sleeper", exact: true })).toBeVisible();
+    await expect(row("new").locator(".ws-card").first().locator(".ws-num")).toHaveText("15");
+    await expect(row("new").getByRole("link", { name: "Handover", exact: true })).toBeVisible();
     // Niche rows use bigger cards (above 600px; phones show one 86% card per row everywhere).
     if (test.info().project.name !== "desktop") return;
     const small = (await row("new").locator(".ws-card").first().boundingBox())!.width;
@@ -183,8 +183,8 @@ test.describe("Work: intro and rows", () => {
     await card.hover();
     await expect(card.locator(".ws-pop")).toHaveCSS("opacity", "1");
     await expect.poll(async () => (await card.boundingBox())!.width).toBeGreaterThan(before * 1.1);
-    await expect(card.getByRole("link", { name: "Visit the Window Seat live site" })).toHaveAttribute("href", "https://real-estate-window-seat.vercel.app");
-    await expect(card.locator(".ws-pop p")).toContainText("A real estate site that hands visitors a marker");
+    await expect(card.getByRole("link", { name: "Visit the Heavy Sleeper live site" })).toHaveAttribute("href", "https://home-services-heavy-sleeper.vercel.app");
+    await expect(card.locator(".ws-pop p")).toContainText("A roofing site you choose by ear");
   });
 
   test("cards are reachable by keyboard, with the panel and a Teal ring", async ({ page }) => {
@@ -198,7 +198,7 @@ test.describe("Work: intro and rows", () => {
     await expect(link).toHaveCSS("outline-color", "rgb(46, 216, 195)");
     await expect(page.locator("#row-new .ws-card").first().locator(".ws-pop")).toHaveCSS("opacity", "1");
     await page.keyboard.press("Tab");
-    await expect(page.locator("#row-new").getByRole("link", { name: "Visit the Heavy Sleeper live site" })).toBeFocused();
+    await expect(page.locator("#row-new").getByRole("link", { name: "Visit the Handover live site" })).toBeFocused();
   });
 
   test("no sideways page scroll; rows scroll sideways with snap points", async ({ page }) => {
@@ -215,7 +215,7 @@ test.describe("Work: niche row card widths", () => {
   const rowOf = async (page: Page, n: number) => {
     await page.goto("/work", { waitUntil: "networkidle" });
     // Hydrated first, so React doesn't replace the cloned cards.
-    await expect(page.locator("#row-new .ws-card")).toHaveCount(14);
+    await expect(page.locator("#row-new .ws-card")).toHaveCount(15);
     const row = page.locator("#row-business-brokers");
     await row.evaluate((el, [count, vars]) => {
       const track = el.querySelector(".ws-track")!;
@@ -255,17 +255,17 @@ test.describe("Work: niche row card widths", () => {
   test("real rows: three sites are three equal cards, ending at the right gutter", async ({ page }) => {
     test.skip(test.info().project.name !== "desktop", "desktop layout");
     await page.goto("/work");
-    for (const niche of ["med-spas", "real-estate", "builders", "home-services"]) {
+    for (const niche of ["med-spas", "real-estate", "builders", "home-services", "business-brokers"]) {
       const m = await measure(page.locator(`#row-${niche}`));
       expect(m.w).toBeCloseTo((m.content - 2 * m.gap) / 3, 0);
       expect(m.scrolls).toBe(false);
     }
   });
 
-  test("real rows: two sites are two half-width cards, ending at the right gutter", async ({ page }) => {
+  // Every niche has three sites now, so the two-site layout is checked on a row cut to two.
+  test("two sites are two half-width cards, ending at the right gutter", async ({ page }) => {
     test.skip(test.info().project.name !== "desktop", "desktop layout");
-    await page.goto("/work");
-    const row = page.locator("#row-business-brokers");
+    const row = await rowOf(page, 2);
     const m = await measure(row);
     expect(m.w).toBeCloseTo((m.content - m.gap) / 2, 0);
     const gutter = await row.locator(".ws-track").evaluate((t) => parseFloat(getComputedStyle(t).paddingLeft));
@@ -277,8 +277,7 @@ test.describe("Work: niche row card widths", () => {
 
   test("wide cards grow less on hover (2 sites: 1.04)", async ({ page }) => {
     test.skip(test.info().project.name !== "desktop", "hover needs a fine pointer");
-    await page.goto("/work");
-    const card = page.locator("#row-business-brokers .ws-card").last();
+    const card = (await rowOf(page, 2)).locator(".ws-card").last();
     await card.scrollIntoViewIfNeeded();
     const before = (await card.boundingBox())!;
     await card.hover();
@@ -299,8 +298,8 @@ test.describe("Work: New badges", () => {
   });
 
   for (const [day, count, billboardNew] of [
-    ["2026-12-29", 14, true],
-    ["2027-01-01", 13, true],
+    ["2026-12-29", 15, true],
+    ["2027-01-01", 14, true],
     ["2027-01-20", 0, false],
   ] as const) {
     test(`on ${day}: ${count} New badges in New on GMAX`, async ({ page }) => {
@@ -852,8 +851,8 @@ test.describe("Work: Heavy Sleeper demo", () => {
     await expect(page.getByText(/^A storm dial that runs the rain/)).toBeVisible();
     await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 24/24")).toBeVisible();
     await expect(page.getByText("Request a quote")).toBeVisible();
-    // demo-15 is still a placeholder, so there is no "Next website" link
-    await expect(page.getByText("Next website")).toHaveCount(0);
+    // The next one (Handover) is real, so the "Next website" link shows and goes to it
+    await expect(page.getByRole("link", { name: /Next website/ })).toHaveAttribute("href", "/work/handover");
     await expect(page.locator("main")).not.toContainText("[");
   });
 
@@ -865,6 +864,45 @@ test.describe("Work: Heavy Sleeper demo", () => {
     await expect(strip.locator(".pg-phone")).toHaveCount(1);
     await expect(strip.locator(".pg-url").first()).toHaveText("home-services-heavy-sleeper.vercel.app");
     await expect(strip.getByRole("img", { name: "Heavy Sleeper: After a storm page" })).toHaveCount(1);
+  });
+});
+
+test.describe("Work: Handover demo", () => {
+  test("detail page embeds the live site and resizes it", async ({ page }) => {
+    await page.goto("/work/handover");
+    await expect(page).toHaveTitle(/Handover · Premium website/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Handover");
+    await expect(page.getByText("Sample brand", { exact: true })).toBeVisible();
+
+    const frame = page.locator('iframe[title="Handover live website"]');
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame).toHaveAttribute("src", "https://business-broker-handover.vercel.app");
+    await expect(frame).not.toHaveAttribute("sandbox", /.*/);
+
+    const open = page.getByRole("link", { name: "Open ↗" });
+    await expect(open).toHaveAttribute("href", "https://business-broker-handover.vercel.app");
+    await expect(open).toHaveAttribute("target", "_blank");
+    await expect(open).toHaveAttribute("rel", "noopener");
+
+    await page.getByRole("button", { name: "Mobile" }).click();
+    await expect.poll(async () => (await frame.boundingBox())?.width).toBeLessThanOrEqual(400);
+
+    await expect(page.getByText(/^A page for every business for sale/)).toBeVisible();
+    await expect(page.getByText("WCAG 2.2 AA checks passed in Lighthouse: 29/29")).toBeVisible();
+    await expect(page.getByText("Request a quote")).toBeVisible();
+    // demo-16 is still a placeholder, so there is no "Next website" link
+    await expect(page.getByText("Next website")).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("[");
+  });
+
+  test("page strip shows every captured page in order, with real addresses", async ({ page }) => {
+    await page.goto("/work/handover");
+    const strip = page.locator(".pg-strip");
+    await strip.scrollIntoViewIfNeeded();
+    await expect(strip.locator("figure")).toHaveCount(9);
+    await expect(strip.locator(".pg-phone")).toHaveCount(1);
+    await expect(strip.locator(".pg-url").first()).toHaveText("business-broker-handover.vercel.app");
+    await expect(strip.getByRole("img", { name: "Handover: Businesses for sale page" })).toHaveCount(1);
   });
 });
 
@@ -913,7 +951,7 @@ test.describe("Work: depth scene slideshow", () => {
     await page.goto("/work");
     const s = scene(page);
     await s.caption.scrollIntoViewIfNeeded();
-    await expect(s.region.locator(".ds-dot")).toHaveCount(14);
+    await expect(s.region.locator(".ds-dot")).toHaveCount(15);
     await s.dot("Freeboard").click();
     await expect(s.shots.nth(0)).toHaveAttribute("src", /freeboard-desktop/);
     await expect(s.shots.nth(1)).toHaveAttribute("src", /freeboard-mobile/);
@@ -1027,6 +1065,19 @@ test.describe("Work: depth scene slideshow", () => {
     await expect(s.caption).toHaveAttribute("href", "/work/heavy-sleeper");
   });
 
+  test("includes Handover, right after Heavy Sleeper", async ({ page }) => {
+    await page.goto("/work");
+    const s = scene(page);
+    await s.caption.scrollIntoViewIfNeeded();
+    await expect(s.region.locator(".ds-dot").nth(14)).toHaveAttribute("aria-label", "Show Handover");
+    await s.dot("Handover").click();
+    await expect(s.shots.nth(0)).toHaveAttribute("src", /handover-desktop/);
+    await expect(s.shots.nth(1)).toHaveAttribute("src", /handover-mobile/);
+    await expect(s.shots.nth(1)).toHaveAttribute("alt", "Handover website on a phone");
+    await expect(s.caption).toHaveText(/Handover\s*Business brokers/i);
+    await expect(s.caption).toHaveAttribute("href", "/work/handover");
+  });
+
   test.describe("with reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
     test("nothing advances by itself", async ({ page }) => {
@@ -1054,7 +1105,7 @@ test.describe("Work: Palmgate page strip", () => {
   });
 
   test("other demos keep the strip placeholder", async ({ page }) => {
-    await page.goto("/work/demo-15");
+    await page.goto("/work/demo-16");
     await expect(page.locator(".pg-strip")).toHaveCount(0);
     await expect(page.getByText("[YOUR PRICE]")).toBeVisible();
     await expect(page.getByText("Next website")).toBeVisible();
@@ -1066,7 +1117,7 @@ test.describe("Brand language: ready-made websites, never demos", () => {
   // Visitor-facing copy only: page text, headings, buttons, labels, alt text, titles and meta descriptions.
   // Links (hrefs), slugs and code names are free to keep "demo".
   const BANNED = /\bdemos?\b|concept|fictional|made[- ]up|not a client/i;
-  for (const path of ["/", "/work", "/work/palmgate", "/work/last-one-in", "/work/brown-paper", "/work/any-light", "/work/elbow-room", "/work/window-seat", "/work/heavy-sleeper", "/services", "/services/web-design", "/about", "/contact", "/terms", "/privacy"]) {
+  for (const path of ["/", "/work", "/work/palmgate", "/work/last-one-in", "/work/brown-paper", "/work/any-light", "/work/elbow-room", "/work/window-seat", "/work/heavy-sleeper", "/work/handover", "/services", "/services/web-design", "/about", "/contact", "/terms", "/privacy"]) {
     test(`${path} has no demo/concept wording`, async ({ page }) => {
       await page.goto(path);
       const copy = await page.evaluate(() => {

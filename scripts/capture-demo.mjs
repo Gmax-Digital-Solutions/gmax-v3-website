@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper|any-light|elbow-room|window-seat|heavy-sleeper] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper|any-light|elbow-room|window-seat|heavy-sleeper|handover] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -297,6 +297,24 @@ const DEMOS = {
     // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
     hide: `
       body > [data-demo-banner] { display: none !important; }
+    `,
+  },
+  handover: {
+    base: "https://business-broker-handover.vercel.app",
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      { name: "selling", path: "/selling" },
+      { name: "buying", path: "/buying" },
+      // Sections, shot where they sit.
+      { name: "listings", path: "/buying", anchor: "#listings" },
+      { name: "business", path: "/buying/garden-center-bonita-springs" },
+      { name: "numbers", path: "/buying/garden-center-bonita-springs", anchor: ".detail", above: 110 },
+      { name: "about", path: "/about" },
+      { name: "contact", path: "/contact" },
+    ],
+    // The demo panel, and the line on Contact that waits for a real street address.
+    hide: `
+      body > [data-demo-banner], main .contact dl > div:nth-child(3) { display: none !important; }
     `,
   },
 };

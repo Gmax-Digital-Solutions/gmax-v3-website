@@ -16,7 +16,9 @@
 .ws-art img { object-fit: cover; object-position: left top; }
 .ws-feat.is-on .ws-art { transform: scale(1); }
 .ws-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #090a13 0%, rgba(9, 10, 19, .9) 24%, rgba(9, 10, 19, .5) 46%, rgba(9, 10, 19, 0) 70%), linear-gradient(0deg, #090a13 0%, #090a13 12%, rgba(9, 10, 19, 0) 46%); }
-.ws-copy { position: absolute; left: var(--gutter); bottom: 200px; width: min(640px, 46%); }
+.ws-copy { position: absolute; left: var(--gutter); bottom: 200px; width: min(640px, 46%); isolation: isolate; }
+/* a soft shadow that travels with the text, so it stays readable over pale screenshots at any width (WCAG AA) */
+.ws-copy::before { content: ""; position: absolute; z-index: -1; inset: -14px -24px 0 -60px; background: rgba(9, 10, 19, .7); filter: blur(28px); pointer-events: none; }
 .ws-tag { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font: 500 13px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #b0beff; }
 .ws-g { width: 22px; height: 22px; flex: none; }
 .ws-title { margin: 0 0 18px; font: 700 clamp(56px, 7.6vw, 124px)/.9 var(--font-display); letter-spacing: -.05em; color: #f8f9ff; }
@@ -132,6 +134,7 @@
   .ws-art img { object-position: 62% top; }
   .ws-shade { background: linear-gradient(0deg, #090a13 0%, rgba(9, 10, 19, .92) 26%, rgba(9, 10, 19, .55) 52%, rgba(9, 10, 19, .1) 72%, rgba(9, 10, 19, .55) 100%); }
   .ws-copy { left: var(--gutter); right: var(--gutter); width: auto; bottom: 118px; }
+  .ws-copy::before { inset: -34px -60px 0; background: rgba(9, 10, 19, .78); }
   .ws-title { font-size: clamp(44px, 13vw, 64px); }
   .ws-title.is-long { font-size: clamp(38px, 10vw, 56px); }
   .ws-desc { margin-bottom: 20px; font-size: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
