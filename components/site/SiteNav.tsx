@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { routes, type NavKey } from "@/lib/links";
+import { isLinkShown, routes, type NavKey } from "@/lib/links";
 import { Logo } from "@/components/site/Logo";
 import { Btn } from "./Btn";
 import { MenuButton } from "./MenuButton";
@@ -47,7 +47,7 @@ export function SiteNav({ current, delay = 0, style, cta = "teal", ornament = fa
         )}
       </Link>
       <div className="gx-nav-links flex flex-wrap gap-8">
-        {LINKS.map((l) => (
+        {LINKS.filter(isLinkShown).map((l) => (
           <Link key={l.key} className="navlink" href={l.href} aria-current={l.key === current ? "page" : undefined}>
             {l.label}
           </Link>

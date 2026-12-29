@@ -11,6 +11,7 @@ Snapshot of the design canvas, exported for development. Source files live in `d
 3. ~~Editable content~~ **Confirmed:** MDX files in the repo for Work demos and Case studies; move to a headless CMS only if non-developers need to edit.
 4. **Form destinations.** Plan: server actions → HubSpot (free tier) + Resend follow-up email + Turnstile. Still to set up: the HubSpot account and the follow-up email wording.
 5. **Primary call to action.** Free site preview vs "Book a call". Ship the free site preview as primary, then test.
+6. **Case studies are hidden until real client results exist** (Dec 29, 2026). No nav, footer, quick nav or mobile menu links (the mobile menu has 5), and `/case-studies` returns 404. Turn it back on with the first real client story: `SHOW_CASE_STUDIES` in `lib/links.ts`.
 
 ## Facts to confirm (slots in the design)
 

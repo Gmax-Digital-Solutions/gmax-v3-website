@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { routes } from "@/lib/links";
+import { isLinkShown, routes } from "@/lib/links";
 import { Logo } from "@/components/site/Logo";
 import { socialLinks } from "@/lib/socials";
 import { isMuted, setMuted, subscribeSound, tick } from "@/lib/sound";
@@ -14,7 +14,7 @@ const SITE = [
   { href: routes.services, label: "Services" },
   { href: routes.process, label: "Process" },
   { href: routes.about, label: "About" },
-];
+].filter(isLinkShown);
 const CONNECT = [{ href: routes.contact, label: "Contact" }, ...socialLinks()];
 
 function FootLink({ href, label, placeholder = false }: { href: string; label: string; placeholder?: boolean }) {

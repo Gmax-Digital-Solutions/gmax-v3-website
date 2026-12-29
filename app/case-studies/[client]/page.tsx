@@ -11,7 +11,7 @@ import { ImDrift } from "@/components/immersive/ImDrift";
 import { HeroVisual } from "@/components/services/DetailParts";
 import { BeforeAfter, Quote, Results, StoryArticle } from "@/components/case-studies/CaseParts";
 import { CASE_STUDIES, caseHref } from "@/lib/case-studies";
-import { routes } from "@/lib/links";
+import { routes, SHOW_CASE_STUDIES } from "@/lib/links";
 import "@/components/services/detail.css";
 import "@/components/case-studies/case-studies.css";
 
@@ -19,12 +19,14 @@ type Params = { params: Promise<{ client: string }> };
 
 export const dynamicParams = false;
 export function generateStaticParams() {
+  if (!SHOW_CASE_STUDIES) return [];
   return CASE_STUDIES.map((c) => ({ client: c.slug }));
 }
 
 const find = (slug: string) => CASE_STUDIES.findIndex((c) => c.slug === slug);
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  if (!SHOW_CASE_STUDIES) return { title: "Page not found" };
   const i = find((await params).client);
   if (i < 0) return {};
   const c = CASE_STUDIES[i];
@@ -64,6 +66,7 @@ const DRIFT = [
 ];
 
 export default async function CaseStudy({ params }: Params) {
+  if (!SHOW_CASE_STUDIES) notFound();
   const i = find((await params).client);
   if (i < 0) notFound();
   const c = CASE_STUDIES[i];

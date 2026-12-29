@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Arrow } from "@/components/site/Arrow";
 import { Btn } from "@/components/site/Btn";
 import { MaskedHeadline } from "@/components/site/MaskedHeadline";
@@ -10,13 +11,15 @@ import { ImIris } from "@/components/immersive/ImIris";
 import { ImPh } from "@/components/immersive/ImPh";
 import { FeaturedCard, StoryLine } from "@/components/case-studies/CaseParts";
 import { CASE_STUDIES, caseHref } from "@/lib/case-studies";
-import { routes } from "@/lib/links";
+import { routes, SHOW_CASE_STUDIES } from "@/lib/links";
 import "@/components/case-studies/case-studies.css";
 
-export const metadata: Metadata = {
-  title: "Case studies",
-  description: "The full story of the websites and campaigns we build for our clients: where they started, what we did, and what changed.",
-};
+export const metadata: Metadata = SHOW_CASE_STUDIES
+  ? {
+      title: "Case studies",
+      description: "The full story of the websites and campaigns we build for our clients: where they started, what we did, and what changed.",
+    }
+  : { title: "Page not found" };
 
 const d = (ms: number) => ({ ["--d" as string]: `${ms}ms` });
 const h2 = "disp text-[clamp(40px,4.6vw,68px)] leading-[.98] font-semibold tracking-[-.035em]";
@@ -28,6 +31,7 @@ const STEPS = [
 ];
 
 export default function CaseStudies() {
+  if (!SHOW_CASE_STUDIES) notFound();
   const featured = CASE_STUDIES.find((c) => c.featured) ?? CASE_STUDIES[0];
   const more = CASE_STUDIES.filter((c) => c !== featured);
 

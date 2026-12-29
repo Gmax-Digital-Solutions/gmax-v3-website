@@ -3,10 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { routes } from "@/lib/links";
+import { isLinkShown, routes } from "@/lib/links";
 import { Logo } from "@/components/site/Logo";
 import { Arrow } from "./Arrow";
 import { MenuButton } from "./MenuButton";
+
+const LINKS = [
+  { href: routes.work, label: "Work" },
+  { href: routes.caseStudies, label: "Case studies" },
+  { href: routes.services, label: "Services" },
+  { href: routes.about, label: "About" },
+  { href: routes.contact, label: "Contact" },
+].filter(isLinkShown);
 
 /**
  * Mini nav: shows after the first screen when scrolling up (or at the very end), with a reading-progress line.
@@ -66,11 +74,11 @@ export function QuickNav() {
         <Logo variant="icon" className="gx-logo" />
       </Link>
       <div className="gx-mn-links">
-        <Link href={routes.work}>Work</Link>
-        <Link href={routes.caseStudies}>Case studies</Link>
-        <Link href={routes.services}>Services</Link>
-        <Link href={routes.about}>About</Link>
-        <Link href={routes.contact}>Contact</Link>
+        {LINKS.map((l) => (
+          <Link key={l.href} href={l.href}>
+            {l.label}
+          </Link>
+        ))}
       </div>
       <Link className="gx-mn-cta" href={routes.preview}>
         Free site preview <Arrow />

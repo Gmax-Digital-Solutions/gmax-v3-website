@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { getLenis } from "@/lib/lenis";
-import { routes } from "@/lib/links";
+import { isLinkShown, routes } from "@/lib/links";
 import { Logo } from "@/components/site/Logo";
 import { isMenuOpen, menuOpener, setMenuOpen, subscribeMenu } from "@/lib/menu";
 import { Arrow } from "./Arrow";
@@ -16,7 +16,7 @@ const LINKS = [
   { href: routes.process, label: "Process" },
   { href: routes.about, label: "About" },
   { href: routes.contact, label: "Contact" },
-];
+].filter(isLinkShown);
 
 const isCurrent = (pathname: string, href: string) =>
   !href.includes("#") && (pathname === href || pathname.startsWith(href + "/"));

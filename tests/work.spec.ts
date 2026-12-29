@@ -1066,7 +1066,7 @@ test.describe("Brand language: ready-made websites, never demos", () => {
   // Visitor-facing copy only: page text, headings, buttons, labels, alt text, titles and meta descriptions.
   // Links (hrefs), slugs and code names are free to keep "demo".
   const BANNED = /\bdemos?\b|concept|fictional|made[- ]up|not a client/i;
-  for (const path of ["/", "/work", "/work/palmgate", "/work/last-one-in", "/work/brown-paper", "/work/any-light", "/work/elbow-room", "/work/window-seat", "/work/heavy-sleeper", "/services", "/services/web-design", "/about", "/case-studies", "/contact", "/terms", "/privacy"]) {
+  for (const path of ["/", "/work", "/work/palmgate", "/work/last-one-in", "/work/brown-paper", "/work/any-light", "/work/elbow-room", "/work/window-seat", "/work/heavy-sleeper", "/services", "/services/web-design", "/about", "/contact", "/terms", "/privacy"]) {
     test(`${path} has no demo/concept wording`, async ({ page }) => {
       await page.goto(path);
       const copy = await page.evaluate(() => {
