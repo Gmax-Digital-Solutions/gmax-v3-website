@@ -46,7 +46,7 @@ export type Demo = {
 export type DemoPage = { label: string; path: string; shot: string; device?: "desktop" | "mobile" };
 
 // Unlisted placeholders: their niche keeps the type strict but is never shown (they aren't in LISTED).
-const placeholders = (["14"] as const).map(
+const placeholders = (["15"] as const).map(
   (n) =>
     ({
       n,
@@ -843,6 +843,70 @@ export const DEMOS: Demo[] = [
       "A page for every house, one for sellers and one for the team, plus local SEO basics, so people searching in your area can find you.",
       "Each house page gives a Google or Meta ad a relevant place to land. We connect tracking at launch.",
       "Sellers get their own page and form: what they type becomes the headline of their ad while they watch.",
+      "Every request can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
+    ],
+    hosting: [
+      ["Host", "Vercel"],
+      ["Global delivery", "Vercel global network (CDN)"],
+      ["Uptime target", "99.9%"],
+      ["Domain & email", "Domain connection and business email setup"],
+      ["Maintenance", "Optional monthly plan"],
+    ],
+    security: [
+      "SSL certificate (HTTPS) on every page",
+      "Automatic backups · Daily on live client sites",
+      "Spam and bot protection on forms · Included in your build",
+      "Software and security updates · Handled by GMAX",
+      "Privacy policy and cookie consent · Set up for US visitors",
+    ],
+  },
+  {
+    slug: "heavy-sleeper",
+    added: "2026-12-29",
+    n: "14",
+    type: "Business website",
+    niche: "home-services",
+    name: "Heavy Sleeper",
+    oneLine: "A roofing site you choose by ear. Turn the storm up as far as it goes, and nobody on the page wakes up.",
+    bestFor: "Roofers and other home service companies that people call in the middle of the night",
+    liveUrl: "https://home-services-heavy-sleeper.vercel.app",
+    host: "home-services-heavy-sleeper.vercel.app",
+    screenshot: "/images/work/heavy-sleeper-full.jpg",
+    desktopShot: "/images/work/heavy-sleeper-desktop.jpg",
+    mobileShot: "/images/work/heavy-sleeper-mobile.jpg",
+    concept: true,
+    // Captured with scripts/capture-demo.mjs --demo=heavy-sleeper (the "Make it yours" demo button and panel are hidden in the shots).
+    // "What’s that noise?" is a section of the home page, "Tuck yourself in" one of Roofs and "In the morning" one of After a storm,
+    // shot where they sit.
+    pages: [
+      { label: "Home", path: "/", shot: "/images/work/heavy-sleeper/pages/home.jpg" },
+      { label: "Home · phone", path: "/", shot: "/images/work/heavy-sleeper/pages/home-mobile.jpg", device: "mobile" },
+      { label: "What’s that noise?", path: "/", shot: "/images/work/heavy-sleeper/pages/noises.jpg" },
+      { label: "Roofs", path: "/roofs", shot: "/images/work/heavy-sleeper/pages/roofs.jpg" },
+      { label: "Tuck yourself in", path: "/roofs", shot: "/images/work/heavy-sleeper/pages/tuck.jpg" },
+      { label: "After a storm", path: "/after-a-storm", shot: "/images/work/heavy-sleeper/pages/after-a-storm.jpg" },
+      { label: "In the morning", path: "/after-a-storm", shot: "/images/work/heavy-sleeper/pages/morning.jpg" },
+      { label: "Who’s up there", path: "/whos-up-there", shot: "/images/work/heavy-sleeper/pages/whos-up-there.jpg" },
+      { label: "Check my roof", path: "/check-my-roof", shot: "/images/work/heavy-sleeper/pages/check-my-roof.jpg" },
+    ],
+    tech: [
+      ["Framework", "Next.js 16 + React 19"],
+      ["Content", "Config and content files, no database: company details, prices, crew, advice and wording edited in one place"],
+      ["Interactive", "A storm dial that runs the rain, the wind and the lightning on the first screen, from a dry night to the worst one"],
+      ["Sound", "Rain on three kinds of roof, noises to recognize and a snoring crew. Nothing plays until it’s pressed, and one switch turns it all off"],
+      ["Advice", "Visitors pick the noise they hear, or check off what they see from the yard, and find out how soon to call"],
+      ["Booking", "A roof check request that writes its own door hanger while it’s filled in. Optional email alerts (Resend)"],
+      ["Motion", "Rain drawn live in the browser, plus GSAP + Lenis smooth scroll"],
+      ["Hosting", "Vercel"],
+      // Performance left out, same as the others. Measured Dec 29, 2026 on the same build run locally (Lighthouse 13.9 mobile, 3 runs):
+      // home performance 90, 99 and 99; accessibility 100, 24 of 24 applicable weighted audits passed (counted the same way).
+      ["Accessibility", "WCAG 2.2 AA checks passed in Lighthouse: 24/24"],
+    ],
+    offer: { title: "Request a quote", note: "Your brand, content and domain" },
+    marketing: [
+      "Separate pages for the roofs, for after a storm and for the crew, plus local SEO basics, so people searching in your area can find you.",
+      "After a storm, one page is ready for a Google or Meta ad: what to do tonight, what to look for in the morning, and your number. We connect tracking at launch.",
+      "Visitors get an honest answer first, then the right next step: call now, book a check, or go back to bed.",
       "Every request can send an email alert so you reply quickly. Automatic replies and reminders can be added to your build.",
     ],
     hosting: [

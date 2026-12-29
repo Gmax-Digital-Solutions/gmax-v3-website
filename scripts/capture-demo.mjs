@@ -1,5 +1,5 @@
 // Captures screenshots of a live demo website for /work.
-// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper|any-light|elbow-room|window-seat] [--only=hero|pages]   (default: palmgate)
+// Usage: npm run capture:demo [-- --demo=palmgate|breezeway|chalkline|freeboard|seventy-four|occasion|stay-put|on-foot|last-one-in|brown-paper|any-light|elbow-room|window-seat|heavy-sleeper] [--only=hero|pages]   (default: palmgate)
 //
 // hero:  public/images/work/<demo>-full.jpg (full page, 1440 wide, max 8000 tall),
 //        <demo>-desktop.jpg (1440 × 900 first screen) and <demo>-mobile.jpg (390 × 844 first screen).
@@ -278,6 +278,27 @@ const DEMOS = {
       body > [data-demo-banner] { display: none !important; }
     `,
   },
+  "heavy-sleeper": {
+    base: "https://home-services-heavy-sleeper.vercel.app",
+    // The headline breathes and the rain needs a moment to fill the screen.
+    settle: 2500,
+    pages: [
+      { name: "home", path: "/", mobile: true },
+      // Sections, shot where they sit.
+      { name: "noises", path: "/", anchor: ".bed > .in", above: 330 },
+      { name: "roofs", path: "/roofs" },
+      { name: "tuck", path: "/roofs", anchor: ".tuck" },
+      { name: "after-a-storm", path: "/after-a-storm" },
+      { name: "morning", path: "/after-a-storm", anchor: ".yard" },
+      { name: "whos-up-there", path: "/whos-up-there" },
+      // Far enough down to see the door hanger and the cat together.
+      { name: "check-my-roof", path: "/check-my-roof", anchor: ".book", above: -335 },
+    ],
+    // Same demo panel as the others: "Demo site. Make it yours", in <body> with data-demo-banner.
+    hide: `
+      body > [data-demo-banner] { display: none !important; }
+    `,
+  },
 };
 
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -404,8 +425,9 @@ async function capturePages(browser) {
       await slowScroll(page, { step: 600, pause: 80, settle: 300 });
       await untilReady(page);
       if (s.anchor) {
-        // A section shot: scroll its top to the top of the screen, then let it settle.
-        await page.evaluate((sel) => window.scrollTo(0, document.querySelector(sel).getBoundingClientRect().top + window.scrollY), s.anchor);
+        // A section shot: scroll its top to the top of the screen, then let it settle. `above` keeps that many pixels
+        // of what's above it in the shot; a negative number starts further down.
+        await page.evaluate(([sel, above]) => window.scrollTo(0, document.querySelector(sel).getBoundingClientRect().top + window.scrollY - above), [s.anchor, s.above ?? 0]);
         await page.waitForTimeout(SETTLE ?? 800);
       }
       await page.waitForTimeout(800);
