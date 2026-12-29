@@ -115,21 +115,49 @@ export default function About() {
           </dl>
           <AboutHeroMedia>
             <div
-              className="ph hero-clip h-[clamp(320px,40vw,600px)] border-indigo-800"
+              className="ph hero-clip relative h-[clamp(320px,40vw,600px)] overflow-hidden border-indigo-800"
               data-cursor="view"
-              data-cursor-label="Our story"
-              style={{ background: "radial-gradient(120% 90% at 20% 10%,rgba(88,93,225,.28) 0%,rgba(18,19,29,.9) 55%,#12131D 100%)" }}
+              data-cursor-label="Florida"
             >
-              <span className="mono text-indigo-300">Brand film or team photo · made in your external tool</span>
-              <span className="max-w-[380px] text-[14px] leading-[22px] text-indigo-300 opacity-75">
-                Wide, about 1600 × 680. Opens out from the centre on load and settles to full width as you scroll.
-              </span>
+              <Image
+                src="/images/about/about-hero.jpg"
+                alt="A Miami art deco restaurant at night, with diners outside under teal umbrellas."
+                fill
+                priority
+                quality={90}
+                sizes="100vw"
+                className="object-cover object-[62%_70%]"
+              />
+              <div className="hero-scrim" aria-hidden="true" />
+              {/* The delays let .hero-clip open first (about.css) */}
+              <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-[clamp(12px,1.6vw,24px)] px-[clamp(24px,6vw,96px)] pb-[clamp(24px,6vw,96px)] text-left">
+                <span
+                  className="inline-flex items-center gap-3 font-mono text-[clamp(12px,1.1vw,16px)] leading-[1.5] font-medium tracking-[.14em] text-indigo-300 uppercase"
+                  data-reveal=""
+                  style={d(1200)}
+                >
+                  <span className="h-2.5 w-2.5 flex-none rounded-full bg-teal" aria-hidden="true" />
+                  Made in Florida · For Florida
+                </span>
+                <p
+                  className="m-0 max-w-[20ch] font-display text-[clamp(28px,4.2vw,68px)] leading-[1.05] font-semibold tracking-[-.03em] text-balance text-canvas"
+                  data-reveal=""
+                  style={d(1300)}
+                >
+                  Built for the businesses that keep Florida running.
+                </p>
+                <p className="m-0 max-w-[36ch] text-[clamp(15px,1.4vw,22px)] leading-[1.45] text-indigo-300" data-reveal="" style={d(1400)}>
+                  Websites that bring in customers, and the follow-up that turns them into revenue.
+                </p>
+              </div>
             </div>
           </AboutHeroMedia>
         </section>
 
         {/* OUR STORY */}
-        <section className="bg-canvas px-gutter py-section text-deep">
+        <section className="relative bg-canvas px-gutter py-section text-deep">
+          {/* On Canvas rather than Ink, where Body text is too dark to read */}
+          <p className="absolute top-6 right-gutter m-0 text-[12px] leading-[18px] text-body">Hero photo: Sunira Moses on Unsplash</p>
           <div className="flex flex-wrap items-start gap-[clamp(48px,6vw,120px)]">
             <div className="pin-side flex max-w-[420px] flex-[1_1_320px] flex-col gap-6">
               <span className="mono text-indigo-600" data-reveal="">

@@ -12,6 +12,19 @@
   .fx-root.is-loaded .hero-clip { clip-path: inset(0 0 0 0 round 24px); }
 }
 
+/* a real photo, so no dashed placeholder border */
+.ph.hero-clip { border: 0; }
+
+/* hero media: extra darkening behind the text */
+.hero-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(9, 10, 19, .75), transparent 55%); }
+/* the text covers more of the photo here, over the lit walls */
+@media (max-width: 1100px) {
+  .hero-scrim { background: linear-gradient(to top, rgba(9, 10, 19, .78), rgba(9, 10, 19, .4) 66%, transparent); }
+}
+@media (max-width: 600px) {
+  .hero-scrim { background: linear-gradient(to top, rgba(9, 10, 19, .8), rgba(9, 10, 19, .64) 66%, rgba(9, 10, 19, .5) 84%, transparent); }
+}
+
 /* story */
 .story-p { margin: 0; font-size: 22px; line-height: 34px; color: #56575f; }
 
